@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fortuna-web",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "binding": "ASSETS", "directory": "./dist" },
+  // Lokal saja. Isi database_id setelah database online dibuat.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "fortuna-web", "migrations_dir": "drizzle" }
+  ],
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "fortuna-web" }]
+}
