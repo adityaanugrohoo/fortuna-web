@@ -13,7 +13,10 @@ const [data, a] = await Promise.all([
 if (!a) return new Response(null, { status: 404 });
 ---
 
-<Publik title={`${a.title} | PT. Fortuna Prima Insani`} description={a.excerpt}>
+<Publik title={`${a.title} | PT. Fortuna Prima Insani`} description={a.excerpt}
+  jenis="article"
+  gambar={a.coverKey ? { src: `/media/${a.coverKey}`, lebar: a.coverWidth, tinggi: a.coverHeight, alt: a.coverAlt } : undefined}
+>
   <article>
     <JudulHalaman judul={a.title}>
       <a slot="atas" class="inline-block py-2 font-semibold underline underline-offset-4" href="/artikel">

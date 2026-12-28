@@ -1,0 +1,36 @@
+---
+/** Data terstruktur LocalBusiness. Hanya memuat data yang sudah diisi di Pengaturan. */
+import type { Situs } from '../lib/konten';
+const { profil: p, layanan } = Astro.props.situs as Situs;
+const url = new URL('/', Astro.site).href;
+const skema = p && {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  '@id': `${url}#perusahaan`,
+  name: p.companyName,
+  url,
+  image: new URL('/og.png', Astro.site).href,
+  telephone: `+${p.whatsapp}`,
+  email: p.email ?? undefined,
+  foundingDate: p.foundedYear ? String(p.foundedYear) : undefined,
+  address: p.street
+    ? {
+        '@type': 'PostalAddress',
+        streetAddress: p.street,
+        addressLocality: p.city ?? undefined,
+        addressRegion: p.region ?? undefined,
+        postalCode: p.postalCode ?? undefined,
+        addressCountry: 'ID',
+      }
+    : undefined,
+  areaServed: { '@type': 'Country', name: 'Indonesia' },
+  makesOffer: layanan.map((l) => ({
+    '@type': 'Offer',
+    itemOffered: { '@type': 'Service', name: `Riksa uji ${l.name.toLowerCase()}`, url: `${url}layanan/${l.slug}` },
+  })),
+};
+// "<" di-escape supaya isi dari database tidak bisa menutup tag script.
+const json = skema && JSON.stringify(skema).replaceAll('<', '\\u003c');
+---
+
+{json && <script is:inline type="application/ld+json" set:html={json} />}

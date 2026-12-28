@@ -116,3 +116,27 @@ export const ambilDaftarArtikel = (db: Db) =>
 
 export const ambilArtikel = async (db: Db, slug: string) =>
   (await db.select().from(articles).where(and(eq(articles.slug, slug), artikelTampil)))[0] ?? null;
+
+/** Halaman yang boleh diindeks. Galeri dan Artikel ikut hanya bila ada isinya. */
+export async function ambilPetaSitus(db: Db): Promise<{ path: string; diubah?: Date }[]> {
+  const [layanan, artikel, galeri] = await db.batch([
+    db
+      .select({ slug: services.slug, diubah: services.updatedAt })
+      .from(services)
+      .where(layananTampil)
+      .orderBy(asc(services.sort)),
+    db
+      .select({ slug: articles.slug, diubah: articles.updatedAt })
+      .from(articles)
+      .where(artikelTampil)
+      .orderBy(desc(articles.publishedAt)),
+    db.select({ id: gallery.id }).from(gallery).where(isNull(gallery.archivedAt)).limit(1),
+  ]);
+  return [
+    ...['/', '/layanan', '/tentang', '/kontak', '/kebijakan-privasi'].map((path) => ({ path })),
+    ...(galeri.length ? [{ path: '/galeri' }] : []),
+    ...(artikel.length ? [{ path: '/artikel' }] : []),
+    ...layanan.map((l) => ({ path: `/layanan/${l.slug}`, diubah: l.diubah })),
+    ...artikel.map((a) => ({ path: `/artikel/${a.slug}`, diubah: a.diubah })),
+  ];
+}

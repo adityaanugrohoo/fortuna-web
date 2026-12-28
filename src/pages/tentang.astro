@@ -2,6 +2,7 @@
 import JudulHalaman from '../components/JudulHalaman.astro';
 import Legalitas from '../components/Legalitas.astro';
 import Penawaran from '../components/Penawaran.astro';
+import SkemaBisnis from '../components/SkemaBisnis.astro';
 import Publik from '../layouts/Publik.astro';
 import { situs } from '../lib/situs';
 
@@ -13,6 +14,7 @@ const { profil } = data;
   title="Tentang Kami | PT. Fortuna Prima Insani"
   description="PT. Fortuna Prima Insani adalah perusahaan jasa riksa uji K3 dan pengurusan SILO yang berkantor di Bekasi Selatan dan melayani seluruh Indonesia."
 >
+  <SkemaBisnis slot="kepala" situs={data} />
   <JudulHalaman
     judul="Tentang PT. Fortuna Prima Insani"
     ringkas="Kami melayani riksa uji K3 dan pengurusan SILO. Kantor kami di Bekasi Selatan dan layanan kami menjangkau seluruh Indonesia."
