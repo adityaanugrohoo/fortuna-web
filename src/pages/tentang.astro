@@ -1,0 +1,43 @@
+---
+import JudulHalaman from '../components/JudulHalaman.astro';
+import Legalitas from '../components/Legalitas.astro';
+import Penawaran from '../components/Penawaran.astro';
+import Publik from '../layouts/Publik.astro';
+import { situs } from '../lib/situs';
+
+const { kontak, profil } = await situs(Astro.locals);
+---
+
+<Publik
+  title="Tentang Kami | PT. Fortuna Prima Insani"
+  description="PT. Fortuna Prima Insani adalah perusahaan jasa riksa uji K3 dan pengurusan SILO yang berkantor di Bekasi Selatan dan melayani seluruh Indonesia."
+>
+  <JudulHalaman
+    judul="Tentang PT. Fortuna Prima Insani"
+    ringkas="Kami melayani riksa uji K3 dan pengurusan SILO. Kantor kami di Bekasi Selatan dan layanan kami menjangkau seluruh Indonesia."
+  />
+  {
+    profil?.vision && (
+      <section class="band">
+        <div class="w grid gap-x-16 gap-y-6 min-[861px]:grid-cols-[4fr_8fr]">
+          <h2>Visi</h2>
+          <p class="max-w-[52ch] text-[21px] leading-[1.45]">{profil.vision}</p>
+        </div>
+      </section>
+    )
+  }
+  {
+    profil?.missions?.length ? (
+      <section class="band bg-beton">
+        <div class="w grid gap-x-16 gap-y-6 min-[861px]:grid-cols-[4fr_8fr]">
+          <h2>Misi</h2>
+          <ol class="list-decimal pl-6">
+            {profil.missions.map((m) => <li class="max-w-[62ch] py-3 pl-2 marker:font-bold">{m}</li>)}
+          </ol>
+        </div>
+      </section>
+    ) : null
+  }
+  {profil && <Legalitas profil={profil} />}
+  <Penawaran kontak={kontak} />
+</Publik>

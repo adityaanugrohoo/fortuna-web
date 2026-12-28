@@ -1,0 +1,41 @@
+---
+import JudulHalaman from '../../components/JudulHalaman.astro';
+import Publik from '../../layouts/Publik.astro';
+import { formatTanggal } from '../../lib/kontak';
+import { ambilDaftarArtikel } from '../../lib/konten';
+import { db } from '../../lib/situs';
+
+const artikel = await ambilDaftarArtikel(db());
+---
+
+<Publik
+  title="Artikel Riksa Uji K3 | PT. Fortuna Prima Insani"
+  description="Artikel tentang riksa uji K3, SILO, dan pemeriksaan alat dari PT. Fortuna Prima Insani."
+  noindex={artikel.length === 0}
+>
+  <JudulHalaman judul="Artikel" />
+  <section class="band">
+    <div class="w">
+      {artikel.length === 0 && <p>Belum ada artikel yang diterbitkan.</p>}
+      <ul class="max-w-[860px]">
+        {
+          artikel.map((a) => (
+            <li class="border-t-[3px] border-tua py-7">
+              <h2 class="text-[24px]">
+                <a class="underline decoration-2 underline-offset-4 hover:text-merah" href={`/artikel/${a.slug}`}>
+                  {a.title}
+                </a>
+              </h2>
+              {a.publishedAt && (
+                <time class="mt-2 block text-[15px] text-redup" datetime={a.publishedAt.toISOString()}>
+                  {formatTanggal(a.publishedAt)}
+                </time>
+              )}
+              <p class="mt-2">{a.excerpt}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Publik>

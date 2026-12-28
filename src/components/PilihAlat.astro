@@ -1,0 +1,137 @@
+---
+import DaftarCek from './DaftarCek.astro';
+
+interface Props {
+  alat: { key: string; name: string; description: string; checklist: string[] }[];
+}
+const { alat } = Astro.props;
+---
+
+{/* Tombol radio: berfungsi tanpa JavaScript dan bisa dipakai dengan tombol panah. */}
+<section class="pilih">
+  <div class="w">
+    <p class="judul" id="judul-pilih">Pilih alat untuk melihat apa yang diperiksa</p>
+    <div class="grup" role="radiogroup" aria-labelledby="judul-pilih">
+      {
+        alat.map((a, i) => (
+          <Fragment>
+            <input class="sr-only" type="radio" name="pilih-alat" id={`alat-${a.key}`} value={a.key} checked={i === 0} />
+            <label for={`alat-${a.key}`}>{a.name}</label>
+            <div class="hasil">
+              <div>
+                <h2>{a.name}</h2>
+                <p>{a.description}</p>
+                <a class="btn" href={`/?alat=${encodeURIComponent(a.name)}#penawaran`}>
+                  Minta penawaran {a.name.toLowerCase()}
+                </a>
+              </div>
+              <DaftarCek daftar={a.checklist} />
+            </div>
+          </Fragment>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .pilih {
+    position: relative;
+    margin-top: -2px;
+    padding-block: 30px clamp(48px, 6vw, 76px);
+    background: var(--color-biru);
+    color: #fff;
+  }
+  .judul {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .grup {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 8px 18px;
+    font-size: 16px;
+    font-weight: 600;
+    border: 2px solid #8f92e0;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  label:hover {
+    border-color: #fff;
+  }
+  input:checked + label {
+    background: var(--color-kuning);
+    border-color: var(--color-kuning);
+    color: var(--color-tua);
+  }
+  input:focus-visible + label,
+  .pilih :focus-visible {
+    outline: 3px solid var(--color-kuning);
+    outline-offset: 3px;
+  }
+  .hasil {
+    display: none;
+    order: 1;
+    flex: 0 0 100%;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 24px 64px;
+    margin-top: 26px;
+    align-items: start;
+  }
+  input:checked + label + .hasil {
+    display: grid;
+  }
+  h2 {
+    margin-bottom: 14px;
+  }
+  .btn {
+    margin-top: 24px;
+    background: var(--color-kuning);
+    border-color: var(--color-kuning);
+    color: var(--color-tua);
+  }
+  .btn:hover {
+    background: #fff;
+    border-color: #fff;
+  }
+  @media (max-width: 800px) {
+    .hasil {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  // Menghubungkan ilustrasi dengan tombol radio. Tanpa skrip ini tombolnya tetap berfungsi.
+  const adegan = document.getElementById('adegan');
+  const grup = document.querySelector('[role=radiogroup]');
+  if (adegan && grup) {
+    const tandai = (kunci: string) => {
+      for (const g of adegan.querySelectorAll<SVGGElement>('g[data-k]')) {
+        const aktif = g.dataset.k === kunci;
+        g.classList.toggle('on', aktif);
+        if (!aktif) continue;
+        const g2 = g.getBoundingClientRect();
+        const a = adegan.getBoundingClientRect();
+        adegan.scrollLeft += g2.left + g2.width / 2 - (a.left + a.width / 2);
+      }
+    };
+    grup.addEventListener('change', (e) => tandai((e.target as HTMLInputElement).value));
+    adegan.addEventListener('click', (e) => {
+      const kunci = (e.target as Element).closest<SVGGElement>('g[data-k]')?.dataset.k;
+      const radio = kunci && document.getElementById(`alat-${kunci}`);
+      if (radio) radio.click();
+    });
+    const awal = grup.querySelector<HTMLInputElement>('input:checked');
+    if (awal) tandai(awal.value);
+  }
+</script>

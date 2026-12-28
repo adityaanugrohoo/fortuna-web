@@ -1,0 +1,54 @@
+---
+interface Props {
+  layanan: { slug: string; name: string; summary: string; items: string[] }[];
+}
+// "Forklift, mobile crane, …": hanya butir pertama yang berhuruf besar.
+const kalimat = (items: string[]) =>
+  items.map((x, i) => (i ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join(', ') + '.';
+---
+
+<div>
+  {
+    Astro.props.layanan.map((l) => (
+      <article>
+        <h3>
+          <a href={`/layanan/${l.slug}`}>{l.name}</a>
+        </h3>
+        <p>{kalimat(l.items)}</p>
+      </article>
+    ))
+  }
+</div>
+
+<style>
+  article {
+    position: relative;
+    padding: 26px 0;
+    border-top: 3px solid var(--color-tua);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 10px 32px;
+  }
+  article:last-child {
+    border-bottom: 3px solid var(--color-tua);
+  }
+  a {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+  /* seluruh baris bisa diklik */
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  article:hover a {
+    color: var(--color-merah);
+  }
+  @media (max-width: 560px) {
+    article {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

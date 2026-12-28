@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { equipment, gallery, services, settings } from '../src/db/schema';
-import { ambilSitus, kontakCadangan } from '../src/lib/situs';
+import { ambilSitus, kontakCadangan } from '../src/lib/konten';
 import { siapkanLokal } from './d1';
 
 let lokal: Awaited<ReturnType<typeof siapkanLokal>>;

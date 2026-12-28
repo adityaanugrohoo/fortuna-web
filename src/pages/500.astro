@@ -1,0 +1,24 @@
+---
+import Publik from '../layouts/Publik.astro';
+import { formatWhatsapp, waHref } from '../lib/kontak';
+import { situs } from '../lib/situs';
+
+const { kontak } = await situs(Astro.locals);
+---
+
+<Publik
+  title="Terjadi gangguan | PT. Fortuna Prima Insani"
+  description="Halaman ini sedang tidak bisa dibuka."
+  noindex
+>
+  <section class="band">
+    <div class="w">
+      <h1>Halaman ini sedang tidak bisa dibuka</h1>
+      <p class="mt-5 mb-7 max-w-[52ch]">
+        Ada gangguan di sistem kami. Coba lagi beberapa saat lagi, atau hubungi kami di WhatsApp
+        {formatWhatsapp(kontak.whatsapp)}.
+      </p>
+      <a class="btn m" href={waHref(kontak.whatsapp)}>Chat WhatsApp</a>
+    </div>
+  </section>
+</Publik>

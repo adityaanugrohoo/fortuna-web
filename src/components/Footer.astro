@@ -1,14 +1,12 @@
 ---
-import { formatWhatsapp, telHref, waHref } from '../lib/kontak';
+import { formatAlamat, formatWhatsapp, telHref, waHref } from '../lib/kontak';
 import type { Situs } from '../lib/situs';
 
 interface Props {
   situs: Situs;
 }
 const { kontak, layanan, adaGaleri, adaArtikel } = Astro.props.situs;
-const alamat = [kontak.street, [kontak.city, kontak.postalCode].filter(Boolean).join(' ')]
-  .filter(Boolean)
-  .join(', ');
+const alamat = formatAlamat(kontak);
 ---
 
 <footer>

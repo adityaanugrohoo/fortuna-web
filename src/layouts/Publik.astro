@@ -1,10 +1,8 @@
 ---
-import { env } from 'cloudflare:workers';
 import fontUrl from '@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2?url';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { buatDb } from '../db';
-import { ambilSitus } from '../lib/situs';
+import { situs as ambilSitus } from '../lib/situs';
 import '../styles/global.css';
 
 interface Props {
@@ -13,7 +11,7 @@ interface Props {
   noindex?: boolean;
 }
 const { title, description, noindex = false } = Astro.props;
-const situs = await ambilSitus(buatDb(env.DB));
+const situs = await ambilSitus(Astro.locals);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 

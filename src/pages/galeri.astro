@@ -1,0 +1,43 @@
+---
+import JudulHalaman from '../components/JudulHalaman.astro';
+import Penawaran from '../components/Penawaran.astro';
+import Publik from '../layouts/Publik.astro';
+import { ambilGaleri } from '../lib/konten';
+import { db, situs } from '../lib/situs';
+
+const [{ kontak }, foto] = await Promise.all([situs(Astro.locals), ambilGaleri(db())]);
+---
+
+<Publik
+  title="Galeri Pekerjaan | PT. Fortuna Prima Insani"
+  description="Foto kegiatan riksa uji K3 yang dikerjakan PT. Fortuna Prima Insani."
+  noindex={foto.length === 0}
+>
+  <JudulHalaman judul="Galeri pekerjaan" />
+  <section class="band">
+    <div class="w">
+      {foto.length === 0 && <p>Belum ada foto yang ditampilkan.</p>}
+      <ul class="grid gap-x-6 gap-y-10 min-[560px]:grid-cols-2 min-[1000px]:grid-cols-3">
+        {
+          foto.map((f, i) => (
+            <li>
+              <figure>
+                <img
+                  class="aspect-4/3 w-full rounded bg-beton object-cover"
+                  src={`/media/${f.imageKey}`}
+                  alt={f.alt}
+                  width={f.imageWidth}
+                  height={f.imageHeight}
+                  loading={i < 3 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+                <figcaption class="mt-3 font-semibold">{f.title}</figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+  <Penawaran kontak={kontak} />
+</Publik>

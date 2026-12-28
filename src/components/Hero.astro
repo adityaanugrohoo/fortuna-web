@@ -1,0 +1,82 @@
+---
+import { pesanUmum, waHref } from '../lib/kontak';
+import Adegan from './Adegan.astro';
+
+interface Props {
+  whatsapp: string;
+}
+---
+
+<section class="hero">
+  <div class="w teks">
+    <h1>Alat Anda kami uji, <span class="whitespace-nowrap">SILO-nya</span> kami urus.</h1>
+    <p>
+      Riksa uji K3 untuk alat angkat, mesin produksi, instalasi listrik, dan penyalur petir di seluruh
+      Indonesia.
+    </p>
+    <div class="ajakan">
+      <a class="btn m" href="#penawaran">Minta penawaran</a>
+      <a class="btn g" href={waHref(Astro.props.whatsapp, pesanUmum)}>Chat WhatsApp</a>
+    </div>
+  </div>
+  <div class="adegan" id="adegan"><Adegan /></div>
+</section>
+
+<style>
+  .hero {
+    background: var(--color-kuning);
+    overflow: clip;
+  }
+  .teks {
+    padding-top: clamp(28px, 4.5vw, 60px);
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .teks > * {
+    max-width: 690px;
+    pointer-events: auto;
+  }
+  .teks p {
+    font-size: 19px;
+    margin: 20px 0 26px;
+    max-width: 520px;
+  }
+  .ajakan {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .adegan {
+    margin-top: 14px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+  .adegan :global(svg) {
+    min-width: 1060px;
+  }
+  .adegan :global(g[data-k]) {
+    cursor: pointer;
+  }
+  .adegan :global(g[data-k]:hover .tag path) {
+    stroke: var(--color-merah);
+    stroke-width: 3;
+  }
+  .adegan :global(.on .tag path) {
+    fill: var(--color-merah);
+    stroke: var(--color-merah);
+  }
+  .adegan :global(.on .tag text) {
+    fill: #fff;
+  }
+  @media (min-width: 1000px) {
+    .adegan {
+      margin-top: -175px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .adegan {
+      scroll-behavior: smooth;
+    }
+  }
+</style>

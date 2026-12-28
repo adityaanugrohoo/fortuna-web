@@ -1,0 +1,114 @@
+import { expect, test } from '@playwright/test';
+
+const halaman = [
+  '/',
+  '/layanan',
+  '/layanan/pesawat-angkat-angkut',
+  '/layanan/pesawat-tenaga-produksi',
+  '/layanan/instalasi-listrik',
+  '/layanan/penyalur-petir',
+  '/tentang',
+  '/galeri',
+  '/artikel',
+  '/kontak',
+  '/kebijakan-privasi',
+];
+
+test('semua halaman: status 200, satu H1, title dan description unik', async ({ page }) => {
+  const judul = new Set<string>();
+  const deskripsi = new Set<string>();
+  for (const url of halaman) {
+    const respons = await page.goto(url);
+    expect(respons?.status(), url).toBe(200);
+    await expect(page.locator('h1'), url).toHaveCount(1);
+    judul.add(await page.title());
+    deskripsi.add((await page.locator('meta[name=description]').getAttribute('content'))!);
+  }
+  expect(judul.size).toBe(halaman.length);
+  expect(deskripsi.size).toBe(halaman.length);
+});
+
+test('semua tautan internal mengarah ke halaman yang ada', async ({ page, request }) => {
+  const tautan = new Set<string>();
+  for (const url of halaman) {
+    await page.goto(url);
+    for (const h of await page.locator('a[href^="/"]').evaluateAll((a) => a.map((x) => x.getAttribute('href')!)))
+      tautan.add(h.split('#')[0]);
+    for (const h of await page.locator('a[href^="#"]').evaluateAll((a) => a.map((x) => x.getAttribute('href')!)))
+      await expect(page.locator(h), `${url} ${h}`).toHaveCount(1);
+  }
+  for (const t of tautan) expect((await request.get(t)).status(), t).toBe(200);
+});
+
+for (const lebar of [360, 768, 1440]) {
+  test(`tidak meluber di ${lebar}px`, async ({ page }) => {
+    await page.setViewportSize({ width: lebar, height: 800 });
+    for (const url of [...halaman, '/tidak-ada']) {
+      await page.goto(url);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBeLessThanOrEqual(lebar);
+    }
+  });
+}
+
+test('kontak tampil rapi di kebijakan privasi', async ({ page }) => {
+  await page.goto('/kebijakan-privasi');
+  await expect(page.locator('main')).toContainText('lewat sales@fortunaprimainsani.com atau WhatsApp 0896 2018 2808.');
+});
+
+test('data yang belum ada tidak tampil di publik', async ({ page }) => {
+  for (const url of halaman) {
+    await page.goto(url);
+    await expect(page.locator('body'), url).not.toContainText(/Belum diisi|Nomor SK|NIB|Tahun berdiri|Permenaker/);
+  }
+});
+
+test('pilih alat dengan keyboard dan klik ilustrasi', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Mobile crane' })).toBeVisible();
+  await page.getByRole('radio', { name: 'Mobile crane' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('heading', { name: 'Tower crane' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mobile crane' })).toBeHidden();
+  await expect(page.locator('g[data-k=tower]')).toHaveClass(/on/);
+  await page.locator('g[data-k=genset] .tag').click();
+  await expect(page.getByRole('radio', { name: 'Genset' })).toBeChecked();
+  await expect(page.getByRole('heading', { name: 'Genset' })).toBeVisible();
+});
+
+test.describe('tanpa JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('pilih alat tetap berfungsi', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('label[for=alat-forklift]').click();
+    await expect(page.getByRole('heading', { name: 'Forklift' })).toBeVisible();
+  });
+});
+
+test('404 memakai status dan noindex yang benar', async ({ page }) => {
+  for (const url of ['/tidak-ada', '/layanan/tidak-ada', '/artikel/tidak-ada']) {
+    expect((await page.goto(url))?.status(), url).toBe(404);
+    await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
+    await expect(page.locator('h1')).toHaveText('Halaman tidak ditemukan');
+  }
+  expect((await page.request.get('/media/tidak-ada')).status()).toBe(404);
+});
+
+test('menu HP bisa dibuka dengan keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Langsung ke isi' })).toBeFocused();
+  await page.getByText('Menu', { exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Layanan' })).toBeVisible();
+});
+
+test('tidak ada permintaan ke luar dan tidak ada galat di konsol', async ({ page }) => {
+  const masalah: string[] = [];
+  page.on('request', (r) => new URL(r.url()).hostname !== 'localhost' && masalah.push(r.url()));
+  page.on('console', (m) => m.type() === 'error' && masalah.push(m.text()));
+  page.on('pageerror', (e) => masalah.push(e.message));
+  for (const url of halaman) await page.goto(url);
+  expect(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('780 40px Archivo')))).toBe(true);
+  expect(masalah).toEqual([]);
+});

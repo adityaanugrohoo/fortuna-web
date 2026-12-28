@@ -1,0 +1,56 @@
+---
+import Adegan, { type Fokus } from './Adegan.astro';
+
+interface Props {
+  judul: string;
+  ringkas?: string;
+  fokus?: Fokus;
+}
+const { judul, ringkas, fokus } = Astro.props;
+---
+
+<section>
+  <div class="w isi">
+    <div class="teks">
+      <slot name="atas" />
+      <h1>{judul}</h1>
+      {ringkas && <p>{ringkas}</p>}
+      <slot />
+    </div>
+    {fokus && <div class="gambar"><Adegan fokus={fokus} /></div>}
+  </div>
+</section>
+
+<style>
+  section {
+    background: var(--color-kuning);
+    overflow: clip;
+  }
+  .isi {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 0 48px;
+  }
+  .teks {
+    flex: 1 1 420px;
+    max-width: 760px;
+    padding-block: clamp(36px, 5vw, 72px);
+  }
+  p {
+    margin-top: 18px;
+    font-size: 19px;
+    max-width: 56ch;
+  }
+  .gambar {
+    flex: 0 1 300px;
+    margin-inline: auto;
+  }
+  @media (max-width: 860px) {
+    .gambar {
+      flex-basis: 220px;
+      margin-top: -12px;
+    }
+  }
+</style>

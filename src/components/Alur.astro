@@ -1,0 +1,85 @@
+---
+const langkah = [
+  ['Kirim data alat', 'Jenis, jumlah unit, dan lokasi. Foto pelat nama alat akan membantu.'],
+  ['Terima penawaran', 'Kami sampaikan ruang lingkup, biaya, dan usulan jadwal.'],
+  ['Siapkan dokumen', 'Kami bantu cek kelengkapan administrasi sebelum tim datang.'],
+  ['Uji di lokasi', 'Pemeriksaan visual, fungsi, dan pengujian sesuai jenis alat.'],
+  ['Dokumen diurus', 'Hasil uji dilaporkan dan dikoordinasikan dengan instansi terkait.'],
+];
+---
+
+<section class="band bg-beton" id="alur">
+  <div class="w">
+    <h2>Dari data alat sampai dokumen di tangan</h2>
+    <ol>
+      {langkah.map(([judul, isi]) => <li><h3>{judul}</h3><p>{isi}</p></li>)}
+    </ol>
+  </div>
+</section>
+
+<style>
+  ol {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 48px;
+    counter-reset: s;
+  }
+  li {
+    counter-increment: s;
+    position: relative;
+    padding-top: 66px;
+  }
+  li::before {
+    content: counter(s);
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--color-tua);
+    color: #fff;
+    font-weight: 750;
+    font-size: 20px;
+    display: grid;
+    place-items: center;
+  }
+  li::after {
+    content: '';
+    position: absolute;
+    top: 21px;
+    left: 46px;
+    right: -24px;
+    height: 4px;
+    background: var(--color-tua);
+  }
+  li:last-child::after {
+    display: none;
+  }
+  li:last-child::before {
+    background: var(--color-merah);
+  }
+  p {
+    margin-top: 8px;
+    font-size: 16px;
+  }
+  @media (max-width: 900px) {
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    li {
+      padding: 8px 0 30px 68px;
+    }
+    li::after {
+      top: 46px;
+      left: 21px;
+      right: auto;
+      bottom: 0;
+      width: 4px;
+      height: auto;
+    }
+  }
+</style>

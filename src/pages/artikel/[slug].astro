@@ -1,0 +1,48 @@
+---
+import JudulHalaman from '../../components/JudulHalaman.astro';
+import Penawaran from '../../components/Penawaran.astro';
+import Publik from '../../layouts/Publik.astro';
+import { formatTanggal } from '../../lib/kontak';
+import { ambilArtikel } from '../../lib/konten';
+import { db, situs } from '../../lib/situs';
+
+const [{ kontak }, a] = await Promise.all([
+  situs(Astro.locals),
+  ambilArtikel(db(), Astro.params.slug!),
+]);
+if (!a) return new Response(null, { status: 404 });
+---
+
+<Publik title={`${a.title} | PT. Fortuna Prima Insani`} description={a.excerpt}>
+  <article>
+    <JudulHalaman judul={a.title}>
+      <a slot="atas" class="inline-block py-2 font-semibold underline underline-offset-4" href="/artikel">
+        Semua artikel
+      </a>
+      {
+        a.publishedAt && (
+          <time class="mt-4 block" datetime={a.publishedAt.toISOString()}>
+            {formatTanggal(a.publishedAt)}
+          </time>
+        )
+      }
+    </JudulHalaman>
+    <div class="band">
+      <div class="w">
+        {
+          a.coverKey && (
+            <img
+              class="mb-10 h-auto w-full max-w-[860px] rounded"
+              src={`/media/${a.coverKey}`}
+              alt={a.coverAlt ?? ''}
+              width={a.coverWidth}
+              height={a.coverHeight}
+            />
+          )
+        }
+        <div class="tulisan" set:html={a.bodyHtml} />
+      </div>
+    </div>
+  </article>
+  <Penawaran kontak={kontak} />
+</Publik>

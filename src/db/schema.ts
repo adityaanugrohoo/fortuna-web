@@ -37,6 +37,8 @@ export const settings = sqliteTable(
     nib: text(),
     foundedYear: integer(),
     clientCount: integer(),
+    vision: text(),
+    missions: text({ mode: 'json' }).$type<string[]>(),
     updatedAt: kelola.updatedAt,
     updatedBy: kelola.updatedBy,
   },

@@ -1,0 +1,72 @@
+---
+import { formatWhatsapp, pesanUmum, telHref, waHref } from '../lib/kontak';
+import type { Situs } from '../lib/situs';
+
+interface Props {
+  kontak: Situs['kontak'];
+}
+const { kontak } = Astro.props;
+---
+
+<section class="band" id="penawaran">
+  <div class="w isi">
+    <div>
+      <h2>Ceritakan alatnya, kami siapkan penawarannya</h2>
+      <p>Sebutkan jenis alat, jumlah unit, dan kotanya supaya kami bisa menghitung penawaran.</p>
+      <address>
+        <span><b>WhatsApp</b><a href={waHref(kontak.whatsapp)}>{formatWhatsapp(kontak.whatsapp)}</a></span>
+        {kontak.phone && <span><b>Telepon</b><a href={telHref(kontak.phone)}>{kontak.phone}</a></span>}
+        {kontak.email && <span><b>Email</b><a href={`mailto:${kontak.email}`}>{kontak.email}</a></span>}
+      </address>
+    </div>
+    <div class="kartu">
+      <a class="btn m w-full" href={waHref(kontak.whatsapp, pesanUmum)}>Minta penawaran lewat WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    background: var(--color-biru);
+    color: #fff;
+  }
+  address :focus-visible {
+    outline-color: var(--color-kuning);
+  }
+  .isi {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 40px 72px;
+  }
+  .isi p {
+    margin: 18px 0 28px;
+    max-width: 40ch;
+  }
+  address {
+    font-style: normal;
+    display: grid;
+    gap: 14px;
+  }
+  b {
+    display: block;
+  }
+  address a {
+    display: inline-block;
+    padding: 4px 0;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .kartu {
+    align-self: start;
+    background: #fff;
+    color: var(--color-tua);
+    padding: clamp(20px, 3vw, 38px);
+    border-radius: 4px;
+  }
+  @media (max-width: 860px) {
+    .isi {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

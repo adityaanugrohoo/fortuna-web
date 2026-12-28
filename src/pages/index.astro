@@ -1,14 +1,42 @@
 ---
+import Alur from '../components/Alur.astro';
+import DaftarLayanan from '../components/DaftarLayanan.astro';
+import Faq from '../components/Faq.astro';
+import Hero from '../components/Hero.astro';
+import Klien from '../components/Klien.astro';
+import Legalitas from '../components/Legalitas.astro';
+import Penawaran from '../components/Penawaran.astro';
+import PilihAlat from '../components/PilihAlat.astro';
 import Publik from '../layouts/Publik.astro';
+import { ambilBeranda } from '../lib/konten';
+import { db, situs } from '../lib/situs';
+
+const [{ kontak, profil }, { alat, layanan, klien, tanya }] = await Promise.all([
+  situs(Astro.locals),
+  ambilBeranda(db()),
+]);
 ---
 
 <Publik
   title="Riksa Uji K3 dan Pengurusan SILO | PT. Fortuna Prima Insani"
-  description="Riksa uji K3 untuk alat angkat, mesin produksi, instalasi listrik, dan penyalur petir di seluruh Indonesia."
+  description="Riksa uji K3 dan pengurusan SILO untuk alat angkat, mesin produksi, instalasi listrik, dan penyalur petir di seluruh Indonesia."
 >
-  <section class="band bg-kuning">
-    <div class="w">
-      <h1 class="max-w-[690px]">Alat Anda kami uji, <span class="whitespace-nowrap">SILO-nya</span> kami urus.</h1>
+  <Hero whatsapp={kontak.whatsapp} />
+  {alat.length > 0 && <PilihAlat alat={alat} />}
+  <section class="band" id="layanan">
+    <div class="w grid gap-x-16 gap-y-8 min-[861px]:grid-cols-[4fr_8fr]">
+      <div>
+        <h2>Bidang riksa uji</h2>
+        <p class="mt-[18px] max-w-[36ch]">
+          Satu tim untuk persiapan dokumen, pemeriksaan teknis, sampai koordinasi dengan instansi terkait.
+        </p>
+      </div>
+      <DaftarLayanan layanan={layanan} />
     </div>
   </section>
+  <Alur />
+  {profil && <Legalitas profil={profil} />}
+  {klien.length > 0 && <Klien klien={klien} />}
+  {tanya.length > 0 && <Faq tanya={tanya} />}
+  <Penawaran kontak={kontak} />
 </Publik>

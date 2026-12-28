@@ -1,0 +1,47 @@
+---
+import JudulHalaman from '../components/JudulHalaman.astro';
+import Publik from '../layouts/Publik.astro';
+import { formatWhatsapp, waHref } from '../lib/kontak';
+import { situs } from '../lib/situs';
+
+const { kontak } = await situs(Astro.locals);
+---
+
+<Publik
+  title="Kebijakan Privasi | PT. Fortuna Prima Insani"
+  description="Data apa yang kami simpan saat Anda meminta penawaran, untuk apa dipakai, dan cara meminta penghapusannya."
+>
+  <JudulHalaman
+    judul="Kebijakan privasi"
+    ringkas="Halaman ini menjelaskan data apa yang kami simpan saat Anda memakai website ini."
+  />
+  <section class="band">
+    <div class="w tulisan">
+      <h2>Data yang kami simpan</h2>
+      <p>
+        Saat Anda mengirim formulir penawaran, kami menyimpan nama, nama perusahaan, nomor WhatsApp, jenis
+        alat, jumlah unit, kota, catatan, serta waktu Anda menyetujui kebijakan ini.
+      </p>
+      <h2>Tujuan pemakaian</h2>
+      <p>
+        Data itu kami pakai untuk menyusun penawaran, menghubungi Anda, dan menindaklanjuti permintaan. Kami
+        tidak menjual data Anda.
+      </p>
+      <h2>Pihak yang memproses data</h2>
+      <p>
+        Website dan basis datanya berjalan di Cloudflare. Formulir memakai Cloudflare Turnstile untuk mencegah
+        kiriman otomatis, dan alamat IP dipakai untuk membatasi kiriman berulang. Bila Anda melanjutkan
+        percakapan lewat WhatsApp, berlaku juga kebijakan privasi WhatsApp.
+      </p>
+      <h2>Cookie dan pelacakan</h2>
+      <p>Website ini tidak memasang iklan maupun alat analitik.</p>
+      <h2>Masa simpan dan hak Anda</h2>
+      <p>
+        Data disimpan selama diperlukan untuk menindaklanjuti permintaan Anda. Anda dapat meminta salinan,
+        perbaikan, atau penghapusan data lewat{' '}
+        {kontak.email && <Fragment><a href={`mailto:${kontak.email}`}>{kontak.email}</a> atau </Fragment>}
+        WhatsApp <a href={waHref(kontak.whatsapp)}>{formatWhatsapp(kontak.whatsapp)}</a>.
+      </p>
+    </div>
+  </section>
+</Publik>

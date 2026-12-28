@@ -118,3 +118,48 @@
     background: var(--color-merah-tua);
   }
 }
+
+/* Isi artikel dan layanan yang berasal dari Markdown */
+@layer components {
+  .tulisan > * {
+    max-width: 68ch;
+  }
+  .tulisan > * + * {
+    margin-top: 18px;
+  }
+  .tulisan h2 {
+    font-size: clamp(24px, 2.6vw, 32px);
+  }
+  .tulisan > * + h2 {
+    margin-top: 44px;
+  }
+  .tulisan > * + h3 {
+    margin-top: 32px;
+  }
+  .tulisan ul,
+  .tulisan ol {
+    padding-left: 24px;
+    list-style: disc;
+  }
+  .tulisan ol {
+    list-style: decimal;
+  }
+  .tulisan li + li {
+    margin-top: 8px;
+  }
+  .tulisan a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+  .tulisan a:hover {
+    color: var(--color-merah);
+  }
+  .tulisan blockquote {
+    padding-left: 18px;
+    border-left: 4px solid var(--color-kuning);
+  }
+  .tulisan pre {
+    overflow-x: auto;
+  }
+}

@@ -1,0 +1,90 @@
+---
+import { formatAlamat, formatTanggal } from '../lib/kontak';
+import type { Situs } from '../lib/situs';
+
+interface Props {
+  profil: NonNullable<Situs['profil']>;
+}
+const { profil: p } = Astro.props;
+// Hanya data yang sudah diisi yang tampil.
+const baris = [
+  ['Nama perusahaan', p.companyName],
+  ['Nomor SK PJK3', p.skNumber],
+  ['Masa berlaku SK', p.skValidUntil && `Sampai ${formatTanggal(p.skValidUntil)}`],
+  ['NIB', p.nib],
+  ['Tahun berdiri', p.foundedYear],
+  ['Kantor', formatAlamat(p)],
+].filter(([, isi]) => isi);
+const adaIzin = Boolean(p.skNumber || p.nib);
+---
+
+<section class="band bg-kuning" id="legalitas">
+  <div class:list={['w isi', { dua: p.clientCount }]}>
+    {
+      p.clientCount && (
+        <div>
+          <p class="angka">{p.clientCount}+</p>
+          <p class="ket">klien telah mempercayakan sertifikasi alatnya kepada kami.</p>
+        </div>
+      )
+    }
+    <div class="kartu">
+      <h2>{adaIzin ? 'Periksa legalitas kami' : 'Data perusahaan'}</h2>
+      <dl>
+        {baris.map(([nama, isi]) => <div><dt>{nama}</dt><dd>{isi}</dd></div>)}
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .isi {
+    display: grid;
+    gap: 40px 72px;
+    align-items: center;
+  }
+  .angka {
+    font-size: clamp(84px, 13vw, 176px);
+    font-weight: 800;
+    font-stretch: 120%;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+  }
+  .ket {
+    font-size: 21px;
+    margin-top: 14px;
+    max-width: 26ch;
+    line-height: 1.35;
+  }
+  .kartu {
+    background: #fff;
+    padding: clamp(22px, 3vw, 38px);
+    border-radius: 4px;
+  }
+  h2 {
+    font-size: 30px;
+  }
+  dl {
+    margin-top: 16px;
+  }
+  dl div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 20px;
+    padding: 13px 0;
+    border-top: 1px solid #c9c8dc;
+  }
+  dt {
+    font-weight: 650;
+  }
+  dd {
+    max-width: 40ch;
+    color: var(--color-redup);
+  }
+  @media (min-width: 801px) {
+    .dua {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

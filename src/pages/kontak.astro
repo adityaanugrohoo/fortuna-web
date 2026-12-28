@@ -1,0 +1,21 @@
+---
+import JudulHalaman from '../components/JudulHalaman.astro';
+import Penawaran from '../components/Penawaran.astro';
+import Publik from '../layouts/Publik.astro';
+import { formatAlamat } from '../lib/kontak';
+import { situs } from '../lib/situs';
+
+const { kontak } = await situs(Astro.locals);
+const alamat = formatAlamat(kontak);
+const peta = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${kontak.companyName}, ${alamat}`)}`;
+---
+
+<Publik
+  title="Kontak | PT. Fortuna Prima Insani"
+  description="Hubungi PT. Fortuna Prima Insani lewat WhatsApp, telepon, atau email untuk riksa uji K3 dan pengurusan SILO. Kantor di Bekasi Selatan."
+>
+  <JudulHalaman judul="Kontak" ringkas={alamat || undefined}>
+    {alamat && <a class="btn g mt-7" href={peta}>Buka di Google Maps</a>}
+  </JudulHalaman>
+  <Penawaran kontak={kontak} />
+</Publik>

@@ -1,0 +1,29 @@
+---
+import Alur from '../../components/Alur.astro';
+import DaftarLayanan from '../../components/DaftarLayanan.astro';
+import JudulHalaman from '../../components/JudulHalaman.astro';
+import Penawaran from '../../components/Penawaran.astro';
+import Publik from '../../layouts/Publik.astro';
+import { ambilLayanan } from '../../lib/konten';
+import { db, situs } from '../../lib/situs';
+
+const [{ kontak }, layanan] = await Promise.all([situs(Astro.locals), ambilLayanan(db())]);
+---
+
+<Publik
+  title="Layanan Riksa Uji K3 | PT. Fortuna Prima Insani"
+  description="Daftar layanan riksa uji K3: pesawat angkat dan angkut, pesawat tenaga dan produksi, instalasi listrik, serta penyalur petir."
+>
+  <JudulHalaman
+    judul="Layanan riksa uji K3"
+    ringkas="Pilih bidang untuk melihat jenis alat yang kami periksa dan apa saja yang dicek."
+  />
+  <section class="band">
+    <div class="w">
+      <h2 class="sr-only">Daftar layanan</h2>
+      <DaftarLayanan layanan={layanan} />
+    </div>
+  </section>
+  <Alur />
+  <Penawaran kontak={kontak} />
+</Publik>
