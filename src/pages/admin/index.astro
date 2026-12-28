@@ -1,0 +1,82 @@
+---
+import { and, count, isNotNull, isNull } from 'drizzle-orm';
+import Lencana from '../../components/admin/Lencana.astro';
+import { quoteRequests, services, settings } from '../../db/schema';
+import Admin from '../../layouts/Admin.astro';
+import { hariIni } from '../../lib/kontak';
+import { db } from '../../lib/situs';
+
+const d = db();
+const [status, [p], perluTinjau] = await d.batch([
+  d
+    .select({ status: quoteRequests.status, n: count() })
+    .from(quoteRequests)
+    .where(isNull(quoteRequests.archivedAt))
+    .groupBy(quoteRequests.status),
+  d.select().from(settings).limit(1),
+  d
+    .select({ id: services.id, name: services.name })
+    .from(services)
+    .where(and(isNull(services.archivedAt), isNotNull(services.legalBasis), isNull(services.legalReviewedAt))),
+]);
+const jumlah = (s: string) => status.find((x) => x.status === s)?.n ?? 0;
+const kosong = p
+  ? [
+      ['Nomor SK PJK3', p.skNumber],
+      ['Masa berlaku SK', p.skValidUntil],
+      ['NIB', p.nib],
+      ['Tahun berdiri', p.foundedYear],
+    ].filter(([, v]) => !v)
+  : [];
+const skHabis = p?.skValidUntil && p.skValidUntil < hariIni();
+---
+
+<Admin judul="Ringkasan">
+  <section class="kartu">
+    <h2>Permintaan penawaran</h2>
+    <p class="mt-3 flex flex-wrap gap-x-8 gap-y-2">
+      <a class="tautan" href="/admin/penawaran?status=baru"><b class="text-[28px]">{jumlah('baru')}</b> baru</a>
+      <a class="tautan" href="/admin/penawaran?status=dihubungi"><b class="text-[28px]">{jumlah('dihubungi')}</b> dihubungi</a>
+      <a class="tautan" href="/admin/penawaran?status=selesai"><b class="text-[28px]">{jumlah('selesai')}</b> selesai</a>
+    </p>
+  </section>
+  {
+    (kosong.length > 0 || skHabis) && (
+      <section class="kartu">
+        <h2>Data perusahaan</h2>
+        {skHabis && (
+          <p class="mt-3 font-semibold text-merah-tua">
+            Masa berlaku SK sudah lewat, jadi nomor SK tidak ditampilkan di situs.
+          </p>
+        )}
+        <ul class="mt-3 grid gap-2">
+          {kosong.map(([nama]) => (
+            <li>
+              {nama} <Lencana warna="kuning">Belum diisi</Lencana>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-4">
+          <a class="tautan" href="/admin/pengaturan">Lengkapi di Pengaturan</a>
+        </p>
+      </section>
+    )
+  }
+  {
+    perluTinjau.length > 0 && (
+      <section class="kartu">
+        <h2>Dasar hukum perlu ditinjau Ahli K3</h2>
+        <p class="mt-2">Belum tampil di situs sampai ditinjau.</p>
+        <ul class="mt-3 grid gap-2">
+          {perluTinjau.map((l) => (
+            <li>
+              <a class="tautan" href={`/admin/layanan/${l.id}`}>
+                {l.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</Admin>

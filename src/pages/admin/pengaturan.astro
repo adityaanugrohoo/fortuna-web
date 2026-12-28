@@ -1,0 +1,103 @@
+---
+import { eq } from 'drizzle-orm';
+import { z } from 'zod';
+import Isian from '../../components/admin/Isian.astro';
+import Simpan from '../../components/admin/Simpan.astro';
+import { settings } from '../../db/schema';
+import Admin from '../../layouts/Admin.astro';
+import {
+  bacaForm,
+  daftarBaris,
+  isianDari,
+  teks,
+  teksAtauNull,
+  teksWajib,
+  validasi,
+  type Galat,
+} from '../../lib/admin/form';
+import { formatWhatsapp } from '../../lib/kontak';
+import { nomorWhatsapp } from '../../lib/penawaran';
+import { db } from '../../lib/situs';
+
+const angkaAtauNull = (min: number, maks: number, pesan: string) =>
+  teks(10)
+    .transform((s) => (s ? Number(s) : null))
+    .refine((x) => x === null || (Number.isInteger(x) && x >= min && x <= maks), pesan);
+const skema = z.object({
+  companyName: teksWajib(120),
+  whatsapp: nomorWhatsapp,
+  phone: teksAtauNull(30).refine((s) => !s || /^[\d()+\-\s]{6,}$/.test(s), 'Tulis nomor telepon, contoh: (021) 56924109.'),
+  email: teksAtauNull(120).refine((s) => !s || z.email().safeParse(s).success, 'Tulis alamat email yang benar.'),
+  street: teksAtauNull(250),
+  city: teksAtauNull(80),
+  region: teksAtauNull(80),
+  postalCode: teksAtauNull(5).refine((s) => !s || /^\d{5}$/.test(s), 'Kode pos terdiri dari 5 angka.'),
+  skNumber: teksAtauNull(120),
+  skValidUntil: teksAtauNull(10).refine((s) => !s || z.iso.date().safeParse(s).success, 'Pilih tanggal yang benar.'),
+  nib: teksAtauNull(20).refine((s) => !s || /^\d{13}$/.test(s), 'NIB terdiri dari 13 angka.'),
+  foundedYear: angkaAtauNull(1900, new Date().getFullYear(), 'Tulis tahun yang benar.'),
+  clientCount: angkaAtauNull(1, 100_000, 'Tulis angka bulat, atau kosongkan untuk menyembunyikannya.'),
+  vision: teksAtauNull(500),
+  missions: daftarBaris(12).transform((m) => (m.length ? m : null)),
+});
+
+const [p] = await db().select().from(settings).where(eq(settings.id, 1));
+let galat: Galat | null = null;
+let n: Record<string, string> | null = null;
+if (Astro.request.method === 'POST') {
+  const form = await bacaForm(Astro.request);
+  if (!form) return new Response('Kiriman terlalu besar', { status: 413 });
+  n = isianDari(form);
+  const { data, galat: g } = validasi(skema, n);
+  if (data) {
+    const nilai = { ...data, updatedBy: Astro.locals.admin.email };
+    await db().insert(settings).values({ id: 1, ...nilai }).onConflictDoUpdate({ target: settings.id, set: { ...nilai, updatedAt: new Date() } });
+    return Astro.redirect('/admin/pengaturan?pesan=tersimpan', 303);
+  }
+  galat = g;
+  Astro.response.status = 422;
+}
+const nilai = (k: keyof typeof skema.shape) => {
+  if (n) return n[k];
+  const v = p?.[k];
+  if (k === 'whatsapp' && p) return formatWhatsapp(p.whatsapp);
+  return Array.isArray(v) ? v.join('\n') : v;
+};
+---
+
+<Admin judul="Pengaturan" galat={Boolean(galat)}>
+  <form method="post" id="utama">
+    <section class="kartu">
+      <h2>Kontak</h2>
+      <div class="kolom2">
+        <Isian penuh label="Nama perusahaan" nama="companyName" nilai={nilai('companyName')} galat={galat} atribut={{ required: true, maxlength: 120 }} />
+        <Isian label="Nomor WhatsApp" nama="whatsapp" nilai={nilai('whatsapp')} galat={galat} atribut={{ type: 'tel', required: true, maxlength: 25 }} />
+        <Isian label="Telepon" nama="phone" nilai={nilai('phone')} galat={galat} tandaiKosong atribut={{ type: 'tel', maxlength: 30 }} />
+        <Isian penuh label="Email" nama="email" nilai={nilai('email')} galat={galat} tandaiKosong atribut={{ type: 'email', maxlength: 120 }} />
+        <Isian penuh label="Alamat" nama="street" baris={2} nilai={nilai('street')} galat={galat} tandaiKosong atribut={{ maxlength: 250 }} />
+        <Isian label="Kota" nama="city" nilai={nilai('city')} galat={galat} tandaiKosong atribut={{ maxlength: 80 }} />
+        <Isian label="Provinsi" nama="region" nilai={nilai('region')} galat={galat} tandaiKosong atribut={{ maxlength: 80 }} />
+        <Isian label="Kode pos" nama="postalCode" nilai={nilai('postalCode')} galat={galat} tandaiKosong atribut={{ inputmode: 'numeric', maxlength: 5 }} />
+      </div>
+    </section>
+    <section class="kartu">
+      <h2>Legalitas</h2>
+      <p class="mt-1 text-redup">Isi dari dokumen resmi. Kolom yang kosong tidak tampil di situs.</p>
+      <div class="kolom2">
+        <Isian label="Nomor SK PJK3" nama="skNumber" nilai={nilai('skNumber')} galat={galat} tandaiKosong atribut={{ maxlength: 120 }} />
+        <Isian label="SK berlaku sampai" nama="skValidUntil" nilai={nilai('skValidUntil')} galat={galat} tandaiKosong atribut={{ type: 'date' }} />
+        <Isian label="NIB" nama="nib" nilai={nilai('nib')} galat={galat} tandaiKosong atribut={{ inputmode: 'numeric', maxlength: 13 }} />
+        <Isian label="Tahun berdiri" nama="foundedYear" nilai={nilai('foundedYear')} galat={galat} tandaiKosong atribut={{ inputmode: 'numeric', maxlength: 4 }} />
+        <Isian label="Jumlah klien" nama="clientCount" nilai={nilai('clientCount')} galat={galat} tandaiKosong petunjuk="Tampil sebagai “40+” di beranda." atribut={{ inputmode: 'numeric', maxlength: 6 }} />
+      </div>
+    </section>
+    <section class="kartu">
+      <h2>Halaman Tentang</h2>
+      <div class="kolom2">
+        <Isian penuh label="Visi" nama="vision" baris={3} nilai={nilai('vision')} galat={galat} tandaiKosong atribut={{ maxlength: 500 }} />
+        <Isian penuh label="Misi, satu per baris" nama="missions" baris={6} nilai={nilai('missions')} galat={galat} tandaiKosong />
+      </div>
+    </section>
+  </form>
+  <Simpan form="utama" />
+</Admin>

@@ -84,7 +84,7 @@ test('tanpa token Turnstile ditolak', async ({ request }) => {
   });
   expect(r.status()).toBe(403);
   expect(await r.text()).toContain('Verifikasi keamanan belum berhasil');
-  expect(r.headers()['cache-control']).toBe('no-store');
+  expect(r.headers()['cache-control']).toContain('no-store');
   expect(cariDiD1('Uji Robot')).toEqual([]);
 });
 

@@ -1,0 +1,68 @@
+---
+import { eq } from 'drizzle-orm';
+import { z } from 'zod';
+import Isian from '../../../../components/admin/Isian.astro';
+import Simpan from '../../../../components/admin/Simpan.astro';
+import { equipment } from '../../../../db/schema';
+import Admin from '../../../../layouts/Admin.astro';
+import {
+  PESAN_HUKUM,
+  bacaForm,
+  daftarBaris,
+  idDari,
+  isianDari,
+  tanpaHukum,
+  teksWajib,
+  ubahArsip,
+  urutan,
+  validasi,
+  type Galat,
+} from '../../../../lib/admin/form';
+import { db } from '../../../../lib/situs';
+
+const id = idDari(Astro.params.id);
+const [a] = id ? await db().select().from(equipment).where(eq(equipment.id, id)) : [];
+if (!id || !a) return new Response(null, { status: 404 });
+
+const { email } = Astro.locals.admin;
+const skema = z.object({
+  nama: teksWajib(60),
+  deskripsi: teksWajib(300).refine(tanpaHukum, PESAN_HUKUM),
+  cek: daftarBaris(20).refine((x) => x.length > 0, 'Tulis minimal satu butir pemeriksaan.'),
+  urutan,
+});
+let galat: Galat | null = null;
+let n: Record<string, string> | null = null;
+if (Astro.request.method === 'POST') {
+  const form = await bacaForm(Astro.request);
+  if (!form) return new Response('Kiriman terlalu besar', { status: 413 });
+  n = isianDari(form);
+  if (n.aksi) {
+    const arsip = n.aksi === 'arsipkan';
+    await ubahArsip(db(), equipment, id, email, arsip);
+    return Astro.redirect(`/admin/layanan/alat/${id}?pesan=${arsip ? 'arsip' : 'pulih'}`, 303);
+  }
+  const { data: h, galat: g } = validasi(skema, n);
+  if (h) {
+    await db()
+      .update(equipment)
+      .set({ name: h.nama, description: h.deskripsi, checklist: h.cek, sort: h.urutan, updatedBy: email })
+      .where(eq(equipment.id, id));
+    return Astro.redirect(`/admin/layanan/alat/${id}?pesan=tersimpan`, 303);
+  }
+  galat = g;
+  Astro.response.status = 422;
+}
+---
+
+<Admin judul={a.name} kembali={{ href: '/admin/layanan', label: 'Semua layanan' }} galat={Boolean(galat)}>
+  <form method="post" id="utama" class="kartu">
+    <div class="kolom2 !mt-0">
+      <Isian label="Nama alat" nama="nama" nilai={n?.nama ?? a.name} galat={galat} atribut={{ required: true, maxlength: 60 }} />
+      <Isian label="Urutan" nama="urutan" nilai={n?.urutan ?? a.sort} galat={galat} atribut={{ type: 'number', min: 0, max: 9999 }} />
+      <Isian penuh label="Penjelasan singkat" nama="deskripsi" baris={2} nilai={n?.deskripsi ?? a.description} galat={galat} atribut={{ required: true, maxlength: 300 }} />
+      <Isian penuh label="Yang diperiksa, satu per baris" nama="cek" baris={7} nilai={n?.cek ?? a.checklist.join('\n')} galat={galat} atribut={{ required: true }} />
+    </div>
+  </form>
+  <Simpan form="utama" lama={a} />
+</Admin>

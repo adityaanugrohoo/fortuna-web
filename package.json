@@ -10,7 +10,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "types": "wrangler types --env-file .dev.vars.example",
+    "types": "wrangler types --strict-vars=false --env-file .dev.vars.example",
     "check": "astro check",
     "test": "vitest run",
     "test:e2e": "playwright test",

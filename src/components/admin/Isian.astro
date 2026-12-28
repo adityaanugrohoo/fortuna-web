@@ -1,0 +1,86 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props {
+  label: string;
+  nama: string;
+  nilai?: string | number | null;
+  galat?: Record<string, string> | null;
+  petunjuk?: string;
+  /** Jumlah baris: menjadikan kolom ini textarea. */
+  baris?: number;
+  penuh?: boolean;
+  /** Tampilkan tanda "Belum diisi" bila data tersimpan masih kosong. */
+  tandaiKosong?: boolean;
+  atribut?: HTMLAttributes<'input'>;
+}
+const { label, nama, nilai, galat, petunjuk, baris, penuh, tandaiKosong, atribut = {} } = Astro.props;
+const id = `f-${nama}`;
+const salah = galat?.[nama];
+const kosong = tandaiKosong && (nilai === null || nilai === undefined || nilai === '');
+const bersama = {
+  id,
+  name: nama,
+  'aria-invalid': salah ? ('true' as const) : undefined,
+  'aria-describedby': [petunjuk && `p-${nama}`, salah && `g-${nama}`].filter(Boolean).join(' ') || undefined,
+};
+---
+
+<div class:list={{ penuh }}>
+  <label for={id}>
+    {label}
+    {kosong && <span class="kosong">Belum diisi</span>}
+  </label>
+  {petunjuk && <p class="petunjuk" id={`p-${nama}`}>{petunjuk}</p>}
+  {
+    baris ? (
+      <textarea {...bersama} rows={baris} required={atribut.required} maxlength={atribut.maxlength}>{nilai ?? ''}</textarea>
+    ) : (
+      <input type="text" {...atribut} {...bersama} value={nilai ?? ''} />
+    )
+  }
+  {salah && <p class="galat" id={`g-${nama}`}>{salah}</p>}
+</div>
+
+<style>
+  label {
+    display: block;
+    font-weight: 650;
+  }
+  .kosong {
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: var(--color-kuning);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .petunjuk {
+    font-size: 14px;
+    color: var(--color-redup);
+  }
+  input,
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    margin-top: 6px;
+    padding: 9px 12px;
+    font: 16px/1.45 var(--font-sans);
+    border: 2px solid #8587b5;
+    border-radius: 4px;
+    background: #fff;
+  }
+  textarea {
+    resize: vertical;
+  }
+  [aria-invalid] {
+    border-color: var(--color-merah);
+  }
+  .galat {
+    margin-top: 5px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-merah-tua);
+  }
+</style>

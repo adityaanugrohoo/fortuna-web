@@ -1,0 +1,39 @@
+---
+import { formatTanggal } from '../../lib/kontak';
+import Centang from './Centang.astro';
+import Isian from './Isian.astro';
+import Lencana from './Lencana.astro';
+
+interface Props {
+  perlu: boolean;
+  lama?: { legalReviewedBy: string | null; legalReviewedAt: Date | null } | null;
+  isian?: Record<string, string> | null;
+  galat?: Record<string, string> | null;
+}
+const { perlu, lama, isian, galat } = Astro.props;
+---
+
+<div class="penuh grid gap-3">
+  <p>
+    {
+      lama?.legalReviewedAt ? (
+        <Lencana warna="hijau">Ditinjau {lama.legalReviewedBy}, {formatTanggal(lama.legalReviewedAt)}</Lencana>
+      ) : (
+        perlu && <Lencana warna="kuning">Perlu ditinjau Ahli K3</Lencana>
+      )
+    }
+  </p>
+  <Isian
+    label="Nama Ahli K3 peninjau"
+    nama="peninjau"
+    nilai={isian?.peninjau ?? lama?.legalReviewedBy}
+    galat={galat}
+    petunjuk="Bila teksnya diubah setelah ditinjau, tanda ini hilang dan perlu ditinjau lagi."
+    atribut={{ maxlength: 100 }}
+  />
+  <Centang
+    label="Dasar hukum sudah dicek ke sumber resmi dan ditinjau Ahli K3"
+    nama="ditinjau"
+    aktif={isian ? isian.ditinjau === 'ya' : Boolean(lama?.legalReviewedAt)}
+  />
+</div>

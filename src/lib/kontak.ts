@@ -18,10 +18,10 @@ interface Alamat {
 export const formatAlamat = (a: Alamat) =>
   [a.street, [a.city, a.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 
-export const formatTanggal = (tanggal: Date | string) =>
-  new Date(tanggal).toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'Asia/Jakarta',
-  });
+const timeZone = 'Asia/Jakarta';
+const tanggalPanjang = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone });
+const tanggalJam = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone });
+export const formatTanggal = (t: Date | string) => tanggalPanjang.format(new Date(t));
+export const formatWaktu = (t: Date) => tanggalJam.format(t);
+/** YYYY-MM-DD hari ini di Jakarta, untuk membandingkan masa berlaku. */
+export const hariIni = () => new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date());

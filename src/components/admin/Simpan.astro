@@ -1,0 +1,45 @@
+---
+/** Tombol simpan, serta tombol arsip/pulihkan untuk data yang sudah ada. */
+interface Props {
+  form: string;
+  lama?: { archivedAt: Date | null; updatedAt: Date; updatedBy: string | null } | null;
+}
+import { formatWaktu } from '../../lib/kontak';
+const { form, lama } = Astro.props;
+---
+
+<div class="bar">
+  <button class="btn m" type="submit" form={form}>Simpan</button>
+  {
+    lama && (
+      <form method="post">
+        <input type="hidden" name="aksi" value={lama.archivedAt ? 'pulihkan' : 'arsipkan'} />
+        <button class="btn g" type="submit">
+          {lama.archivedAt ? 'Pulihkan dari arsip' : 'Arsipkan'}
+        </button>
+      </form>
+    )
+  }
+  {
+    lama && (
+      <p>
+        Terakhir diubah {formatWaktu(lama.updatedAt)}
+        {lama.updatedBy && ` oleh ${lama.updatedBy}`}
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  p {
+    font-size: 14px;
+    color: var(--color-redup);
+  }
+</style>

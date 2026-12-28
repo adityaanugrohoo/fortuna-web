@@ -2,3 +2,5 @@
 # Kunci uji resmi Cloudflare Turnstile yang selalu lulus. JANGAN dipakai di produksi.
 TURNSTILE_SITE_KEY=1x00000000000000000000AA
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+# Login tiruan untuk `npm run dev`. Tidak berpengaruh pada hasil build produksi.
+DEV_ADMIN_EMAIL=admin@localhost

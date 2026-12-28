@@ -1,21 +1,23 @@
 ---
-import { formatAlamat, formatTanggal } from '../lib/kontak';
+import { formatAlamat, formatTanggal, hariIni } from '../lib/kontak';
 import type { Situs } from '../lib/situs';
 
 interface Props {
   profil: NonNullable<Situs['profil']>;
 }
 const { profil: p } = Astro.props;
+// SK yang sudah lewat masa berlakunya tidak ditampilkan; admin diberi peringatan.
+const skBerlaku = !p.skValidUntil || p.skValidUntil >= hariIni();
 // Hanya data yang sudah diisi yang tampil.
 const baris = [
   ['Nama perusahaan', p.companyName],
-  ['Nomor SK PJK3', p.skNumber],
-  ['Masa berlaku SK', p.skValidUntil && `Sampai ${formatTanggal(p.skValidUntil)}`],
+  ['Nomor SK PJK3', skBerlaku && p.skNumber],
+  ['Masa berlaku SK', skBerlaku && p.skNumber && p.skValidUntil && `Sampai ${formatTanggal(p.skValidUntil)}`],
   ['NIB', p.nib],
   ['Tahun berdiri', p.foundedYear],
   ['Kantor', formatAlamat(p)],
 ].filter(([, isi]) => isi);
-const adaIzin = Boolean(p.skNumber || p.nib);
+const adaIzin = Boolean((skBerlaku && p.skNumber) || p.nib);
 ---
 
 <section class="band bg-kuning" id="legalitas">

@@ -1,0 +1,110 @@
+---
+import Lencana from './Lencana.astro';
+
+export interface Baris {
+  href: string;
+  judul: string;
+  ket?: string | null;
+  gambar?: string | null;
+  lencana?: { teks: string; warna?: 'kuning' | 'biru' | 'hijau' | 'abu' }[];
+  arsip?: boolean;
+}
+interface Props {
+  baris: Baris[];
+  kosong: string;
+}
+const { baris, kosong } = Astro.props;
+const aktif = baris.filter((b) => !b.arsip);
+const arsip = baris.filter((b) => b.arsip);
+const bagian = [
+  { nama: null, isi: aktif },
+  { nama: `Arsip (${arsip.length})`, isi: arsip },
+];
+---
+
+{aktif.length === 0 && <p>{kosong}</p>}
+{
+  bagian.map(({ nama, isi }) => {
+    if (isi.length === 0) return null;
+    const daftar = (
+      <ul>
+        {isi.map((b) => (
+          <li>
+            {b.gambar && <img src={`/media/${b.gambar}`} alt="" width="72" height="54" loading="lazy" />}
+            <div>
+              <a href={b.href}>{b.judul}</a>
+              {b.ket && <p>{b.ket}</p>}
+            </div>
+            <span class="tanda">
+              {b.lencana?.map((l) => <Lencana warna={l.warna}>{l.teks}</Lencana>)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    );
+    return nama ? (
+      <details>
+        <summary>{nama}</summary>
+        {daftar}
+      </details>
+    ) : (
+      daftar
+    );
+  })
+}
+
+<style>
+  li {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 14px 4px;
+    border-top: 1px solid #c9c8dc;
+  }
+  li:last-child {
+    border-bottom: 1px solid #c9c8dc;
+  }
+  li:hover {
+    background: #f7f6fb;
+  }
+  img {
+    width: 72px;
+    height: 54px;
+    object-fit: contain;
+    background: var(--color-beton);
+    border-radius: 3px;
+  }
+  li > div {
+    flex: 1 1 200px;
+  }
+  a {
+    font-size: 17px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  p {
+    font-size: 15px;
+    color: var(--color-redup);
+    overflow-wrap: anywhere;
+  }
+  .tanda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  details {
+    margin-top: 28px;
+  }
+  summary {
+    padding: 10px 0;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>

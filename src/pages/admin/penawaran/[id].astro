@@ -1,0 +1,112 @@
+---
+import { eq } from 'drizzle-orm';
+import { z } from 'zod';
+import Isian from '../../../components/admin/Isian.astro';
+import Simpan from '../../../components/admin/Simpan.astro';
+import { quoteRequests, statusPenawaran } from '../../../db/schema';
+import Admin from '../../../layouts/Admin.astro';
+import { bacaForm, idDari, isianDari, teksAtauNull, ubahArsip, validasi, type Galat } from '../../../lib/admin/form';
+import { labelStatus } from '../../../lib/admin/penawaran';
+import { formatWaktu, formatWhatsapp, waHref } from '../../../lib/kontak';
+import { db } from '../../../lib/situs';
+
+const id = idDari(Astro.params.id);
+const [p] = id ? await db().select().from(quoteRequests).where(eq(quoteRequests.id, id)) : [];
+if (!id || !p) return new Response(null, { status: 404 });
+
+const { email } = Astro.locals.admin;
+const skema = z.object({ status: z.enum(statusPenawaran, 'Pilih status.'), catatan: teksAtauNull(2000) });
+let galat: Galat | null = null;
+let isian: Record<string, string> | null = null;
+if (Astro.request.method === 'POST') {
+  const form = await bacaForm(Astro.request);
+  if (!form) return new Response('Kiriman terlalu besar', { status: 413 });
+  isian = isianDari(form);
+  if (isian.aksi) {
+    const arsip = isian.aksi === 'arsipkan';
+    await ubahArsip(db(), quoteRequests, id, email, arsip);
+    return Astro.redirect(`/admin/penawaran/${id}?pesan=${arsip ? 'arsip' : 'pulih'}`, 303);
+  }
+  const hasil = validasi(skema, isian);
+  if (hasil.data) {
+    await db()
+      .update(quoteRequests)
+      .set({ status: hasil.data.status, adminNotes: hasil.data.catatan, updatedBy: email })
+      .where(eq(quoteRequests.id, id));
+    return Astro.redirect(`/admin/penawaran/${id}?pesan=tersimpan`, 303);
+  }
+  galat = hasil.galat;
+  Astro.response.status = 422;
+}
+
+const data = [
+  ['Nama', p.name],
+  ['Perusahaan', p.company],
+  ['WhatsApp', formatWhatsapp(p.whatsapp)],
+  ['Jenis alat', p.equipment],
+  ['Jumlah unit', p.units],
+  ['Kota', p.city],
+  ['Catatan', p.notes],
+  ['Masuk', formatWaktu(p.createdAt)],
+  ['Persetujuan privasi', formatWaktu(p.consentAt)],
+];
+const sapaan = `Halo ${p.name}, kami dari PT. Fortuna Prima Insani menindaklanjuti permintaan penawaran riksa uji ${p.equipment} (${p.units} unit) di ${p.city}.`;
+---
+
+<Admin judul={p.name} kembali={{ href: '/admin/penawaran', label: 'Semua penawaran' }} galat={Boolean(galat)}>
+  <a slot="aksi" class="btn m" href={waHref(p.whatsapp, sapaan)} target="_blank" rel="noopener">Balas di WhatsApp</a>
+  <dl class="kartu">
+    {data.map(([k, v]) => v ? <div><dt>{k}</dt><dd>{v}</dd></div> : null)}
+  </dl>
+  <section class="kartu">
+    <h2>Tindak lanjut</h2>
+    <form method="post" id="utama" class="kolom2">
+      <fieldset class="penuh">
+        <legend class="font-semibold">Status</legend>
+        <div class="mt-2 flex flex-wrap gap-x-6 gap-y-1">
+          {
+            statusPenawaran.map((s) => (
+              <label class="flex min-h-11 items-center gap-2.5">
+                <input
+                  class="size-5 accent-tua"
+                  type="radio"
+                  name="status"
+                  value={s}
+                  checked={(isian?.status ?? p.status) === s}
+                />
+                {labelStatus[s]}
+              </label>
+            ))
+          }
+        </div>
+        {galat?.status && <p class="font-semibold text-merah-tua">{galat.status}</p>}
+      </fieldset>
+      <Isian penuh label="Catatan admin" nama="catatan" baris={4} nilai={isian?.catatan ?? p.adminNotes} galat={galat} atribut={{ maxlength: 2000 }} />
+    </form>
+    <Simpan form="utama" lama={p} />
+  </section>
+</Admin>
+
+<style>
+  dl div {
+    display: grid;
+    gap: 2px 20px;
+    padding: 10px 0;
+    border-top: 1px solid #e2e1ee;
+  }
+  dl div:first-child {
+    border-top: 0;
+  }
+  dt {
+    font-weight: 650;
+  }
+  dd {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 560px) {
+    dl div {
+      grid-template-columns: 190px minmax(0, 1fr);
+    }
+  }
+</style>

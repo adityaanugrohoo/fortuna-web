@@ -10,7 +10,7 @@ const satuBaris = (maks: number) =>
 const wajib = (maks: number, pesan: string) => satuBaris(maks).pipe(z.string().min(1, pesan));
 
 /** Menerima 0896…, 62896…, +62 896…, dan 896…; disimpan sebagai 62896… */
-const nomorWhatsapp = z
+export const nomorWhatsapp = z
   .string()
   .transform((s) => {
     const angka = s.replace(/\D/g, '');

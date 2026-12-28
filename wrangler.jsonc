@@ -7,6 +7,9 @@
   // Situs hanya boleh diakses lewat domain sendiri, yang dilindungi Access.
   "workers_dev": false,
   "preview_urls": false,
+  // Diisi saat situs disiapkan online. Selama kosong, admin menolak semua orang
+  // dan form penawaran mengarahkan pengunjung ke WhatsApp.
+  "vars": { "ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": "", "TURNSTILE_SITE_KEY": "" },
   "assets": { "binding": "ASSETS", "directory": "./dist" },
   // Lokal saja. Isi database_id setelah database online dibuat.
   "d1_databases": [

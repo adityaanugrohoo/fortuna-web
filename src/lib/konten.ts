@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNotNull, isNull, or } from 'drizzle-orm';
+import { and, asc, desc, eq, getTableColumns, isNotNull, isNull, or } from 'drizzle-orm';
 import type { Db } from '../db';
 import { articles, clients, equipment, faqs, gallery, services, settings } from '../db/schema';
 
@@ -76,7 +76,12 @@ export type Situs = Awaited<ReturnType<typeof ambilSitus>>;
 
 export async function ambilBeranda(db: Db) {
   const [alat, layanan, klien, tanya] = await db.batch([
-    db.select().from(equipment).where(isNull(equipment.archivedAt)).orderBy(asc(equipment.sort)),
+    db
+      .select(getTableColumns(equipment))
+      .from(equipment)
+      .innerJoin(services, eq(equipment.serviceId, services.id))
+      .where(and(isNull(equipment.archivedAt), layananTampil))
+      .orderBy(asc(equipment.sort)),
     db.select(pilihLayanan).from(services).where(layananTampil).orderBy(asc(services.sort)),
     db.select().from(clients).where(isNull(clients.archivedAt)).orderBy(asc(clients.sort), asc(clients.name)),
     db.select().from(faqs).where(isNull(faqs.archivedAt)).orderBy(asc(faqs.sort)),

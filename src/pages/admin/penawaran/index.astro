@@ -1,0 +1,84 @@
+---
+import Daftar from '../../../components/admin/Daftar.astro';
+import Admin from '../../../layouts/Admin.astro';
+import { BATAS_EKSPOR, bacaSaringan, daftarPenawaran, keQuery, labelStatus } from '../../../lib/admin/penawaran';
+import { formatWaktu } from '../../../lib/kontak';
+import { db } from '../../../lib/situs';
+
+const saringan = bacaSaringan(Astro.url.searchParams);
+const halaman = Math.min(10_000, Math.max(1, Number.parseInt(Astro.url.searchParams.get('hal') ?? '1') || 1));
+const { baris, total, jumlahHalaman } = await daftarPenawaran(db(), saringan, halaman);
+const warna = { baru: 'kuning', dihubungi: 'biru', selesai: 'hijau' } as const;
+const kelola = (s: typeof saringan, hal?: number) =>
+  `/admin/penawaran${keQuery(s, hal && hal > 1 ? { hal: String(hal) } : {})}`;
+---
+
+<Admin judul={saringan.arsip ? 'Arsip penawaran' : 'Permintaan penawaran'}>
+  <a slot="aksi" class="btn g" href={`/api/admin/penawaran.csv${keQuery(saringan)}`} download>Ekspor CSV</a>
+
+  <form method="get" class="saring" role="search">
+    {saringan.arsip && <input type="hidden" name="arsip" value="1" />}
+    <div class="grow">
+      <label for="cari">Cari nama, perusahaan, nomor, kota, atau alat</label>
+      <input id="cari" name="cari" type="search" value={saringan.cari} maxlength="100" />
+    </div>
+    <div>
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">Semua</option>
+        {Object.entries(labelStatus).map(([k, l]) => <option value={k} selected={saringan.status === k}>{l}</option>)}
+      </select>
+    </div>
+    <button class="btn" type="submit">Terapkan</button>
+  </form>
+
+  <p class="mb-3 text-redup">
+    {total} permintaan{total > BATAS_EKSPOR && `. Ekspor CSV memuat ${BATAS_EKSPOR} yang terbaru`}
+  </p>
+  <Daftar
+    kosong={saringan.cari || saringan.status ? 'Tidak ada yang cocok dengan pencarian ini.' : 'Belum ada permintaan.'}
+    baris={baris.map((b) => ({
+      href: `/admin/penawaran/${b.id}`,
+      judul: b.company ? `${b.name}, ${b.company}` : b.name,
+      ket: `${b.equipment}, ${b.units} unit, ${b.city}. Masuk ${formatWaktu(b.createdAt)}`,
+      lencana: [{ teks: labelStatus[b.status], warna: warna[b.status] }],
+    }))}
+  />
+  <nav class="mt-6 flex flex-wrap items-center gap-5" aria-label="Halaman">
+    {halaman > 1 && <a class="tautan py-2" href={kelola(saringan, halaman - 1)}>Sebelumnya</a>}
+    {jumlahHalaman > 1 && <span>Halaman {halaman} dari {jumlahHalaman}</span>}
+    {halaman < jumlahHalaman && <a class="tautan py-2" href={kelola(saringan, halaman + 1)}>Berikutnya</a>}
+    <a class="tautan ml-auto py-2" href={kelola({ cari: '', status: null, arsip: !saringan.arsip })}>
+      {saringan.arsip ? 'Kembali ke daftar aktif' : 'Lihat arsip'}
+    </a>
+  </nav>
+</Admin>
+
+<style>
+  .saring {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .grow {
+    flex: 1 1 260px;
+  }
+  label {
+    display: block;
+    font-weight: 650;
+    font-size: 15px;
+  }
+  .saring input:not([type='hidden']),
+  select {
+    width: 100%;
+    height: 46px;
+    margin-top: 6px;
+    padding: 0 12px;
+    font-size: 16px;
+    background: #fff;
+    border: 2px solid #8587b5;
+    border-radius: 4px;
+  }
+</style>

@@ -1,0 +1,146 @@
+---
+import { eq } from 'drizzle-orm';
+import { z } from 'zod';
+import Centang from '../../../components/admin/Centang.astro';
+import Isian from '../../../components/admin/Isian.astro';
+import Simpan from '../../../components/admin/Simpan.astro';
+import Tinjauan from '../../../components/admin/Tinjauan.astro';
+import { services } from '../../../db/schema';
+import Admin from '../../../layouts/Admin.astro';
+import {
+  PESAN_HUKUM,
+  bacaForm,
+  buatSlug,
+  centang,
+  daftarBaris,
+  idDari,
+  isianDari,
+  slug,
+  tanpaHukum,
+  teks,
+  teksAtauNull,
+  teksWajib,
+  tentukanTinjauan,
+  ubahArsip,
+  urutan,
+  validasi,
+  type Galat,
+} from '../../../lib/admin/form';
+import { keHtml } from '../../../lib/admin/markdown';
+import { db } from '../../../lib/situs';
+
+const baru = Astro.params.id === 'baru';
+const id = idDari(Astro.params.id);
+const [l] = id ? await db().select().from(services).where(eq(services.id, id)) : [];
+if (!baru && !l) return new Response(null, { status: 404 });
+
+const { email } = Astro.locals.admin;
+const skema = z.object({
+  nama: teksWajib(100),
+  slug,
+  ringkasan: teksWajib(300).refine(tanpaHukum, PESAN_HUKUM),
+  alat: daftarBaris(40).refine((a) => a.length > 0, 'Tulis minimal satu jenis alat.'),
+  isi: teksAtauNull(20_000).refine((s) => !s || tanpaHukum(s), PESAN_HUKUM),
+  seoJudul: teksAtauNull(70),
+  seoDeskripsi: teksAtauNull(170),
+  dasarHukum: teksAtauNull(3000),
+  peninjau: teks(100),
+  ditinjau: centang,
+  tampil: centang,
+  urutan,
+});
+let galat: Galat | null = null;
+let isian: Record<string, string> | null = null;
+if (Astro.request.method === 'POST') {
+  const form = await bacaForm(Astro.request);
+  if (!form) return new Response('Kiriman terlalu besar', { status: 413 });
+  isian = isianDari(form);
+  if (isian.aksi && l) {
+    const arsip = isian.aksi === 'arsipkan';
+    await ubahArsip(db(), services, l.id, email, arsip);
+    return Astro.redirect(`/admin/layanan/${l.id}?pesan=${arsip ? 'arsip' : 'pulih'}`, 303);
+  }
+  const hasil = validasi(skema, isian);
+  galat = hasil.galat;
+  if (hasil.data) {
+    const h = hasil.data;
+    // Alamat layanan lama tidak bisa diubah supaya tautan dan redirect tidak putus.
+    const alamat = l?.slug ?? (h.slug || buatSlug(h.nama));
+    if (h.ditinjau && !h.peninjau) galat = { peninjau: 'Tulis nama Ahli K3 yang meninjau.' };
+    else if (!alamat) galat = { slug: 'Tulis alamat halaman.' };
+    else if (!l && (await db().$count(services, eq(services.slug, alamat))) > 0)
+      galat = { slug: 'Alamat ini sudah dipakai layanan lain (mungkin di arsip).' };
+    else {
+      const tinjauan = tentukanTinjauan(l ?? null, h.dasarHukum !== (l?.legalBasis ?? null), h.ditinjau, h.peninjau);
+      const nilai = {
+        slug: alamat,
+        name: h.nama,
+        summary: h.ringkasan,
+        items: h.alat,
+        bodyMd: h.isi,
+        bodyHtml: h.isi && keHtml(h.isi),
+        seoTitle: h.seoJudul,
+        seoDescription: h.seoDeskripsi,
+        legalBasis: h.dasarHukum,
+        ...tinjauan,
+        published: h.tampil,
+        sort: h.urutan,
+        updatedBy: email,
+      };
+      const [{ id: idBaru }] = l
+        ? await db().update(services).set(nilai).where(eq(services.id, l.id)).returning({ id: services.id })
+        : await db().insert(services).values(nilai).returning({ id: services.id });
+      const pesan = h.dasarHukum && !tinjauan.legalReviewedAt ? 'tinjau' : l ? 'tersimpan' : 'dibuat';
+      return Astro.redirect(`/admin/layanan/${idBaru}?pesan=${pesan}`, 303);
+    }
+  }
+  Astro.response.status = 422;
+}
+const n = isian;
+---
+
+<Admin
+  judul={l?.name ?? 'Tambah layanan'}
+  kembali={{ href: '/admin/layanan', label: 'Semua layanan' }}
+  galat={Boolean(galat)}
+>
+  {l && l.published && !l.archivedAt && (
+    <a slot="aksi" class="tautan" href={`/layanan/${l.slug}`} target="_blank" rel="noopener">Lihat di situs</a>
+  )}
+  <form method="post" id="utama">
+    <section class="kartu">
+      <h2>Isi halaman</h2>
+      <div class="kolom2">
+        <Isian label="Nama layanan" nama="nama" nilai={n?.nama ?? l?.name} galat={galat} atribut={{ required: true, maxlength: 100 }} />
+        <Isian
+          label="Alamat halaman"
+          nama="slug"
+          nilai={l?.slug ?? n?.slug}
+          galat={galat}
+          petunjuk={l ? 'Tidak bisa diubah supaya tautan lama tetap berfungsi.' : 'Kosongkan untuk dibuat dari nama.'}
+          atribut={{ readonly: Boolean(l), maxlength: 100 }}
+        />
+        <Isian penuh label="Ringkasan" nama="ringkasan" baris={2} nilai={n?.ringkasan ?? l?.summary} galat={galat} atribut={{ required: true, maxlength: 300 }} />
+        <Isian penuh label="Jenis alat, satu per baris" nama="alat" baris={7} nilai={n?.alat ?? l?.items.join('\n')} galat={galat} atribut={{ required: true }} />
+        <Isian penuh label="Penjelasan tambahan (opsional)" nama="isi" baris={8} nilai={n?.isi ?? l?.bodyMd} galat={galat} petunjuk="Mendukung Markdown: ## judul, **tebal**, - daftar, [teks](https://alamat)." atribut={{ maxlength: 20000 }} />
+        <Isian label="Urutan" nama="urutan" nilai={n?.urutan ?? l?.sort ?? 0} galat={galat} atribut={{ type: 'number', min: 0, max: 9999 }} />
+        <Centang label="Tampilkan di situs" nama="tampil" aktif={n ? n.tampil === 'ya' : (l?.published ?? true)} />
+      </div>
+    </section>
+    <section class="kartu">
+      <h2>Dasar hukum</h2>
+      <div class="kolom2">
+        <Isian penuh label="Peraturan yang dirujuk" nama="dasarHukum" baris={4} nilai={n?.dasarHukum ?? l?.legalBasis} galat={galat} tandaiKosong petunjuk="Hanya tampil di situs setelah ditinjau. Tulis versi bersih yang siap dibaca pengunjung." atribut={{ maxlength: 3000 }} />
+        <Tinjauan perlu={Boolean(l?.legalBasis)} lama={l} isian={n} galat={galat} />
+      </div>
+    </section>
+    <section class="kartu">
+      <h2>Mesin pencari</h2>
+      <div class="kolom2">
+        <Isian penuh label="Judul (opsional)" nama="seoJudul" nilai={n?.seoJudul ?? l?.seoTitle} galat={galat} petunjuk="Kosongkan untuk memakai nama layanan." atribut={{ maxlength: 70 }} />
+        <Isian penuh label="Deskripsi (opsional)" nama="seoDeskripsi" baris={2} nilai={n?.seoDeskripsi ?? l?.seoDescription} galat={galat} petunjuk="Kosongkan untuk memakai ringkasan." atribut={{ maxlength: 170 }} />
+      </div>
+    </section>
+  </form>
+  <Simpan form="utama" lama={l} />
+</Admin>

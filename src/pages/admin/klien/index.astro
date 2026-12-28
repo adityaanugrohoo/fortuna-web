@@ -1,0 +1,24 @@
+---
+import { asc } from 'drizzle-orm';
+import Daftar from '../../../components/admin/Daftar.astro';
+import { clients } from '../../../db/schema';
+import Admin from '../../../layouts/Admin.astro';
+import { db } from '../../../lib/situs';
+
+const klien = await db().select().from(clients).orderBy(asc(clients.sort), asc(clients.name));
+---
+
+<Admin judul="Klien">
+  <a slot="aksi" class="btn" href="/admin/klien/baru">Tambah klien</a>
+  <p class="mb-5 text-redup">Pastikan klien sudah mengizinkan nama dan logonya ditampilkan.</p>
+  <Daftar
+    baris={klien.map((k) => ({
+      href: `/admin/klien/${k.id}`,
+      judul: k.name,
+      gambar: k.logoKey,
+      ket: k.logoKey ? null : 'Tanpa logo, nama tampil sebagai teks',
+      arsip: Boolean(k.archivedAt),
+    }))}
+    kosong="Belum ada klien. Bagian klien di beranda disembunyikan sampai ada isinya."
+  />
+</Admin>

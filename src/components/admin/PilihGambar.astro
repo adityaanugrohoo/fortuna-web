@@ -1,0 +1,102 @@
+---
+interface Props {
+  label: string;
+  galat?: string;
+  lama?: string | null;
+  wajib?: boolean;
+}
+const { label, galat, lama, wajib } = Astro.props;
+---
+
+<div class="penuh pilih-gambar">
+  <label for="f-gambar">{label}</label>
+  <p class="petunjuk" id="p-gambar">JPG, PNG, atau WebP, maksimal 5 MB. Foto besar diperkecil otomatis sebelum dikirim.</p>
+  <img class="pratinjau" src={lama ? `/media/${lama}` : undefined} alt="Pratinjau gambar" hidden={!lama} />
+  <input
+    id="f-gambar"
+    name="gambar"
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    required={wajib && !lama}
+    aria-describedby={galat ? 'p-gambar g-gambar' : 'p-gambar'}
+    aria-invalid={galat ? 'true' : undefined}
+  />
+  {galat && <p class="galat" id="g-gambar">{galat}</p>}
+</div>
+
+<style>
+  label {
+    font-weight: 650;
+  }
+  .petunjuk {
+    font-size: 14px;
+    color: var(--color-redup);
+  }
+  .pratinjau {
+    max-height: 200px;
+    width: auto;
+    margin-block: 10px;
+    border-radius: 4px;
+    background: var(--color-beton);
+  }
+  input {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px;
+    border: 2px dashed #8587b5;
+    border-radius: 4px;
+  }
+  input::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--color-tua);
+    color: #fff;
+    font: 600 15px var(--font-sans);
+    cursor: pointer;
+  }
+  .galat {
+    margin-top: 5px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-merah-tua);
+  }
+</style>
+
+<script>
+  // Memperkecil foto di HP sebelum dikirim. Sekaligus membuang data lokasi (EXIF).
+  // Server tetap memeriksa isi berkasnya sendiri.
+  const SISI = 1600;
+  const input = document.querySelector<HTMLInputElement>('.pilih-gambar input[type=file]');
+  const pratinjau = document.querySelector<HTMLImageElement>('.pilih-gambar img');
+  input?.addEventListener('change', async () => {
+    const berkas = input.files?.[0];
+    if (!berkas) return;
+    const tombol = document.querySelector<HTMLButtonElement>('button[form]');
+    if (tombol) tombol.disabled = true;
+    try {
+      const gambar = await createImageBitmap(berkas, { imageOrientation: 'from-image' });
+      const skala = Math.min(1, SISI / Math.max(gambar.width, gambar.height));
+      const kanvas = document.createElement('canvas');
+      kanvas.width = Math.round(gambar.width * skala);
+      kanvas.height = Math.round(gambar.height * skala);
+      kanvas.getContext('2d')!.drawImage(gambar, 0, 0, kanvas.width, kanvas.height);
+      const hasil = await new Promise<Blob | null>((r) => kanvas.toBlob(r, 'image/webp', 0.82));
+      if (hasil) {
+        const wadah = new DataTransfer();
+        wadah.items.add(new File([hasil], 'gambar', { type: hasil.type }));
+        input.files = wadah.files;
+        if (pratinjau) {
+          pratinjau.src = URL.createObjectURL(hasil);
+          pratinjau.hidden = false;
+        }
+      }
+    } catch {
+      // Bukan gambar yang dikenali browser: biarkan server yang menolak dengan pesan jelas.
+    } finally {
+      if (tombol) tombol.disabled = false;
+    }
+  });
+</script>

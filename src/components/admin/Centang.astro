@@ -1,0 +1,29 @@
+---
+interface Props {
+  label: string;
+  nama: string;
+  aktif?: boolean;
+}
+const { label, nama, aktif } = Astro.props;
+---
+
+<label class="penuh">
+  <input type="checkbox" name={nama} value="ya" checked={aktif} />
+  <span>{label}</span>
+</label>
+
+<style>
+  label {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  input {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    accent-color: var(--color-tua);
+  }
+</style>
