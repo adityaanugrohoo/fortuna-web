@@ -4,6 +4,9 @@
   "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-12-17",
   "compatibility_flags": ["nodejs_compat"],
+  // Situs hanya boleh diakses lewat domain sendiri, yang dilindungi Access.
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": { "binding": "ASSETS", "directory": "./dist" },
   // Lokal saja. Isi database_id setelah database online dibuat.
   "d1_databases": [

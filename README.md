@@ -12,6 +12,7 @@ Node.js 24 LTS (`nvm install 24.24.0`, lalu `nvm use 24.24.0`).
 npm install
 npx playwright install chromium
 npm run types
+npm run db:migrate:local
 ```
 
 ## Perintah
@@ -23,7 +24,7 @@ npm run types
 | `npm run preview` | Menjalankan hasil build secara lokal |
 | `npm run check` | Type check |
 | `npm test` | Tes Vitest, termasuk baca/tulis D1 dan R2 lokal |
-| `npm run test:e2e` | Tes Playwright (dev server dinyalakan otomatis) |
+| `npm run test:e2e` | Tes Playwright terhadap hasil build (migrasi, build, dan preview dijalankan otomatis) |
 | `npm run types` | Perbarui tipe binding setelah mengubah `wrangler.jsonc` |
 | `npm run db:generate` | Buat migrasi dari `src/db/schema.ts` ke `drizzle/` |
 | `npm run db:migrate:local` | Terapkan migrasi ke D1 lokal |

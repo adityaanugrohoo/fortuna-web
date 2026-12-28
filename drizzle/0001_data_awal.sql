@@ -1,0 +1,25 @@
+-- Data perusahaan dari pemilik. Kolom yang tidak disebut sengaja null ("Belum diisi").
+INSERT INTO settings (id, company_name, whatsapp, phone, email, street, city, region, postal_code, client_count) VALUES
+(1, 'PT. Fortuna Prima Insani', '6289620182808', '(021) 56924109', 'sales@fortunaprimainsani.com', 'Perumahan Bumi Satria Kencana, Jalan Emas No. 3, Kel. Kayuringin Jaya, Kec. Bekasi Selatan', 'Kota Bekasi', 'Jawa Barat', '17144', 40);
+--> statement-breakpoint
+-- legal_basis tidak tampil di publik sampai legal_reviewed_at diisi Ahli K3.
+INSERT INTO services (id, slug, name, summary, items, legal_basis, sort) VALUES
+(1, 'pesawat-angkat-angkut', 'Pesawat angkat dan angkut', 'Riksa uji forklift, crane, hoist, gondola, dan alat berat, dari persiapan dokumen sampai pengurusan SILO.', '["Forklift","Mobile crane","Truck crane","Tower crane","Overhead crane","Gantry crane","Jib crane","Hoist","Gondola","Excavator","Bulldozer","Wheel loader","Motor grader"]', 'UU No. 1 Tahun 1970 tentang Keselamatan Kerja; Permenaker No. 8 Tahun 2020 (peraturan.bpk.go.id mencatat dicabut dan dicabut sebagian oleh Permenaker No. 11 Tahun 2026, pastikan status terbarunya).', 1),
+(2, 'pesawat-tenaga-produksi', 'Pesawat tenaga dan produksi', 'Riksa uji genset, tanur, transmisi tenaga mekanik, penggerak mula, serta mesin perkakas dan produksi.', '["Motor diesel dan genset","Tanur atau furnace","Transmisi tenaga mekanik","Penggerak mula","Mesin perkakas dan produksi"]', 'UU No. 1 Tahun 1970 tentang Keselamatan Kerja; Permenaker No. 38 Tahun 2016 (peraturan.bpk.go.id mencatat dicabut sebagian oleh Permenaker No. 11 Tahun 2026, pastikan status terbarunya).', 2),
+(3, 'instalasi-listrik', 'Instalasi listrik', 'Riksa uji instalasi listrik bangunan dan industri, dari panel sampai pembumiannya.', '["Instalasi listrik bangunan","Instalasi listrik industri"]', 'UU No. 1 Tahun 1970 tentang Keselamatan Kerja; Permenaker No. 12 Tahun 2015 jo. No. 33 Tahun 2015 (peraturan.bpk.go.id mencatat No. 12 Tahun 2015 dicabut sebagian oleh Permenaker No. 11 Tahun 2026, pastikan status terbarunya).', 3),
+(4, 'penyalur-petir', 'Penyalur petir', 'Riksa uji sistem penyalur petir konvensional dan elektrostatis pada gedung serta area industri.', '["Penyalur petir konvensional","Penyalur petir elektrostatis"]', 'UU No. 1 Tahun 1970 tentang Keselamatan Kerja; Permenaker No. PER.02/MEN/1989 jo. No. 31 Tahun 2015 (pastikan status terbarunya).', 4);
+--> statement-breakpoint
+INSERT INTO equipment (key, service_id, name, description, checklist, sort) VALUES
+('mobile', 1, 'Mobile crane', 'Beban besar di ujung boom membuat struktur dan pengaman beban harus terbukti berfungsi.', '["Struktur boom dan sasis","Tali baja, hook, dan sheave","Sistem hidrolik","Rem dan outrigger","Limit switch","Pengaman beban lebih"]', 1),
+('tower', 1, 'Tower crane', 'Berdiri tinggi di atas area kerja, sehingga sambungan dan alat pengamannya perlu diperiksa teliti.', '["Mast, jib, dan sambungan baut","Pondasi dan pengikat","Tali baja dan hook","Limit switch","Pengaman beban lebih","Panel dan sistem listrik"]', 2),
+('forklift', 1, 'Forklift', 'Alat yang bekerja paling dekat dengan orang di gudang dan pabrik.', '["Garpu, mast, dan rantai angkat","Sistem hidrolik","Rem dan kemudi","Ban dan roda","Klakson, lampu, dan alarm","Uji angkat beban"]', 3),
+('genset', 2, 'Genset', 'Sumber daya cadangan harus aman saat menyala dan siap ketika dibutuhkan.', '["Kondisi mesin dan pondasi","Pelindung bagian berputar","Sistem bahan bakar dan pelumas","Pengaman dan tombol henti darurat","Pembumian","Kebisingan dan getaran"]', 4),
+('listrik', 3, 'Instalasi listrik', 'Pemeriksaan untuk bangunan maupun industri, dari panel sampai pembumiannya.', '["Panel dan komponen proteksi","Tahanan isolasi","Tahanan pembumian","Suhu sambungan","Kondisi dan ukuran penghantar","Gambar instalasi dan penandaan"]', 5),
+('petir', 4, 'Penyalur petir', 'Untuk sistem konvensional dan elektrostatis pada gedung serta area industri.', '["Penerima petir","Penghantar penurunan","Sambungan dan klem","Elektroda pembumian","Tahanan pembumian","Area perlindungan"]', 6);
+--> statement-breakpoint
+INSERT INTO faqs (question, answer, sort) VALUES
+('Apa beda riksa uji dan SILO?', 'Riksa uji adalah kegiatan memeriksa dan menguji alat. SILO adalah sebutan umum untuk dokumen kelayakan operasi yang diurus berdasarkan hasil pemeriksaan itu.', 1),
+('Berapa biayanya?', 'Tergantung jenis dan kapasitas alat, jumlah unit, serta lokasi. Kirim ketiganya lewat formulir penawaran agar kami bisa menghitungnya.', 2),
+('Dokumen apa yang perlu disiapkan?', 'Umumnya data teknis atau buku manual alat, foto pelat nama, dokumen pemeriksaan sebelumnya bila ada, dan data operator. Daftar pastinya kami kirim sesuai jenis alat.', 3),
+('Apakah melayani luar Bekasi?', 'Ya. Kantor kami di Bekasi Selatan dan layanan kami menjangkau seluruh Indonesia.', 4),
+('Bagaimana jika alat tidak lolos?', 'Temuan dicatat dalam hasil pemeriksaan supaya bagian yang bermasalah bisa diperbaiki. Jadwal pemeriksaan ulang dibicarakan setelah perbaikan selesai.', 5);

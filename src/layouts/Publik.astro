@@ -1,0 +1,56 @@
+---
+import { env } from 'cloudflare:workers';
+import fontUrl from '@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2?url';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { buatDb } from '../db';
+import { ambilSitus } from '../lib/situs';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+const { title, description, noindex = false } = Astro.props;
+const situs = await ambilSitus(buatDb(env.DB));
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#ffc21a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="lompat btn" href="#isi">Langsung ke isi</a>
+    <Header situs={situs} />
+    <main id="isi" tabindex="-1">
+      <slot />
+    </main>
+    <Footer situs={situs} />
+  </body>
+</html>
+
+<style>
+  .lompat {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 10;
+    transform: translateY(-200%);
+  }
+  .lompat:focus {
+    transform: none;
+  }
+  main:focus {
+    outline: none;
+  }
+</style>

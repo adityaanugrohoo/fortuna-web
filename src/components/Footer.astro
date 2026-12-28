@@ -1,0 +1,91 @@
+---
+import { formatWhatsapp, telHref, waHref } from '../lib/kontak';
+import type { Situs } from '../lib/situs';
+
+interface Props {
+  situs: Situs;
+}
+const { kontak, layanan, adaGaleri, adaArtikel } = Astro.props.situs;
+const alamat = [kontak.street, [kontak.city, kontak.postalCode].filter(Boolean).join(' ')]
+  .filter(Boolean)
+  .join(', ');
+---
+
+<footer>
+  <div class="w isi">
+    <div class="identitas">
+      <p class="nama">{kontak.companyName}</p>
+      {alamat && <p>{alamat}</p>}
+      <ul>
+        <li><a href={waHref(kontak.whatsapp)}>WhatsApp {formatWhatsapp(kontak.whatsapp)}</a></li>
+        {kontak.phone && <li><a href={telHref(kontak.phone)}>Telepon {kontak.phone}</a></li>}
+        {kontak.email && <li><a href={`mailto:${kontak.email}`}>{kontak.email}</a></li>}
+      </ul>
+    </div>
+    <nav aria-label="Layanan">
+      <ul>
+        {layanan.map((l) => <li><a href={`/layanan/${l.slug}`}>{l.name}</a></li>)}
+      </ul>
+    </nav>
+    <nav aria-label="Perusahaan">
+      <ul>
+        <li><a href="/tentang">Tentang</a></li>
+        {adaGaleri && <li><a href="/galeri">Galeri</a></li>}
+        {adaArtikel && <li><a href="/artikel">Artikel</a></li>}
+        <li><a href="/kontak">Kontak</a></li>
+        <li><a href="/kebijakan-privasi">Kebijakan privasi</a></li>
+      </ul>
+    </nav>
+    <small>© {new Date().getFullYear()} {kontak.companyName}</small>
+  </div>
+</footer>
+
+<style>
+  footer {
+    background: var(--color-tua);
+    color: #fff;
+    padding-block: 48px 40px;
+  }
+  footer :focus-visible {
+    outline-color: var(--color-kuning);
+  }
+  .isi {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr);
+    gap: 32px 48px;
+  }
+  .nama {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .nama + p {
+    margin-top: 10px;
+    max-width: 44ch;
+  }
+  .identitas ul {
+    margin-top: 12px;
+  }
+  a {
+    display: inline-block;
+    padding: 8px 0;
+    overflow-wrap: anywhere;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  small {
+    grid-column: 1 / -1;
+    font-size: 14px;
+    color: #c3c4ee;
+  }
+  @media (max-width: 760px) {
+    .isi {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px 24px;
+    }
+    .identitas {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

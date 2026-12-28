@@ -1,0 +1,133 @@
+---
+import type { Situs } from '../lib/situs';
+
+interface Props {
+  situs: Situs;
+}
+const { situs } = Astro.props;
+const path = Astro.url.pathname;
+const menu = [
+  { href: '/layanan', label: 'Layanan', tampil: true },
+  { href: '/tentang', label: 'Tentang', tampil: true },
+  { href: '/galeri', label: 'Galeri', tampil: situs.adaGaleri },
+  { href: '/artikel', label: 'Artikel', tampil: situs.adaArtikel },
+  { href: '/kontak', label: 'Kontak', tampil: true },
+].filter((m) => m.tampil);
+const aktif = (href: string) => (path === href || path.startsWith(href + '/') ? 'page' : undefined);
+const penawaran = path === '/' ? '#penawaran' : '/kontak#penawaran';
+---
+
+<header>
+  <div class="w isi">
+    <a class="logo" href="/">
+      <svg width="36" height="40" viewBox="0 0 36 40" aria-hidden="true">
+        <path d="M18 3 33 11.500v17L18 37 3 28.500v-17Z" fill="none" stroke="#1b1e8f" stroke-width="5"></path>
+      </svg>
+      <span>Fortuna<br />Prima Insani</span>
+    </a>
+    <nav class="lebar" aria-label="Utama">
+      {menu.map((m) => <a href={m.href} aria-current={aktif(m.href)}>{m.label}</a>)}
+    </nav>
+    <a class="btn ajakan" href={penawaran}>Minta penawaran</a>
+    <details class="sempit">
+      <summary>Menu</summary>
+      <nav class="w" aria-label="Utama">
+        {menu.map((m) => <a href={m.href} aria-current={aktif(m.href)}>{m.label}</a>)}
+        <a href={penawaran}>Minta penawaran</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 9;
+    background: var(--color-kuning);
+  }
+  .isi {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    min-height: 76px;
+  }
+  .logo {
+    display: flex;
+    gap: 11px;
+    align-items: center;
+    margin-right: auto;
+    font-size: 17px;
+    font-weight: 800;
+    font-stretch: 112%;
+    line-height: 1.05;
+    white-space: nowrap;
+  }
+  .lebar {
+    display: flex;
+    gap: 28px;
+  }
+  nav a {
+    padding: 12px 0;
+    font-weight: 600;
+  }
+  nav a:hover,
+  nav a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 2px;
+  }
+  .ajakan {
+    min-height: 46px;
+    padding: 8px 20px;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .sempit {
+    display: none;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 8px 14px;
+    border: 2px solid var(--color-tua);
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .sempit nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: grid;
+    padding-block: 6px 18px;
+    background: var(--color-kuning);
+    border-block: 2px solid var(--color-tua);
+  }
+  .sempit nav a {
+    padding: 13px 0;
+    font-size: 19px;
+  }
+  @media (max-width: 860px) {
+    .isi {
+      min-height: 66px;
+      gap: 12px;
+    }
+    .lebar {
+      display: none;
+    }
+    .sempit {
+      display: block;
+    }
+  }
+  @media (max-width: 480px) {
+    .ajakan {
+      display: none;
+    }
+  }
+</style>

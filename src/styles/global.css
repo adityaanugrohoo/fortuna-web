@@ -1,1 +1,120 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+/* standard = sumbu berat (wght) dan lebar (wdth) dalam satu berkas */
+@font-face {
+  font-family: Archivo;
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2') format('woff2');
+}
+
+@theme {
+  --font-sans: Archivo, Arial, sans-serif;
+  --color-kuning: #ffc21a;
+  --color-biru: #1b1e8f;
+  --color-tua: #11135c;
+  --color-merah: #d0213d;
+  --color-merah-tua: #ad1730;
+  --color-beton: #eceae4;
+  --color-redup: #5a5b80;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-padding-top: 84px;
+    scroll-behavior: smooth;
+  }
+  body {
+    background: #fff;
+    color: var(--color-tua);
+    font: 17px/1.55 var(--font-sans);
+    overflow-x: clip;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+  main {
+    flex: 1;
+  }
+  h1,
+  h2 {
+    font-stretch: 116%;
+    font-weight: 780;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  h1 {
+    font-size: clamp(34px, 4.3vw, 54px);
+  }
+  h2 {
+    font-size: clamp(29px, 3.4vw, 44px);
+  }
+  h3 {
+    font-size: 21px;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-merah);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  .w {
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-inline: max(5vw, 18px);
+  }
+  .band {
+    padding-block: clamp(56px, 8vw, 112px);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 12px 24px;
+    font: 700 17px/1.2 var(--font-sans);
+    text-decoration: none;
+    border: 2px solid var(--color-tua);
+    background: var(--color-tua);
+    color: #fff;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .btn:hover {
+    background: var(--color-biru);
+  }
+  .btn.g {
+    background: none;
+    color: var(--color-tua);
+  }
+  .btn.g:hover {
+    background: var(--color-tua);
+    color: #fff;
+  }
+  .btn.m {
+    background: var(--color-merah);
+    border-color: var(--color-merah);
+  }
+  .btn.m:hover {
+    background: var(--color-merah-tua);
+  }
+}
