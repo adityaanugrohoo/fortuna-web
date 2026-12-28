@@ -1,0 +1,44 @@
+---
+import { desc } from 'drizzle-orm';
+import Daftar, { type Baris } from '../../../components/admin/Daftar.astro';
+import { articles } from '../../../db/schema';
+import Admin from '../../../layouts/Admin.astro';
+import { formatTanggal } from '../../../lib/kontak';
+import { db } from '../../../lib/situs';
+
+// ponytail: 200 terbaru tanpa paginasi, tambahkan bila jumlahnya mendekati itu.
+const artikel = await db()
+  .select({
+    id: articles.id,
+    title: articles.title,
+    status: articles.status,
+    publishedAt: articles.publishedAt,
+    updatedAt: articles.updatedAt,
+    archivedAt: articles.archivedAt,
+    mentionsLaw: articles.mentionsLaw,
+    legalReviewedAt: articles.legalReviewedAt,
+    coverKey: articles.coverKey,
+  })
+  .from(articles)
+  .orderBy(desc(articles.updatedAt))
+  .limit(200);
+const baris: Baris[] = artikel.map((a) => ({
+  href: `/admin/artikel/${a.id}`,
+  judul: a.title,
+  gambar: a.coverKey,
+  ket:
+    a.status === 'terbit' && a.publishedAt
+      ? `Terbit ${formatTanggal(a.publishedAt)}`
+      : `Diubah ${formatTanggal(a.updatedAt)}`,
+  arsip: Boolean(a.archivedAt),
+  lencana: [
+    a.status === 'terbit' ? { teks: 'Terbit', warna: 'hijau' } : { teks: 'Draf' },
+    ...(a.mentionsLaw && !a.legalReviewedAt ? [{ teks: 'Perlu ditinjau Ahli K3', warna: 'kuning' as const }] : []),
+  ],
+}));
+---
+
+<Admin judul="Artikel">
+  <a slot="aksi" class="btn" href="/admin/artikel/baru">Tulis artikel</a>
+  <Daftar baris={baris} kosong="Belum ada artikel. Tautan Artikel disembunyikan di situs sampai ada yang terbit." />
+</Admin>

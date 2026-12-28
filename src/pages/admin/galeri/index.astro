@@ -1,0 +1,23 @@
+---
+import { asc, desc } from 'drizzle-orm';
+import Daftar from '../../../components/admin/Daftar.astro';
+import { gallery } from '../../../db/schema';
+import Admin from '../../../layouts/Admin.astro';
+import { db } from '../../../lib/situs';
+
+const foto = await db().select().from(gallery).orderBy(asc(gallery.sort), desc(gallery.id));
+---
+
+<Admin judul="Galeri">
+  <a slot="aksi" class="btn" href="/admin/galeri/baru">Tambah foto</a>
+  <Daftar
+    baris={foto.map((f) => ({
+      href: `/admin/galeri/${f.id}`,
+      judul: f.title,
+      ket: f.alt,
+      gambar: f.imageKey,
+      arsip: Boolean(f.archivedAt),
+    }))}
+    kosong="Belum ada foto. Tautan Galeri disembunyikan di situs sampai ada isinya."
+  />
+</Admin>

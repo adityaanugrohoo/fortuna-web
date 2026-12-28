@@ -1,0 +1,22 @@
+---
+import { asc } from 'drizzle-orm';
+import Daftar from '../../../components/admin/Daftar.astro';
+import { faqs } from '../../../db/schema';
+import Admin from '../../../layouts/Admin.astro';
+import { db } from '../../../lib/situs';
+
+const tanya = await db().select().from(faqs).orderBy(asc(faqs.sort), asc(faqs.id));
+---
+
+<Admin judul="FAQ">
+  <a slot="aksi" class="btn" href="/admin/faq/baru">Tambah pertanyaan</a>
+  <Daftar
+    baris={tanya.map((t) => ({
+      href: `/admin/faq/${t.id}`,
+      judul: t.question,
+      ket: t.answer.length > 120 ? `${t.answer.slice(0, 120)}…` : t.answer,
+      arsip: Boolean(t.archivedAt),
+    }))}
+    kosong="Belum ada pertanyaan."
+  />
+</Admin>

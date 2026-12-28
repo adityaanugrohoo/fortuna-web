@@ -1,0 +1,177 @@
+---
+import { env } from 'cloudflare:workers';
+import { and, eq, ne } from 'drizzle-orm';
+import { z } from 'zod';
+import Centang from '../../../components/admin/Centang.astro';
+import Isian from '../../../components/admin/Isian.astro';
+import PilihGambar from '../../../components/admin/PilihGambar.astro';
+import Simpan from '../../../components/admin/Simpan.astro';
+import Tinjauan from '../../../components/admin/Tinjauan.astro';
+import { articles } from '../../../db/schema';
+import Admin from '../../../layouts/Admin.astro';
+import {
+  BATAS_GAMBAR,
+  bacaForm,
+  buatSlug,
+  centang,
+  idDari,
+  isianDari,
+  menyebutHukum,
+  slug,
+  teks,
+  teksAtauNull,
+  teksWajib,
+  tentukanTinjauan,
+  ubahArsip,
+  validasi,
+  type Galat,
+} from '../../../lib/admin/form';
+import { unggahGambar } from '../../../lib/admin/gambar';
+import { keHtml } from '../../../lib/admin/markdown';
+import { db } from '../../../lib/situs';
+
+const baru = Astro.params.id === 'baru';
+const id = idDari(Astro.params.id);
+const [a] = id ? await db().select().from(articles).where(eq(articles.id, id)) : [];
+if (!baru && !a) return new Response(null, { status: 404 });
+// Setelah pernah terbit, alamat dikunci supaya tautan yang sudah tersebar tidak putus.
+const alamatTetap = a?.publishedAt ? a.slug : null;
+
+const { email } = Astro.locals.admin;
+const skema = z.object({
+  judul: teksWajib(120),
+  slug,
+  ringkasan: teksWajib(170),
+  isi: teksWajib(50_000),
+  altSampul: teksAtauNull(200),
+  hapusSampul: centang,
+  hukum: centang,
+  peninjau: teks(100),
+  ditinjau: centang,
+  status: z.enum(['draf', 'terbit'], 'Pilih status.'),
+});
+let galat: Galat | null = null;
+let n: Record<string, string> | null = null;
+if (Astro.request.method === 'POST') {
+  const form = await bacaForm(Astro.request, BATAS_GAMBAR + 300_000);
+  if (!form) galat = { gambar: 'Ukuran gambar maksimal 5 MB.' };
+  else {
+    n = isianDari(form);
+    if (n.aksi && a) {
+      const arsip = n.aksi === 'arsipkan';
+      await ubahArsip(db(), articles, a.id, email, arsip);
+      return Astro.redirect(`/admin/artikel/${a.id}?pesan=${arsip ? 'arsip' : 'pulih'}`, 303);
+    }
+    const { data: h, galat: g } = validasi(skema, n);
+    galat = g;
+    if (h) {
+      const alamat = alamatTetap ?? (h.slug || buatSlug(h.judul));
+      const kembar = and(eq(articles.slug, alamat), a && ne(articles.id, a.id));
+      if (h.ditinjau && !h.peninjau) galat = { peninjau: 'Tulis nama Ahli K3 yang meninjau.' };
+      else if (!alamat) galat = { slug: 'Tulis alamat halaman.' };
+      else if ((await db().$count(articles, kembar)) > 0)
+        galat = { slug: 'Alamat ini sudah dipakai artikel lain (mungkin di arsip).' };
+      else {
+        const gambar = await unggahGambar(env.BUCKET, form.get('gambar'));
+        if (gambar && 'galat' in gambar) galat = { gambar: gambar.galat };
+        else {
+          const sampul = gambar
+            ? { coverKey: gambar.key, coverWidth: gambar.lebar, coverHeight: gambar.tinggi }
+            : h.hapusSampul
+              ? { coverKey: null, coverWidth: null, coverHeight: null }
+              : {};
+          const hukum = h.hukum || menyebutHukum(h.judul, h.ringkasan, h.isi);
+          const berubah = !a || a.title !== h.judul || a.excerpt !== h.ringkasan || a.bodyMd !== h.isi;
+          const tinjauan = tentukanTinjauan(a ?? null, berubah, h.ditinjau, h.peninjau);
+          const tertahan = hukum && !tinjauan.legalReviewedAt;
+          const status = tertahan ? ('draf' as const) : h.status;
+          const nilai = {
+            slug: alamat,
+            title: h.judul,
+            excerpt: h.ringkasan,
+            bodyMd: h.isi,
+            bodyHtml: keHtml(h.isi),
+            coverAlt: h.altSampul,
+            ...sampul,
+            mentionsLaw: hukum,
+            ...tinjauan,
+            status,
+            publishedAt: a?.publishedAt ?? (status === 'terbit' ? new Date() : null),
+            updatedBy: email,
+          };
+          const [{ id: idBaru }] = a
+            ? await db().update(articles).set(nilai).where(eq(articles.id, a.id)).returning({ id: articles.id })
+            : await db().insert(articles).values(nilai).returning({ id: articles.id });
+          const pesan = tertahan ? 'draf' : a ? 'tersimpan' : 'dibuat';
+          return Astro.redirect(`/admin/artikel/${idBaru}?pesan=${pesan}`, 303);
+        }
+      }
+    }
+  }
+  Astro.response.status = 422;
+}
+const status = n?.status ?? a?.status ?? 'draf';
+---
+
+<Admin judul={a?.title ?? 'Tulis artikel'} kembali={{ href: '/admin/artikel', label: 'Semua artikel' }} galat={Boolean(galat)}>
+  {a?.status === 'terbit' && !a.archivedAt && (
+    <a slot="aksi" class="tautan" href={`/artikel/${a.slug}`} target="_blank" rel="noopener">Lihat di situs</a>
+  )}
+  <form method="post" id="utama" enctype="multipart/form-data">
+    <section class="kartu">
+      <div class="kolom2 !mt-0">
+        <Isian penuh label="Judul" nama="judul" nilai={n?.judul ?? a?.title} galat={galat} atribut={{ required: true, maxlength: 120 }} />
+        <Isian
+          penuh
+          label="Alamat halaman"
+          nama="slug"
+          nilai={alamatTetap ?? n?.slug ?? a?.slug}
+          galat={galat}
+          petunjuk={alamatTetap ? 'Tidak bisa diubah karena artikel sudah pernah terbit.' : 'Kosongkan untuk dibuat dari judul.'}
+          atribut={{ readonly: Boolean(alamatTetap), maxlength: 100 }}
+        />
+        <Isian penuh label="Ringkasan" nama="ringkasan" baris={2} nilai={n?.ringkasan ?? a?.excerpt} galat={galat} petunjuk="Tampil di daftar artikel dan hasil pencarian Google." atribut={{ required: true, maxlength: 170 }} />
+        <Isian penuh label="Isi artikel" nama="isi" baris={18} nilai={n?.isi ?? a?.bodyMd} galat={galat} petunjuk="Markdown: ## judul bagian, **tebal**, - daftar, 1. daftar bernomor, [teks](https://alamat)." atribut={{ required: true, maxlength: 50000 }} />
+      </div>
+    </section>
+    <section class="kartu">
+      <h2>Gambar sampul</h2>
+      <div class="kolom2">
+        <PilihGambar label="Gambar (opsional)" lama={a?.coverKey} galat={galat?.gambar} />
+        <Isian penuh label="Isi gambar" nama="altSampul" nilai={n?.altSampul ?? a?.coverAlt} galat={galat} petunjuk="Dibacakan untuk pengunjung tunanetra." atribut={{ maxlength: 200 }} />
+        {a?.coverKey && <Centang label="Hapus gambar sampul" nama="hapusSampul" />}
+      </div>
+    </section>
+    <section class="kartu">
+      <h2>Dasar hukum</h2>
+      <p class="mt-1 text-redup">Artikel yang menyebut peraturan tetap menjadi draf sampai ditinjau Ahli K3.</p>
+      <div class="kolom2">
+        <Centang label="Artikel ini menyebut dasar hukum (juga dikenali otomatis)" nama="hukum" aktif={n ? n.hukum === 'ya' : a?.mentionsLaw} />
+        <Tinjauan perlu={Boolean(a?.mentionsLaw)} lama={a} isian={n} galat={galat} />
+      </div>
+    </section>
+    <fieldset class="kartu mt-5">
+      <legend class="sr-only">Status</legend>
+      <h2>Status</h2>
+      <div class="mt-3 flex flex-wrap gap-x-6">
+        {
+          (['draf', 'terbit'] as const).map((s) => (
+            <label class="flex min-h-11 items-center gap-2.5">
+              <input class="size-5 accent-tua" type="radio" name="status" value={s} checked={status === s} />
+              {s === 'draf' ? 'Draf' : 'Terbit'}
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+  </form>
+  <Simpan form="utama" lama={a} />
+  {
+    a && (
+      <details class="mt-8">
+        <summary class="cursor-pointer py-2 font-bold">Pratinjau isi yang tersimpan</summary>
+        <div class="tulisan kartu" set:html={a.bodyHtml} />
+      </details>
+    )
+  }
+</Admin>

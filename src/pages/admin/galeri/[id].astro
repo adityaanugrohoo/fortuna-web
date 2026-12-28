@@ -1,0 +1,75 @@
+---
+import { env } from 'cloudflare:workers';
+import { eq } from 'drizzle-orm';
+import { z } from 'zod';
+import Isian from '../../../components/admin/Isian.astro';
+import PilihGambar from '../../../components/admin/PilihGambar.astro';
+import Simpan from '../../../components/admin/Simpan.astro';
+import { gallery } from '../../../db/schema';
+import Admin from '../../../layouts/Admin.astro';
+import {
+  BATAS_GAMBAR,
+  bacaForm,
+  idDari,
+  isianDari,
+  teksWajib,
+  ubahArsip,
+  urutan,
+  validasi,
+  type Galat,
+} from '../../../lib/admin/form';
+import { unggahGambar } from '../../../lib/admin/gambar';
+import { db } from '../../../lib/situs';
+
+const baru = Astro.params.id === 'baru';
+const id = idDari(Astro.params.id);
+const [f] = id ? await db().select().from(gallery).where(eq(gallery.id, id)) : [];
+if (!baru && !f) return new Response(null, { status: 404 });
+
+const { email } = Astro.locals.admin;
+const skema = z.object({ judul: teksWajib(120), alt: teksWajib(200), urutan });
+let galat: Galat | null = null;
+let n: Record<string, string> | null = null;
+if (Astro.request.method === 'POST') {
+  const form = await bacaForm(Astro.request, BATAS_GAMBAR + 100_000);
+  if (!form) galat = { gambar: 'Ukuran gambar maksimal 5 MB.' };
+  else {
+    n = isianDari(form);
+    if (n.aksi && f) {
+      const arsip = n.aksi === 'arsipkan';
+      await ubahArsip(db(), gallery, f.id, email, arsip);
+      return Astro.redirect(`/admin/galeri/${f.id}?pesan=${arsip ? 'arsip' : 'pulih'}`, 303);
+    }
+    const { data: h, galat: g } = validasi(skema, n);
+    galat = g;
+    if (h) {
+      const gambar = await unggahGambar(env.BUCKET, form.get('gambar'));
+      if (gambar && 'galat' in gambar) galat = { gambar: gambar.galat };
+      else if (!gambar && !f) galat = { gambar: 'Pilih foto.' };
+      else {
+        const dasar = { title: h.judul, alt: h.alt, sort: h.urutan, updatedBy: email };
+        const foto = gambar
+          ? { imageKey: gambar.key, imageWidth: gambar.lebar, imageHeight: gambar.tinggi }
+          : { imageKey: f!.imageKey, imageWidth: f!.imageWidth, imageHeight: f!.imageHeight };
+        const [{ id: idBaru }] = f
+          ? await db().update(gallery).set({ ...dasar, ...foto }).where(eq(gallery.id, f.id)).returning({ id: gallery.id })
+          : await db().insert(gallery).values({ ...dasar, ...foto }).returning({ id: gallery.id });
+        return Astro.redirect(`/admin/galeri/${idBaru}?pesan=${f ? 'tersimpan' : 'dibuat'}`, 303);
+      }
+    }
+  }
+  Astro.response.status = 422;
+}
+---
+
+<Admin judul={f?.title ?? 'Tambah foto'} kembali={{ href: '/admin/galeri', label: 'Semua foto' }} galat={Boolean(galat)}>
+  <form method="post" id="utama" class="kartu" enctype="multipart/form-data">
+    <div class="kolom2 !mt-0">
+      <PilihGambar label="Foto" lama={f?.imageKey} galat={galat?.gambar} wajib />
+      <Isian label="Judul" nama="judul" nilai={n?.judul ?? f?.title} galat={galat} atribut={{ required: true, maxlength: 120 }} />
+      <Isian label="Urutan" nama="urutan" nilai={n?.urutan ?? f?.sort ?? 0} galat={galat} atribut={{ type: 'number', min: 0, max: 9999 }} />
+      <Isian penuh label="Isi foto" nama="alt" nilai={n?.alt ?? f?.alt} galat={galat} petunjuk="Dibacakan untuk pengunjung tunanetra. Contoh: Petugas memeriksa rem forklift di gudang." atribut={{ required: true, maxlength: 200 }} />
+    </div>
+  </form>
+  <Simpan form="utama" lama={f} />
+</Admin>

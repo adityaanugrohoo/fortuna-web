@@ -1,0 +1,66 @@
+---
+import { eq } from 'drizzle-orm';
+import { z } from 'zod';
+import Isian from '../../../components/admin/Isian.astro';
+import Simpan from '../../../components/admin/Simpan.astro';
+import { faqs } from '../../../db/schema';
+import Admin from '../../../layouts/Admin.astro';
+import {
+  bacaForm,
+  idDari,
+  isianDari,
+  tanpaHukum,
+  teksWajib,
+  ubahArsip,
+  urutan,
+  validasi,
+  type Galat,
+} from '../../../lib/admin/form';
+import { db } from '../../../lib/situs';
+
+const baru = Astro.params.id === 'baru';
+const id = idDari(Astro.params.id);
+const [t] = id ? await db().select().from(faqs).where(eq(faqs.id, id)) : [];
+if (!baru && !t) return new Response(null, { status: 404 });
+
+const { email } = Astro.locals.admin;
+const pesanHukum = 'FAQ tidak bisa menyebut peraturan. Tulis di Dasar hukum pada layanan atau di artikel, supaya ditinjau Ahli K3 dulu.';
+const skema = z.object({
+  tanya: teksWajib(200).refine(tanpaHukum, pesanHukum),
+  jawab: teksWajib(2000).refine(tanpaHukum, pesanHukum),
+  urutan,
+});
+let galat: Galat | null = null;
+let n: Record<string, string> | null = null;
+if (Astro.request.method === 'POST') {
+  const form = await bacaForm(Astro.request);
+  if (!form) return new Response('Kiriman terlalu besar', { status: 413 });
+  n = isianDari(form);
+  if (n.aksi && t) {
+    const arsip = n.aksi === 'arsipkan';
+    await ubahArsip(db(), faqs, t.id, email, arsip);
+    return Astro.redirect(`/admin/faq/${t.id}?pesan=${arsip ? 'arsip' : 'pulih'}`, 303);
+  }
+  const { data: h, galat: g } = validasi(skema, n);
+  if (h) {
+    const nilai = { question: h.tanya, answer: h.jawab, sort: h.urutan, updatedBy: email };
+    const [{ id: idBaru }] = t
+      ? await db().update(faqs).set(nilai).where(eq(faqs.id, t.id)).returning({ id: faqs.id })
+      : await db().insert(faqs).values(nilai).returning({ id: faqs.id });
+    return Astro.redirect(`/admin/faq/${idBaru}?pesan=${t ? 'tersimpan' : 'dibuat'}`, 303);
+  }
+  galat = g;
+  Astro.response.status = 422;
+}
+---
+
+<Admin judul={t ? 'Ubah pertanyaan' : 'Tambah pertanyaan'} kembali={{ href: '/admin/faq', label: 'Semua pertanyaan' }} galat={Boolean(galat)}>
+  <form method="post" id="utama" class="kartu">
+    <div class="kolom2 !mt-0">
+      <Isian penuh label="Pertanyaan" nama="tanya" nilai={n?.tanya ?? t?.question} galat={galat} atribut={{ required: true, maxlength: 200 }} />
+      <Isian penuh label="Jawaban" nama="jawab" baris={6} nilai={n?.jawab ?? t?.answer} galat={galat} atribut={{ required: true, maxlength: 2000 }} />
+      <Isian label="Urutan" nama="urutan" nilai={n?.urutan ?? t?.sort ?? 0} galat={galat} atribut={{ type: 'number', min: 0, max: 9999 }} />
+    </div>
+  </form>
+  <Simpan form="utama" lama={t} />
+</Admin>
