@@ -1,11 +1,31 @@
 ---
+import { env } from 'cloudflare:workers';
 import JudulHalaman from '../components/JudulHalaman.astro';
 import Penawaran from '../components/Penawaran.astro';
 import Publik from '../layouts/Publik.astro';
 import { formatAlamat } from '../lib/kontak';
-import { situs } from '../lib/situs';
+import { prosesPenawaran, type Hasil } from '../lib/penawaran';
+import { db, situs } from '../lib/situs';
+import { verifikasiTurnstile } from '../lib/turnstile';
 
-const { kontak } = await situs(Astro.locals);
+// Form penawaran di semua halaman dikirim ke sini. Origin sudah diperiksa Astro (checkOrigin).
+let hasil: Hasil | undefined;
+if (Astro.request.method === 'POST') {
+  const ukuran = Number(Astro.request.headers.get('content-length'));
+  if (!ukuran || ukuran > 20_000) return new Response('Kiriman terlalu besar', { status: 413 });
+  const form = await Astro.request.formData().catch(() => null);
+  if (!form) return new Response('Kiriman tidak dikenali', { status: 400 });
+  const ip = Astro.request.headers.get('cf-connecting-ip') ?? 'tanpa-ip';
+  hasil = await prosesPenawaran(form, {
+    db: db(),
+    dalamBatas: async () => (await env.BATAS_PENAWARAN.limit({ key: ip })).success,
+    verifikasi: (token) => verifikasiTurnstile(token, env.TURNSTILE_SECRET_KEY),
+  });
+  Astro.response.status = hasil.status;
+}
+
+const data = await situs(Astro.locals);
+const { kontak } = data;
 const alamat = formatAlamat(kontak);
 const peta = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${kontak.companyName}, ${alamat}`)}`;
 ---
@@ -17,5 +37,5 @@ const peta = `https://www.google.com/maps/search/?api=1&query=${encodeURICompone
   <JudulHalaman judul="Kontak" ringkas={alamat || undefined}>
     {alamat && <a class="btn g mt-7" href={peta}>Buka di Google Maps</a>}
   </JudulHalaman>
-  <Penawaran kontak={kontak} />
+  <Penawaran situs={data} hasil={hasil} />
 </Publik>

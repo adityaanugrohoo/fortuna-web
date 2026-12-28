@@ -8,7 +8,7 @@ import Publik from '../../layouts/Publik.astro';
 import { ambilDetailLayanan } from '../../lib/konten';
 import { db, situs } from '../../lib/situs';
 
-const [{ kontak }, l] = await Promise.all([
+const [data, l] = await Promise.all([
   situs(Astro.locals),
   ambilDetailLayanan(db(), Astro.params.slug!),
 ]);
@@ -80,7 +80,7 @@ const ilustrasi: Record<string, Fokus> = {
   }
 
   <Alur />
-  <Penawaran kontak={kontak} />
+  <Penawaran situs={data} />
 </Publik>
 
 <style>

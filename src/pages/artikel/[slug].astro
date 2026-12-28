@@ -6,7 +6,7 @@ import { formatTanggal } from '../../lib/kontak';
 import { ambilArtikel } from '../../lib/konten';
 import { db, situs } from '../../lib/situs';
 
-const [{ kontak }, a] = await Promise.all([
+const [data, a] = await Promise.all([
   situs(Astro.locals),
   ambilArtikel(db(), Astro.params.slug!),
 ]);
@@ -44,5 +44,5 @@ if (!a) return new Response(null, { status: 404 });
       </div>
     </div>
   </article>
-  <Penawaran kontak={kontak} />
+  <Penawaran situs={data} />
 </Publik>

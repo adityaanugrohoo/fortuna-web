@@ -39,26 +39,37 @@ const pilihKartuArtikel = {
 /** Data yang dibutuhkan header dan footer di setiap halaman. */
 export async function ambilSitus(db: Db) {
   try {
-    const [[pengaturan], layanan, galeri, artikel] = await db.batch([
+    const [[pengaturan], layanan, galeri, artikel, alat] = await db.batch([
       db.select().from(settings).limit(1),
       db
-        .select({ slug: services.slug, name: services.name })
+        .select({ id: services.id, slug: services.slug, name: services.name, items: services.items })
         .from(services)
         .where(layananTampil)
         .orderBy(asc(services.sort)),
       db.select({ id: gallery.id }).from(gallery).where(isNull(gallery.archivedAt)).limit(1),
       db.select({ id: articles.id }).from(articles).where(artikelTampil).limit(1),
+      db
+        .select({ serviceId: equipment.serviceId, name: equipment.name })
+        .from(equipment)
+        .where(isNull(equipment.archivedAt)),
     ]);
     return {
       kontak: pengaturan ?? kontakCadangan,
       profil: pengaturan ?? null,
       layanan,
+      // Pilihan "Jenis alat" di form, dikelompokkan per layanan.
+      pilihanAlat: layanan.map((l) => ({
+        layanan: l.name,
+        alat: [
+          ...new Set([...l.items, ...alat.filter((a) => a.serviceId === l.id).map((a) => a.name)]),
+        ],
+      })),
       adaGaleri: galeri.length > 0,
       adaArtikel: artikel.length > 0,
     };
   } catch (error) {
     console.error('Gagal membaca data situs dari D1', error);
-    return { kontak: kontakCadangan, profil: null, layanan: [], adaGaleri: false, adaArtikel: false };
+    return { kontak: kontakCadangan, profil: null, layanan: [], pilihanAlat: [], adaGaleri: false, adaArtikel: false };
   }
 }
 export type Situs = Awaited<ReturnType<typeof ambilSitus>>;

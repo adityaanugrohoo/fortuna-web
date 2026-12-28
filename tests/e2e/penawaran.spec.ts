@@ -1,0 +1,106 @@
+import { globSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { expect, test, type Page } from '@playwright/test';
+
+/** Membaca D1 khusus tes langsung dari berkasnya. */
+function cariDiD1(nama: string) {
+  for (const f of globSync('.wrangler/e2e/v3/d1/**/*.sqlite')) {
+    const db = new DatabaseSync(f, { readOnly: true });
+    try {
+      return db.prepare('SELECT * FROM quote_requests WHERE name = ?').all(nama);
+    } catch {
+      // berkas metadata miniflare, bukan database aplikasi
+    } finally {
+      db.close();
+    }
+  }
+  throw new Error('D1 tes tidak ditemukan');
+}
+
+/** Tiap tes memakai IP sendiri supaya batas kiriman tidak saling memengaruhi. */
+const pakaiIp = (page: Page, ip: string) =>
+  page.route('**/kontak', (r) => r.continue({ headers: { ...r.request().headers(), 'cf-connecting-ip': ip } }));
+
+async function isi(page: Page, nama: string) {
+  await page.getByLabel('Nama', { exact: true }).fill(nama);
+  await page.getByLabel('Nomor WhatsApp').fill('0812 3456 7890');
+  await page.getByLabel('Jumlah unit').fill('3');
+  await page.getByLabel('Kota atau kabupaten').fill('Karawang');
+  await page.getByLabel(/Saya setuju/).check();
+}
+const tungguTurnstile = (page: Page) =>
+  expect(page.locator('[name=cf-turnstile-response]')).toHaveValue(/.+/, { timeout: 20_000 });
+
+test('dari pilih alat sampai tersimpan dan tombol WhatsApp terisi', async ({ page }) => {
+  const nama = 'Uji <img src=x onerror=alert(1)> & Co';
+  await pakaiIp(page, '192.0.2.1');
+  await page.goto('/');
+  await page.locator('label[for=alat-forklift]').click();
+  await page.getByRole('link', { name: 'Minta penawaran forklift' }).click();
+  await expect(page.getByLabel('Jenis alat')).toHaveValue('Forklift');
+  await isi(page, nama);
+  await tungguTurnstile(page);
+  await page.getByRole('button', { name: 'Kirim permintaan' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Permintaan Anda sudah kami terima' })).toBeVisible();
+  await expect(page.locator('#hasil')).toBeFocused();
+  await expect(page.locator('#hasil img')).toHaveCount(0);
+  const wa = new URL((await page.getByRole('link', { name: 'Buka WhatsApp' }).getAttribute('href'))!);
+  expect(wa.origin + wa.pathname).toBe('https://wa.me/6289620182808');
+  expect(wa.searchParams.get('text')).toContain(`Nama: ${nama}\nAlat: Forklift\nJumlah: 3 unit\nLokasi: Karawang`);
+  expect(cariDiD1(nama)).toMatchObject([{ whatsapp: '6281234567890', equipment: 'Forklift', units: 3, status: 'baru' }]);
+});
+
+test('server menolak isian salah, menampilkan pesan, dan menjaga isian lain', async ({ page }) => {
+  await pakaiIp(page, '192.0.2.2');
+  await page.goto('/kontak');
+  await isi(page, 'Uji Salah');
+  await page.getByLabel('Jenis alat').selectOption('Gondola');
+  await page.getByLabel('Nomor WhatsApp').fill('123');
+  await page.getByRole('button', { name: 'Kirim permintaan' }).click();
+  await expect(page.getByRole('alert')).toContainText('Periksa lagi isian Anda');
+  await expect(page.getByLabel('Nomor WhatsApp')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByLabel('Jenis alat')).toHaveValue('Gondola');
+  await expect(page.getByLabel('Nama', { exact: true })).toHaveValue('Uji Salah');
+  expect(cariDiD1('Uji Salah')).toEqual([]);
+});
+
+const formulir = (nama: string) => ({
+  nama,
+  perusahaan: '',
+  whatsapp: '081234567890',
+  alat: 'Forklift',
+  unit: '1',
+  kota: 'Bekasi',
+  catatan: '',
+  setuju: 'ya',
+});
+const asal = { origin: 'http://localhost:4321' };
+
+test('tanpa token Turnstile ditolak', async ({ request }) => {
+  const r = await request.post('/kontak', {
+    headers: { ...asal, 'cf-connecting-ip': '192.0.2.3' },
+    form: formulir('Uji Robot'),
+  });
+  expect(r.status()).toBe(403);
+  expect(await r.text()).toContain('Verifikasi keamanan belum berhasil');
+  expect(r.headers()['cache-control']).toBe('no-store');
+  expect(cariDiD1('Uji Robot')).toEqual([]);
+});
+
+test('kiriman dari situs lain dan kiriman raksasa ditolak', async ({ request }) => {
+  const lain = await request.post('/kontak', { headers: { origin: 'https://jahat.example' }, form: formulir('Uji CSRF') });
+  expect(lain.status()).toBe(403);
+  expect(await lain.text()).not.toContain('Verifikasi keamanan');
+  const besar = await request.post('/kontak', { headers: asal, form: { ...formulir('x'), catatan: 'x'.repeat(30_000) } });
+  expect(besar.status()).toBe(413);
+});
+
+test('kiriman keenam dalam satu menit dibatasi', async ({ request }) => {
+  const status = [];
+  for (let i = 0; i < 6; i++)
+    status.push(
+      (await request.post('/kontak', { headers: { ...asal, 'cf-connecting-ip': '192.0.2.4' }, form: formulir('Uji Batas') })).status(),
+    );
+  expect(status).toEqual([403, 403, 403, 403, 403, 429]);
+});

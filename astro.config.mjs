@@ -9,7 +9,11 @@ export default defineConfig({
   output: 'server',
   trailingSlash: 'never',
   // passthrough: tidak memakai Cloudflare Images.
-  adapter: cloudflare({ imageService: 'passthrough' }),
+  adapter: cloudflare({
+    imageService: 'passthrough',
+    // Tes browser memakai D1/R2 terpisah supaya data lokal tidak tercampur.
+    persistState: process.env.STATE_LOKAL ? { path: process.env.STATE_LOKAL } : true,
+  }),
   // Tanpa ini adapter menambahkan binding KV untuk Astro Sessions.
   session: false,
   vite: {

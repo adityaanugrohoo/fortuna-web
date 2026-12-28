@@ -12,5 +12,9 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "fortuna-web", "migrations_dir": "drizzle" }
   ],
-  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "fortuna-web" }]
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "fortuna-web" }],
+  // Form penawaran: 5 kiriman per menit untuk tiap alamat IP.
+  "ratelimits": [
+    { "name": "BATAS_PENAWARAN", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }
+  ]
 }

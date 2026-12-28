@@ -7,9 +7,8 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
   webServer: {
     // Menguji hasil build produksi, termasuk header keamanannya.
-    command: 'npm run db:migrate:local && npm run build && npm run preview',
+    command: 'npm run preview:e2e',
     url: 'http://localhost:4321',
     timeout: 120_000,
-    env: { CI: '1' },
   },
 });

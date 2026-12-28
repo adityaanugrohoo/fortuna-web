@@ -11,6 +11,7 @@ Node.js 24 LTS (`nvm install 24.24.0`, lalu `nvm use 24.24.0`).
 ```powershell
 npm install
 npx playwright install chromium
+Copy-Item .dev.vars.example .dev.vars
 npm run types
 npm run db:migrate:local
 ```
@@ -24,7 +25,7 @@ npm run db:migrate:local
 | `npm run preview` | Menjalankan hasil build secara lokal |
 | `npm run check` | Type check |
 | `npm test` | Tes Vitest, termasuk baca/tulis D1 dan R2 lokal |
-| `npm run test:e2e` | Tes Playwright terhadap hasil build (migrasi, build, dan preview dijalankan otomatis) |
+| `npm run test:e2e` | Tes Playwright terhadap hasil build (migrasi, build, dan preview dijalankan otomatis, dengan database terpisah) |
 | `npm run types` | Perbarui tipe binding setelah mengubah `wrangler.jsonc` |
 | `npm run db:generate` | Buat migrasi dari `src/db/schema.ts` ke `drizzle/` |
 | `npm run db:migrate:local` | Terapkan migrasi ke D1 lokal |
@@ -41,7 +42,7 @@ Belum ada resource online. Jangan memakai `--remote` atau `wrangler deploy` sebe
 
 ## Rahasia
 
-Simpan rahasia lokal di `.dev.vars`. Berkas `.env` dan `.dev.vars` diabaikan Git.
+Simpan rahasia lokal di `.dev.vars` (contohnya ada di `.dev.vars.example`, berisi kunci uji Turnstile). Berkas `.env` dan `.dev.vars` diabaikan Git.
 
 ## Catatan versi
 

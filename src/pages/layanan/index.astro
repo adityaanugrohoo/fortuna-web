@@ -7,7 +7,7 @@ import Publik from '../../layouts/Publik.astro';
 import { ambilLayanan } from '../../lib/konten';
 import { db, situs } from '../../lib/situs';
 
-const [{ kontak }, layanan] = await Promise.all([situs(Astro.locals), ambilLayanan(db())]);
+const [data, layanan] = await Promise.all([situs(Astro.locals), ambilLayanan(db())]);
 ---
 
 <Publik
@@ -25,5 +25,5 @@ const [{ kontak }, layanan] = await Promise.all([situs(Astro.locals), ambilLayan
     </div>
   </section>
   <Alur />
-  <Penawaran kontak={kontak} />
+  <Penawaran situs={data} />
 </Publik>

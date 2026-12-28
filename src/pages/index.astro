@@ -11,10 +11,11 @@ import Publik from '../layouts/Publik.astro';
 import { ambilBeranda } from '../lib/konten';
 import { db, situs } from '../lib/situs';
 
-const [{ kontak, profil }, { alat, layanan, klien, tanya }] = await Promise.all([
+const [data, { alat, layanan, klien, tanya }] = await Promise.all([
   situs(Astro.locals),
   ambilBeranda(db()),
 ]);
+const { kontak, profil } = data;
 ---
 
 <Publik
@@ -38,5 +39,5 @@ const [{ kontak, profil }, { alat, layanan, klien, tanya }] = await Promise.all(
   {profil && <Legalitas profil={profil} />}
   {klien.length > 0 && <Klien klien={klien} />}
   {tanya.length > 0 && <Faq tanya={tanya} />}
-  <Penawaran kontak={kontak} />
+  <Penawaran situs={data} />
 </Publik>

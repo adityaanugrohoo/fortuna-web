@@ -5,7 +5,8 @@ import Penawaran from '../components/Penawaran.astro';
 import Publik from '../layouts/Publik.astro';
 import { situs } from '../lib/situs';
 
-const { kontak, profil } = await situs(Astro.locals);
+const data = await situs(Astro.locals);
+const { profil } = data;
 ---
 
 <Publik
@@ -39,5 +40,5 @@ const { kontak, profil } = await situs(Astro.locals);
     ) : null
   }
   {profil && <Legalitas profil={profil} />}
-  <Penawaran kontak={kontak} />
+  <Penawaran situs={data} />
 </Publik>

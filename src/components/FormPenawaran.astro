@@ -1,0 +1,313 @@
+---
+import { env } from 'cloudflare:workers';
+import { formatWhatsapp, waHref } from '../lib/kontak';
+import type { Hasil, Kolom } from '../lib/penawaran';
+import type { Situs } from '../lib/situs';
+
+interface Props {
+  situs: Situs;
+  hasil?: Hasil;
+}
+const { situs, hasil } = Astro.props;
+const { kontak, pilihanAlat } = situs;
+const isian = hasil && 'isian' in hasil ? hasil.isian : undefined;
+const galat = hasil?.jenis === 'isian' ? hasil.galat : {};
+const pesan = hasil && 'pesan' in hasil ? hasil.pesan : undefined;
+
+const semuaAlat = [...pilihanAlat.flatMap((p) => p.alat), 'Beberapa jenis alat', 'Lainnya'];
+const diminta = isian?.alat ?? Astro.url.searchParams.get('alat');
+const alatTerpilih = semuaAlat.find((a) => a === diminta) ?? '';
+
+const atribut = (k: Kolom) => ({
+  id: `f-${k}`,
+  name: k,
+  'aria-invalid': galat[k] ? ('true' as const) : undefined,
+  'aria-describedby': galat[k] ? `g-${k}` : undefined,
+});
+const judulGagal = {
+  isian: 'Periksa lagi isian Anda',
+  verifikasi: 'Verifikasi keamanan belum berhasil',
+  batas: 'Terlalu banyak kiriman',
+  sistem: 'Permintaan Anda belum tersimpan',
+  tersimpan: '',
+};
+const nomor = formatWhatsapp(kontak.whatsapp);
+---
+
+{
+  hasil?.jenis === 'tersimpan' ? (
+    <div class="kartu" id="hasil" tabindex="-1" role="status">
+      <h3>Permintaan Anda sudah kami terima</h3>
+      <p>Kirim juga lewat WhatsApp supaya percakapan bisa langsung dimulai. Pesannya sudah terisi:</p>
+      <p class="pesan">{hasil.pesan}</p>
+      <a class="btn m" href={waHref(kontak.whatsapp, hasil.pesan)}>
+        Buka WhatsApp
+      </a>
+    </div>
+  ) : (
+    <form class="kartu" method="post" action="/kontak#hasil" data-segera={hasil ? '' : undefined}>
+      {hasil && (
+        <div class="gagal f" id="hasil" tabindex="-1" role="alert">
+          <h3>{judulGagal[hasil.jenis]}</h3>
+          {hasil.jenis === 'isian' && (
+            <ul>
+              {Object.entries(hasil.galat).map(([k, g]) => (
+                <li>
+                  <a href={`#f-${k}`}>{g}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+          {hasil.jenis === 'verifikasi' && (
+            <p>Tunggu sampai kotak verifikasi di bawah tercentang, lalu kirim lagi. Isian Anda masih ada.</p>
+          )}
+          {hasil.jenis === 'batas' && (
+            <p>Tunggu satu menit lalu kirim lagi, atau hubungi kami di WhatsApp {nomor}.</p>
+          )}
+          {hasil.jenis === 'sistem' && (
+            <p>Ada gangguan di sistem kami. Kirim permintaan ini langsung ke WhatsApp {nomor}.</p>
+          )}
+          {pesan && (
+            <a class="btn g" href={waHref(kontak.whatsapp, pesan)}>
+              Kirim lewat WhatsApp
+            </a>
+          )}
+        </div>
+      )}
+
+      <div>
+        <label for="f-nama">Nama</label>
+        <input {...atribut('nama')} value={isian?.nama} required maxlength="100" autocomplete="name" />
+        {galat.nama && <p class="galat" id="g-nama">{galat.nama}</p>}
+      </div>
+      <div>
+        <label for="f-perusahaan">Perusahaan <span>(opsional)</span></label>
+        <input {...atribut('perusahaan')} value={isian?.perusahaan} maxlength="150" autocomplete="organization" />
+        {galat.perusahaan && <p class="galat" id="g-perusahaan">{galat.perusahaan}</p>}
+      </div>
+      <div class="f">
+        <label for="f-whatsapp">Nomor WhatsApp</label>
+        <input
+          {...atribut('whatsapp')}
+          type="tel"
+          value={isian?.whatsapp}
+          required
+          maxlength="25"
+          autocomplete="tel"
+          placeholder="Contoh: 0812 3456 7890"
+        />
+        {galat.whatsapp && <p class="galat" id="g-whatsapp">{galat.whatsapp}</p>}
+      </div>
+      <div class="f">
+        <label for="f-alat">Jenis alat</label>
+        {pilihanAlat.length > 0 ? (
+          <select {...atribut('alat')} required>
+            <option value="" selected={!alatTerpilih}>Pilih jenis alat</option>
+            {pilihanAlat.map((p) => (
+              <optgroup label={p.layanan}>
+                {p.alat.map((a) => (
+                  <option selected={a === alatTerpilih}>{a}</option>
+                ))}
+              </optgroup>
+            ))}
+            <option selected={alatTerpilih === 'Beberapa jenis alat'}>Beberapa jenis alat</option>
+            <option selected={alatTerpilih === 'Lainnya'}>Lainnya</option>
+          </select>
+        ) : (
+          <input {...atribut('alat')} value={isian?.alat} required maxlength="100" />
+        )}
+        {galat.alat && <p class="galat" id="g-alat">{galat.alat}</p>}
+      </div>
+      <div>
+        <label for="f-unit">Jumlah unit</label>
+        <input
+          {...atribut('unit')}
+          type="number"
+          min="1"
+          max="9999"
+          inputmode="numeric"
+          value={isian?.unit ?? '1'}
+          required
+        />
+        {galat.unit && <p class="galat" id="g-unit">{galat.unit}</p>}
+      </div>
+      <div>
+        <label for="f-kota">Kota atau kabupaten</label>
+        <input
+          {...atribut('kota')}
+          value={isian?.kota}
+          required
+          maxlength="100"
+          autocomplete="address-level2"
+          placeholder="Contoh: Karawang"
+        />
+        {galat.kota && <p class="galat" id="g-kota">{galat.kota}</p>}
+      </div>
+      <div class="f">
+        <label for="f-catatan">Catatan <span>(opsional)</span></label>
+        <textarea {...atribut('catatan')} rows="3" maxlength="1000">{isian?.catatan}</textarea>
+        {galat.catatan && <p class="galat" id="g-catatan">{galat.catatan}</p>}
+      </div>
+      <div class="f">
+        <div class="setuju">
+          <input {...atribut('setuju')} type="checkbox" value="ya" checked={isian?.setuju === 'ya'} required />
+          <label for="f-setuju">
+            Saya setuju data ini diproses sesuai <a href="/kebijakan-privasi">kebijakan privasi</a>.
+          </label>
+        </div>
+        {galat.setuju && <p class="galat" id="g-setuju">{galat.setuju}</p>}
+      </div>
+      <div
+        class="cf-turnstile f"
+        data-sitekey={env.TURNSTILE_SITE_KEY}
+        data-language="id"
+        data-theme="light"
+        data-size="flexible"
+      />
+      <noscript>
+        <p class="f">
+          Form ini membutuhkan JavaScript untuk verifikasi keamanan. Tanpa JavaScript, hubungi kami di WhatsApp {nomor}.
+        </p>
+      </noscript>
+      <button class="btn m f" type="submit">Kirim permintaan</button>
+    </form>
+  )
+}
+
+<style>
+  .kartu {
+    align-self: start;
+    background: #fff;
+    color: var(--color-tua);
+    padding: clamp(20px, 3vw, 38px);
+    border-radius: 4px;
+  }
+  form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .f {
+    grid-column: 1 / -1;
+  }
+  #hasil {
+    scroll-margin-top: 100px;
+  }
+  div.kartu > * + * {
+    margin-top: 16px;
+  }
+  .pesan {
+    background: var(--color-beton);
+    padding: 16px 18px;
+    border-radius: 4px;
+    font-size: 16px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .gagal {
+    padding: 16px 18px;
+    border: 2px solid var(--color-merah);
+    border-radius: 4px;
+  }
+  .gagal > * + * {
+    margin-top: 10px;
+  }
+  .gagal a:not(.btn),
+  .setuju a {
+    display: inline-block;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .gagal li a {
+    padding: 4px 0;
+  }
+  label {
+    display: block;
+    font-weight: 650;
+    font-size: 16px;
+  }
+  label span,
+  .setuju label {
+    font-weight: 400;
+  }
+  input:not([type='checkbox']),
+  select,
+  textarea {
+    display: block;
+    width: 100%;
+    height: 50px;
+    margin-top: 6px;
+    padding: 0 13px;
+    font: 16px var(--font-sans);
+    color: var(--color-tua);
+    background-color: #fff;
+    border: 2px solid #8587b5;
+    border-radius: 4px;
+  }
+  textarea {
+    height: auto;
+    padding-block: 10px;
+    resize: vertical;
+  }
+  ::placeholder {
+    color: var(--color-redup);
+    opacity: 1;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--color-tua);
+  }
+  [aria-invalid] {
+    border-color: var(--color-merah) !important;
+  }
+  .galat {
+    margin-top: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-merah-tua);
+  }
+  .setuju {
+    display: flex;
+    gap: 12px;
+    align-items: start;
+  }
+  .setuju input {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin-top: 1px;
+    accent-color: var(--color-tua);
+  }
+  .cf-turnstile {
+    min-height: 65px;
+  }
+  @media (max-width: 480px) {
+    form {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  // Turnstile baru dimuat saat form dipakai, supaya halaman tetap ringan.
+  const form = document.querySelector<HTMLFormElement>('form[action^="/kontak"]');
+  if (form) {
+    const muat = () => {
+      if (document.getElementById('turnstile')) return;
+      const s = document.createElement('script');
+      s.id = 'turnstile';
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+      document.head.appendChild(s);
+    };
+    if ('segera' in form.dataset) muat();
+    form.addEventListener('focusin', muat);
+    form.addEventListener('pointerdown', muat);
+    form.addEventListener('submit', () => {
+      // Mencegah kiriman ganda saat tombol ditekan berkali-kali.
+      form.querySelector('button')!.disabled = true;
+    });
+    // Tombol aktif lagi saat pengunjung kembali lewat tombol Back.
+    addEventListener('pageshow', () => (form.querySelector('button')!.disabled = false));
+  }
+</script>

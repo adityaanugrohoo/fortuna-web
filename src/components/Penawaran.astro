@@ -1,27 +1,29 @@
 ---
-import { formatWhatsapp, pesanUmum, telHref, waHref } from '../lib/kontak';
+import { formatWhatsapp, telHref, waHref } from '../lib/kontak';
+import type { Hasil } from '../lib/penawaran';
 import type { Situs } from '../lib/situs';
+import FormPenawaran from './FormPenawaran.astro';
 
 interface Props {
-  kontak: Situs['kontak'];
+  situs: Situs;
+  hasil?: Hasil;
 }
-const { kontak } = Astro.props;
+const { situs, hasil } = Astro.props;
+const { kontak } = situs;
 ---
 
 <section class="band" id="penawaran">
   <div class="w isi">
     <div>
       <h2>Ceritakan alatnya, kami siapkan penawarannya</h2>
-      <p>Sebutkan jenis alat, jumlah unit, dan kotanya supaya kami bisa menghitung penawaran.</p>
+      <p>Setelah terkirim, Anda bisa melanjutkan ke WhatsApp dengan pesan yang sudah terisi.</p>
       <address>
         <span><b>WhatsApp</b><a href={waHref(kontak.whatsapp)}>{formatWhatsapp(kontak.whatsapp)}</a></span>
         {kontak.phone && <span><b>Telepon</b><a href={telHref(kontak.phone)}>{kontak.phone}</a></span>}
         {kontak.email && <span><b>Email</b><a href={`mailto:${kontak.email}`}>{kontak.email}</a></span>}
       </address>
     </div>
-    <div class="kartu">
-      <a class="btn m w-full" href={waHref(kontak.whatsapp, pesanUmum)}>Minta penawaran lewat WhatsApp</a>
-    </div>
+    <FormPenawaran situs={situs} hasil={hasil} />
   </div>
 </section>
 
@@ -38,7 +40,7 @@ const { kontak } = Astro.props;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: 40px 72px;
   }
-  .isi p {
+  .isi > div > p {
     margin: 18px 0 28px;
     max-width: 40ch;
   }
@@ -56,13 +58,6 @@ const { kontak } = Astro.props;
     overflow-wrap: anywhere;
     text-decoration: underline;
     text-underline-offset: 4px;
-  }
-  .kartu {
-    align-self: start;
-    background: #fff;
-    color: var(--color-tua);
-    padding: clamp(20px, 3vw, 38px);
-    border-radius: 4px;
   }
   @media (max-width: 860px) {
     .isi {
