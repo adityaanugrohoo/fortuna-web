@@ -1,12 +1,13 @@
 ---
-import Adegan, { type Fokus } from './Adegan.astro';
+import IkonLayanan from './IkonLayanan.astro';
 
 interface Props {
   judul: string;
   ringkas?: string;
-  fokus?: Fokus;
+  /** Slug layanan yang ikonnya tampil di samping judul. */
+  ikon?: string;
 }
-const { judul, ringkas, fokus } = Astro.props;
+const { judul, ringkas, ikon } = Astro.props;
 ---
 
 <section>
@@ -17,40 +18,34 @@ const { judul, ringkas, fokus } = Astro.props;
       {ringkas && <p>{ringkas}</p>}
       <slot />
     </div>
-    {fokus && <div class="gambar"><Adegan fokus={fokus} /></div>}
+    {ikon && <div class="ikon"><IkonLayanan slug={ikon} ukuran={176} /></div>}
   </div>
 </section>
 
 <style>
   section {
-    background: var(--color-kuning);
-    overflow: clip;
+    border-bottom: 1px solid var(--color-garis);
   }
   .isi {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    align-items: end;
-    gap: 0 48px;
+    gap: 48px;
+    padding-block: clamp(32px, 4vw, 56px);
   }
   .teks {
-    flex: 1 1 420px;
-    max-width: 760px;
-    padding-block: clamp(36px, 5vw, 72px);
+    min-width: 0;
+    max-width: 800px;
   }
   p {
-    margin-top: 18px;
-    font-size: 19px;
+    margin-top: 22px;
     max-width: 56ch;
+    font-size: 19px;
+    color: var(--color-isi);
   }
-  .gambar {
-    flex: 0 1 300px;
-    margin-inline: auto;
-  }
-  @media (max-width: 860px) {
-    .gambar {
-      flex-basis: 220px;
-      margin-top: -12px;
+  @media (max-width: 820px) {
+    .ikon {
+      display: none;
     }
   }
 </style>

@@ -17,21 +17,21 @@ const artikel = await ambilDaftarArtikel(db());
   <section class="band">
     <div class="w">
       {artikel.length === 0 && <p>Belum ada artikel yang diterbitkan.</p>}
-      <ul class="max-w-[860px]">
+      <ul class="max-w-[860px] border-b border-garis">
         {
           artikel.map((a) => (
-            <li class="border-t-[3px] border-tua py-7">
+            <li class="border-t border-garis py-6">
               <h2 class="text-[24px]">
-                <a class="underline decoration-2 underline-offset-4 hover:text-merah" href={`/artikel/${a.slug}`}>
+                <a class="hover:text-aksen" href={`/artikel/${a.slug}`}>
                   {a.title}
                 </a>
               </h2>
               {a.publishedAt && (
-                <time class="mt-2 block text-[15px] text-redup" datetime={a.publishedAt.toISOString()}>
+                <time class="mt-2 block text-[15px] text-isi" datetime={a.publishedAt.toISOString()}>
                   {formatTanggal(a.publishedAt)}
                 </time>
               )}
-              <p class="mt-2">{a.excerpt}</p>
+              <p class="mt-2 text-isi">{a.excerpt}</p>
             </li>
           ))
         }

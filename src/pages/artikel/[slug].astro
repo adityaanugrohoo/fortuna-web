@@ -24,7 +24,7 @@ if (!a) return new Response(null, { status: 404 });
       </a>
       {
         a.publishedAt && (
-          <time class="mt-4 block" datetime={a.publishedAt.toISOString()}>
+          <time class="mt-4 block text-isi" datetime={a.publishedAt.toISOString()}>
             {formatTanggal(a.publishedAt)}
           </time>
         )
@@ -35,7 +35,7 @@ if (!a) return new Response(null, { status: 404 });
         {
           a.coverKey && (
             <img
-              class="mb-10 h-auto w-full max-w-[860px] rounded"
+              class="mb-10 h-auto w-full max-w-[860px]"
               src={`/media/${a.coverKey}`}
               alt={a.coverAlt ?? ''}
               width={a.coverWidth}

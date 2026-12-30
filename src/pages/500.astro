@@ -14,11 +14,11 @@ const { kontak } = await situs(Astro.locals);
   <section class="band">
     <div class="w">
       <h1>Halaman ini sedang tidak bisa dibuka</h1>
-      <p class="mt-5 mb-7 max-w-[52ch]">
+      <p class="mt-5 mb-7 max-w-[52ch] text-[19px] text-isi">
         Ada gangguan di sistem kami. Coba lagi beberapa saat lagi, atau hubungi kami di WhatsApp
         {formatWhatsapp(kontak.whatsapp)}.
       </p>
-      <a class="btn m" href={waHref(kontak.whatsapp)}>Chat WhatsApp</a>
+      <a class="btn" href={waHref(kontak.whatsapp)}>Chat WhatsApp</a>
     </div>
   </section>
 </Publik>

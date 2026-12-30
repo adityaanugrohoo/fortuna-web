@@ -23,7 +23,7 @@ const [data, foto] = await Promise.all([situs(Astro.locals), ambilGaleri(db())])
             <li>
               <figure>
                 <img
-                  class="aspect-4/3 w-full rounded bg-beton object-cover"
+                  class="aspect-4/3 w-full bg-latar object-cover"
                   src={`/media/${f.imageKey}`}
                   alt={f.alt}
                   width={f.imageWidth}

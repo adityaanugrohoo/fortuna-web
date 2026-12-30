@@ -1,5 +1,4 @@
 ---
-import type { Fokus } from '../../components/Adegan.astro';
 import Alur from '../../components/Alur.astro';
 import DaftarCek from '../../components/DaftarCek.astro';
 import JudulHalaman from '../../components/JudulHalaman.astro';
@@ -13,30 +12,23 @@ const [data, l] = await Promise.all([
   ambilDetailLayanan(db(), Astro.params.slug!),
 ]);
 if (!l) return new Response(null, { status: 404 });
-
-const ilustrasi: Record<string, Fokus> = {
-  'pesawat-angkat-angkut': 'mobile',
-  'pesawat-tenaga-produksi': 'genset',
-  'instalasi-listrik': 'listrik',
-  'penyalur-petir': 'petir',
-};
 ---
 
 <Publik
   title={l.seoTitle ?? `Riksa Uji ${l.name} | PT. Fortuna Prima Insani`}
   description={l.seoDescription ?? l.summary}
 >
-  <JudulHalaman judul={`Riksa uji ${l.name.toLowerCase()}`} ringkas={l.summary} fokus={ilustrasi[l.slug]}>
+  <JudulHalaman judul={`Riksa uji ${l.name.toLowerCase()}`} ringkas={l.summary} ikon={l.slug}>
     <a slot="atas" class="inline-block py-2 font-semibold underline underline-offset-4" href="/layanan">
       Semua layanan
     </a>
-    <a class="btn m mt-7" href="#penawaran">Minta penawaran</a>
+    <a class="btn mt-7" href="#penawaran">Pilih alat Anda</a>
   </JudulHalaman>
 
   <section class="band">
     <div class="w grid gap-x-16 gap-y-8 min-[861px]:grid-cols-[4fr_8fr]">
       <h2>Yang kami periksa</h2>
-      <div class="cek"><DaftarCek daftar={l.items} /></div>
+      <DaftarCek daftar={l.items} />
     </div>
   </section>
 
@@ -48,7 +40,7 @@ const ilustrasi: Record<string, Fokus> = {
             <div class="grid gap-x-16 gap-y-6 min-[861px]:grid-cols-[4fr_8fr]">
               <div>
                 <h2 class="alat">Pemeriksaan {a.name.toLowerCase()}</h2>
-                <p class="mt-3">{a.description}</p>
+                <p class="mt-3 text-pudar">{a.description}</p>
               </div>
               <DaftarCek daftar={a.checklist} />
             </div>
@@ -73,7 +65,7 @@ const ilustrasi: Record<string, Fokus> = {
       <section class="band">
         <div class="w grid gap-x-16 gap-y-6 min-[861px]:grid-cols-[4fr_8fr]">
           <h2>Dasar hukum</h2>
-          <p class="max-w-[70ch] whitespace-pre-line">{l.legalBasis}</p>
+          <p class="max-w-[70ch] whitespace-pre-line text-isi">{l.legalBasis}</p>
         </div>
       </section>
     )
@@ -84,9 +76,6 @@ const ilustrasi: Record<string, Fokus> = {
 </Publik>
 
 <style>
-  .cek {
-    --tanda: var(--color-merah);
-  }
   .alat {
     font-size: clamp(24px, 2.4vw, 32px);
   }

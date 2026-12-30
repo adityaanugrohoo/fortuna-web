@@ -126,6 +126,9 @@
 
 /* Isi artikel dan layanan yang berasal dari Markdown */
 @layer components {
+  .tulisan > :not(h2, h3) {
+    color: var(--color-isi);
+  }
   .tulisan > * {
     max-width: 68ch;
   }
@@ -153,6 +156,7 @@
     margin-top: 8px;
   }
   .tulisan a {
+    color: var(--color-biru);
     text-decoration: underline;
     text-underline-offset: 3px;
     overflow-wrap: anywhere;

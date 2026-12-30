@@ -4,7 +4,7 @@ import JudulHalaman from '../components/JudulHalaman.astro';
 import PemilihAlat from '../components/PemilihAlat.astro';
 import SkemaBisnis from '../components/SkemaBisnis.astro';
 import Publik from '../layouts/Publik.astro';
-import { formatAlamat } from '../lib/kontak';
+import { formatAlamat, formatWhatsapp, telHref, waHref } from '../lib/kontak';
 import { prosesPenawaran, type Hasil } from '../lib/penawaran';
 import { db, situs } from '../lib/situs';
 import { verifikasiTurnstile } from '../lib/turnstile';
@@ -36,8 +36,44 @@ const peta = `https://www.google.com/maps/search/?api=1&query=${encodeURICompone
   description="Hubungi PT. Fortuna Prima Insani lewat WhatsApp, telepon, atau email untuk riksa uji K3 dan pengurusan SILO. Kantor di Bekasi Selatan."
 >
   <SkemaBisnis slot="kepala" situs={data} />
-  <JudulHalaman judul="Kontak" ringkas={alamat || undefined}>
-    {alamat && <a class="btn g mt-7" href={peta}>Buka di Google Maps</a>}
+  <JudulHalaman judul="Kontak" ringkas="Hubungi kami langsung, atau pilih alat di bawah untuk meminta penawaran.">
+    <dl>
+      <div><dt>WhatsApp</dt><dd><a href={waHref(kontak.whatsapp)}>{formatWhatsapp(kontak.whatsapp)}</a></dd></div>
+      {kontak.phone && <div><dt>Telepon</dt><dd><a href={telHref(kontak.phone)}>{kontak.phone}</a></dd></div>}
+      {kontak.email && <div><dt>Email</dt><dd><a href={`mailto:${kontak.email}`}>{kontak.email}</a></dd></div>}
+      {alamat && <div><dt>Kantor</dt><dd>{alamat}<br /><a href={peta}>Buka di Google Maps</a></dd></div>}
+    </dl>
   </JudulHalaman>
   <PemilihAlat situs={data} hasil={hasil} />
 </Publik>
+
+<style>
+  dl {
+    margin-top: 28px;
+    border-bottom: 1px solid var(--color-garis);
+  }
+  dl div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 24px;
+    padding: 12px 0;
+    border-top: 1px solid var(--color-garis);
+  }
+  dt {
+    flex: 0 0 120px;
+    font-weight: 600;
+  }
+  dd {
+    flex: 1 1 260px;
+    color: var(--color-isi);
+    overflow-wrap: anywhere;
+  }
+  a {
+    color: var(--color-biru);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  a:hover {
+    color: var(--color-aksen);
+  }
+</style>

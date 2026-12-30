@@ -1,17 +1,10 @@
 ---
 import { gabung } from '../lib/kontak';
+import IkonLayanan from './IkonLayanan.astro';
 
 interface Props {
   layanan: { slug: string; name: string; items: string[] }[];
 }
-const ikon: Record<string, string> = {
-  'pesawat-angkat-angkut': 'M10 50V8h8v42M4 50h22M10 12h40M18 8l28 4M10 18l8 8-8 8 8 8M42 12v14M36 26h12v10H36Z',
-  'pesawat-tenaga-produksi': 'M4 44V18h40v26ZM44 24h8v20h-8M10 24h14v14H10ZM10 29h14M10 33h14M30 24h8v8h-8ZM34 18V8h8M2 50h52',
-  'instalasi-listrik': 'M10 6h36v44H10ZM30 14 20 30h8l-3 12 12-17h-8l3-11Z',
-  'penyalur-petir': 'M8 50V24h28v26M4 24h36M22 24V6M16 12h12M36 28h10v22M41 50h10M14 32h6v6h-6ZM24 32h6v6h-6Z',
-};
-// Layanan yang ditambahkan lewat admin memakai ikon lembar periksa.
-const ikonUmum = 'M12 6h32v44H12ZM19 19l3 3 6-6M19 33l3 3 6-6M33 20h6M33 34h6';
 const ringkas = (items: string[]) => gabung(items.length > 7 ? [...items.slice(0, 6), 'alat lain'] : items) + '.';
 ---
 
@@ -19,9 +12,7 @@ const ringkas = (items: string[]) => gabung(items.length > 7 ? [...items.slice(0
   {
     Astro.props.layanan.map((l) => (
       <article>
-        <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-          <path d={ikon[l.slug] ?? ikonUmum} />
-        </svg>
+        <IkonLayanan slug={l.slug} />
         <h3>
           <a href={`/layanan/${l.slug}`}>{l.name}</a>
         </h3>

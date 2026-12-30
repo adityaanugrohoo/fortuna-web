@@ -19,28 +19,28 @@ const { profil } = data;
     judul="Tentang PT. Fortuna Prima Insani"
     ringkas="Kami melayani riksa uji K3 dan pengurusan SILO. Kantor kami di Bekasi Selatan dan layanan kami menjangkau seluruh Indonesia."
   />
+  {profil && <Legalitas profil={profil} />}
   {
     profil?.vision && (
       <section class="band">
         <div class="w grid gap-x-16 gap-y-6 min-[861px]:grid-cols-[4fr_8fr]">
           <h2>Visi</h2>
-          <p class="max-w-[52ch] text-[21px] leading-[1.45]">{profil.vision}</p>
+          <p class="max-w-[52ch] text-[21px] leading-[1.45] text-isi">{profil.vision}</p>
         </div>
       </section>
     )
   }
   {
     profil?.missions?.length ? (
-      <section class="band bg-beton">
+      <section class="band bg-latar">
         <div class="w grid gap-x-16 gap-y-6 min-[861px]:grid-cols-[4fr_8fr]">
           <h2>Misi</h2>
-          <ol class="list-decimal pl-6">
-            {profil.missions.map((m) => <li class="max-w-[62ch] py-3 pl-2 marker:font-bold">{m}</li>)}
+          <ol class="list-decimal pl-6 text-isi">
+            {profil.missions.map((m) => <li class="max-w-[62ch] py-3 pl-2 marker:font-semibold marker:text-aksen">{m}</li>)}
           </ol>
         </div>
       </section>
     ) : null
   }
-  {profil && <Legalitas profil={profil} />}
   <PemilihAlat situs={data} />
 </Publik>
