@@ -1,267 +1,196 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Beranda baru Fortuna Prima Insani</title>
-<meta name="claude:search" content="Konsep beranda website perusahaan jasa riksa uji K3 dan pengurusan SILO. Pengunjung memilih alat pada ilustrasi lapangan, melihat apa yang diperiksa, lalu menyusun permintaan penawaran lewat WhatsApp. Tampilannya poster kuning alat berat dengan biru tua dan merah. Company profile, landing page, redesign website.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riksa Uji K3 dan Pengurusan SILO | PT. Fortuna Prima Insani</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light;--kuning:#ffc21a;--biru:#1b1e8f;--tua:#11135c;--merah:#d0213d;--beton:#eceae4;--putih:#fff}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:84px;scroll-behavior:smooth}
-body{margin:0;background:var(--putih);color:var(--tua);font:17px/1.55 Archivo,"Arial",sans-serif;overflow-x:clip}
-h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
-h1,h2{font-stretch:116%;font-weight:780;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
-h1{font-size:clamp(34px,4.3vw,54px)}h2{font-size:clamp(29px,3.4vw,44px)}
-h3{font-size:21px;line-height:1.2;font-weight:700}
-a{color:inherit}
-.w{max-width:1240px;margin:auto;padding-inline:max(5vw,18px)}
-.band{padding-block:clamp(56px,8vw,112px)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 24px;font:700 17px/1.2 Archivo,Arial,sans-serif;text-decoration:none;border:2px solid var(--tua);background:var(--tua);color:#fff;border-radius:4px;cursor:pointer}
-.btn:hover{background:var(--biru)}.btn.g{background:none;color:var(--tua)}.btn.g:hover{background:var(--tua);color:#fff}
-.btn.m{background:var(--merah);border-color:var(--merah);color:#fff}.btn.m:hover{background:#ad1730}
-:focus-visible{outline:3px solid var(--merah);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-</style></head><body>
+body{margin:0;background:#fff}
+h1,h2{text-wrap:balance}
+a{color:#1117a3}a:hover{color:#4450e0}
+:focus-visible{outline:3px solid #4450e0;outline-offset:3px}
+summary{cursor:pointer}
 
-<style>
-header{position:sticky;top:0;z-index:9;background:var(--kuning)}
-header .w{display:flex;align-items:center;gap:30px;min-height:76px}
-.logo{display:flex;gap:11px;align-items:center;font-weight:800;font-stretch:112%;line-height:1.05;text-decoration:none;font-size:17px;margin-right:auto}
-nav{display:flex;gap:28px}nav a{text-decoration:none;font-weight:600;padding:12px 0}nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
-header .btn{min-height:46px;padding:8px 20px;font-size:16px}
-@media(max-width:860px){nav{display:none}header .w{min-height:66px;gap:12px}}
-.logo span,header .btn{white-space:nowrap}@media(max-width:480px){.logo{font-size:15px;gap:8px}.logo svg{width:30px}header .btn{padding:8px 13px;font-size:15px}}
+html{scroll-behavior:smooth}
+nav{display:flex;gap:0 28px;font-weight:500}
+#menu{display:none;min-height:44px;padding:8px 18px;font:600 16px 'Hanken Grotesk',Arial,sans-serif;color:#1117a3;background:#fff;border:1px solid #1117a3;cursor:pointer}
+.pil{min-height:44px;padding:6px 16px;font:500 16px 'Hanken Grotesk',Arial,sans-serif;color:#1117a3;background:#fff;border:1px solid #1117a3;cursor:pointer}
+.pil[aria-pressed=true]{color:#fff;background:#1117a3}
+#alat li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;border-bottom:1px solid #dfe1f5}
+#alat li.on>span{font-weight:600}
+#alat .atur{display:flex;align-items:center;flex:none}
+#alat button{width:44px;height:44px;padding:0;font:400 22px 'Hanken Grotesk',Arial,sans-serif;color:#1117a3;background:#eff0fc;border:0;cursor:pointer}
+#alat button:hover{background:#dfe1fa}
+#alat output{width:36px;text-align:center;font-weight:600}
+#dipilih li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #b4baf0}
+[hidden]{display:none!important}
+@media(max-width:820px){#menu{display:block}nav{display:none;order:9;flex:1 1 100%;flex-direction:column}nav.buka{display:flex}nav a{border-top:1px solid #cfd2ee}header a[href="#pilih"]{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
-<header><div class="w">
-<a class="logo" href="#atas"><svg width="36" height="40" viewBox="0 0 36 40" aria-hidden="true"><path d="M18 3 33 11.500v17L18 37 3 28.500v-17Z" fill="none" stroke="#1b1e8f" stroke-width="5"/></svg><span>Fortuna<br>Prima Insani</span></a>
-<nav aria-label="Utama"><a href="#layanan">Layanan</a><a href="#alur">Alur kerja</a><a href="#legalitas">Legalitas</a><a href="#tanya">Tanya jawab</a></nav>
-<a class="btn" href="#penawaran">Minta penawaran</a>
-</div></header>
+</head>
+<body>
+<div style="font-family: 'Hanken Grotesk', Arial, sans-serif; font-size: 17px; line-height: 1.55; color: #1117a3; background: #ffffff; overflow: hidden">
 
-<style>
-.hero{background:var(--kuning);overflow:clip}
-.hero .t{padding-top:clamp(28px,4.500vw,60px);position:relative;z-index:2;pointer-events:none}
-.hero .t>*{max-width:690px;pointer-events:auto}
-.hero p{font-size:19px;margin:20px 0 26px;max-width:520px!important}
-.cta{display:flex;flex-wrap:wrap;gap:12px}
-.scene{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
-.scene svg{display:block;width:100%;min-width:1060px;height:auto}
-.scene g[data-k]{cursor:pointer}
-.tag path{fill:#fff;stroke:var(--tua);stroke-width:2}.tag text{font:700 17px Archivo,Arial,sans-serif;fill:var(--tua)}
-.on .tag path{fill:var(--merah);stroke:var(--merah)}.on .tag text{fill:#fff}.tag circle{fill:var(--kuning);stroke:var(--tua);stroke-width:2}
-g[data-k]:hover .tag path{stroke:var(--merah);stroke-width:3}
-@media(min-width:1000px){.scene{margin-top:-175px}}
-@media(max-width:999px){.scene{margin-top:14px}}
-</style>
-<main id="atas">
-<section class="hero">
-<div class="w t">
-<h1>Alat Anda kami uji, SILO-nya kami urus.</h1>
-<p>Riksa uji K3 untuk alat angkat, mesin produksi, instalasi listrik, dan penyalur petir di seluruh Indonesia.</p>
-<div class="cta"><a class="btn m" href="#penawaran">Minta penawaran</a><a class="btn g" href="https://wa.me/6289620182808?text=Halo%2C%20saya%20ingin%20bertanya%20tentang%20riksa%20uji%20K3." target="_blank" rel="noopener">Chat WhatsApp</a></div>
+<header style="border-bottom: 1px solid #cfd2ee">
+<div style="max-width: 1240px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+<a aria-label="Beranda" href="#atas" style="display: flex; align-items: center; gap: 12px; margin-right: auto; text-decoration: none; font-weight: 700; line-height: 1.1"><img src="logo-fpi-biru.png" alt="Fortuna Prima Insani" width="182" height="48" style="display: block; width: 182px; height: 48px"></a>
+<button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="Utama"><a href="#layanan" style="padding: 10px 0; text-decoration: none">Layanan</a><a href="#usaha" style="padding: 10px 0; text-decoration: none">Bidang usaha</a><a href="#alur" style="padding: 10px 0; text-decoration: none">Alur kerja</a><a href="#legalitas" style="padding: 10px 0; text-decoration: none">Legalitas</a><a href="#tanya" style="padding: 10px 0; text-decoration: none">Tanya jawab</a></nav>
+<a href="#pilih" style="padding: 11px 22px; background: #1117a3; color: #ffffff; text-decoration: none; font-weight: 600">Minta penawaran</a>
 </div>
-<div class="scene" id="scene">
-<svg viewBox="0 0 1440 560" role="img" aria-label="Ilustrasi area industri: gedung dengan penyalur petir, panel listrik, genset, forklift, mobile crane, dan tower crane">
-<defs>
-<pattern id="lat" width="34" height="34" patternUnits="userSpaceOnUse" x="1290" y="0"><path d="M0 0 34 34M34 0 0 34M0 0H34" stroke="#d0213d" stroke-width="4" fill="none"/></pattern>
-<pattern id="jib" width="30" height="30" patternUnits="userSpaceOnUse" y="66"><path d="M0 30 15 0 30 30" stroke="#d0213d" stroke-width="4" fill="none"/></pattern>
-<linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe28a"/><stop offset="1" stop-color="#ffcf4a"/></linearGradient>
-</defs>
-<circle cx="1010" cy="330" r="235" fill="url(#sun)"/>
-<g fill="#f5ae00"><path d="M0 500V430h70v-30h60v30h150V390l50-24v24l50-24v24l50-24v134ZM560 500V400q45-26 90 0v100ZM662 500V420q38-22 76 0v80ZM1120 500V410h60V300h22v110h238v90Z"/><path d="M500 500V330h16v170Z"/></g>
-<rect y="498" width="1440" height="62" fill="#1b1e8f"/><rect y="498" width="1440" height="7" fill="#11135c"/>
-<path d="M0 534H1440" stroke="#ffc21a" stroke-width="5" stroke-dasharray="60 38"/>
+</header>
 
-<g data-k="petir">
-<path d="M70 498V300h180v198Z" fill="#fff"/><path d="M200 300h50v198h-50Z" fill="#d9d6ea"/><path d="M60 288h200v14H60Z" fill="#11135c"/>
-<g fill="#1b1e8f"><path d="M88 324h44v26H88ZM144 324h44v26h-44ZM88 366h44v26H88ZM144 366h44v26h-44ZM88 408h44v26H88ZM144 408h44v26h-44Z"/><path d="M114 452h44v46h-44Z" fill="#11135c"/></g>
-<path d="M160 288V222" stroke="#d0213d" stroke-width="6"/><path d="M160 200v26M148 226h24" stroke="#d0213d" stroke-width="5" stroke-linecap="round"/><path d="M163 288h93v210" stroke="#d0213d" stroke-width="3" fill="none"/>
-<g class="tag" transform="translate(182 222)"><path d="M0 20 14 4H146V36H14Z"/><circle cx="16" cy="20" r="4"/><text x="28" y="26">Penyalur petir</text></g></g>
-
-<g data-k="listrik">
-<path d="M300 498V396h74v102Z" fill="#fff"/><path d="M352 396h22v102h-22Z" fill="#d9d6ea"/><path d="M294 388h86v10h-86Z" fill="#11135c"/><path d="M329 414 314 446h12l-6 28 22-36h-13l9-24Z" fill="#d0213d"/><path d="M337 388V372M320 498h40" stroke="#11135c" stroke-width="5"/>
-<g class="tag" transform="translate(278 342)"><path d="M0 18 14 2H128V34H14Z"/><circle cx="16" cy="18" r="4"/><text x="28" y="24">Panel listrik</text></g></g>
-
-<g data-k="genset">
-<path d="M420 486V404h190v82Z" fill="#1b1e8f"/><path d="M560 404h50v82h-50Z" fill="#11135c"/><path d="M414 394h202v12H414Z" fill="#11135c"/><path d="M410 484h210v14H410Z" fill="#d0213d"/>
-<path d="M434 420h52v50h-52Z" fill="#fff"/><path d="M434 430h52M434 440h52M434 450h52M434 460h52" stroke="#1b1e8f" stroke-width="4"/><rect x="500" y="420" width="46" height="30" fill="#ffc21a"/><path d="M508 442l10-14 10 9 10-9" stroke="#11135c" stroke-width="3" fill="none"/>
-<path d="M590 394V368h14" stroke="#11135c" stroke-width="9" fill="none"/>
-<g class="tag" transform="translate(446 342)"><path d="M0 18 14 2H104V34H14Z"/><circle cx="16" cy="18" r="4"/><text x="28" y="24">Genset</text></g></g>
-
-<g aria-hidden="true"><path d="M640 498v-34h9l3 34ZM655 498l1-34h9v34Z" fill="#a31830"/><path d="M637 466v-34q15-10 30 0v34Z" fill="#d0213d"/><path d="M637 446h30v5h-30Z" fill="#fff"/><path d="M665 436l14 12-10 8" stroke="#d0213d" stroke-width="8" fill="none" stroke-linejoin="round"/><path d="M666 446h16v20h-16Z" fill="#fff" stroke="#11135c" stroke-width="2"/><circle cx="652" cy="416" r="9" fill="#a5694a"/><path d="M640 415q1-15 12-15t12 15h4v3h-28Z" fill="#fff"/></g>
-
-<g data-k="forklift">
-<path d="M836 494h-68M768 380v114M780 380v114" stroke="#11135c" stroke-width="7"/><path d="M788 482h58" stroke="#11135c" stroke-width="7"/>
-<path d="M792 478v-50h50v50Z" fill="#fff"/><path d="M826 428h16v50h-16ZM792 450h50" fill="#d9d6ea" stroke="#d9d6ea"/><path d="M806 428h10v20h-10Z" fill="#d0213d"/>
-<path d="M690 484v-42q0-10 12-10h30l12 22h22v30Z" fill="#d0213d"/><path d="M690 484v-42q0-10 12-10h8v52Z" fill="#a31830"/><path d="M704 432V376h46l14 78" stroke="#11135c" stroke-width="6" fill="none"/><path d="M722 432h24v-6h-24Z" fill="#11135c"/>
-<g fill="#11135c"><circle cx="708" cy="484" r="15"/><circle cx="754" cy="482" r="18"/></g><g fill="#fff"><circle cx="708" cy="484" r="5"/><circle cx="754" cy="482" r="7"/></g>
-<g class="tag" transform="translate(694 330)"><path d="M0 18 14 2H104V34H14Z"/><circle cx="16" cy="18" r="4"/><text x="28" y="24">Forklift</text></g></g>
-
-<g data-k="tower">
-<rect x="1290" y="96" width="34" height="402" fill="url(#lat)"/><path d="M1290 96V498M1324 96V498" stroke="#d0213d" stroke-width="6"/><path d="M1270 486h74v14h-74Z" fill="#11135c"/>
-<rect x="900" y="66" width="380" height="30" fill="url(#jib)"/><path d="M872 96H1420M900 66H1290" stroke="#d0213d" stroke-width="6"/><path d="M1307 14 900 66M1307 14 1410 92M1290 96 1307 14 1324 96" stroke="#d0213d" stroke-width="5" fill="none"/>
-<path d="M1372 88h44v46h-44Z" fill="#11135c"/><path d="M1252 98h36v40h-28l-8-12Z" fill="#fff" stroke="#11135c" stroke-width="4"/>
-<path d="M1222 98V222" stroke="#11135c" stroke-width="3"/><path d="M1212 96h20v10h-20Z" fill="#11135c"/><path d="M1222 222 1186 250M1222 222l36 28" stroke="#11135c" stroke-width="3"/><path d="M1178 250h88v12h-88ZM1190 264h64v10h-64Z" fill="#fff" stroke="#11135c" stroke-width="3"/>
-<g class="tag" transform="translate(1296 208)"><path d="M0 18 14 2H136V34H14Z"/><circle cx="16" cy="18" r="4"/><text x="28" y="24">Tower crane</text></g></g>
-
-<g data-k="mobile">
-<path d="M1096 418 918 178l14-11 186 236Z" fill="#1b1e8f"/><path d="M1096 418 918 178l5-4 184 240Z" fill="#11135c"/><path d="M1064 432l-42-90" stroke="#fff" stroke-width="9"/>
-<path d="M922 172V318" stroke="#11135c" stroke-width="3"/><path d="M912 316h20v18h-20Z" fill="#d0213d"/><path d="M922 334v12q0 12-10 10" stroke="#11135c" stroke-width="5" fill="none" stroke-linecap="round"/>
-<path d="M916 478v-40q0-8 8-10l34-4v54Z" fill="#fff"/><path d="M924 440h22v18h-24Z" fill="#1b1e8f"/><path d="M958 452h232v26H958Z" fill="#fff"/><path d="M916 470h274v12H916Z" fill="#d9d6ea"/>
-<path d="M1050 452v-36h100l18 14v22Z" fill="#1b1e8f"/><path d="M1130 416h20l18 14v22h-38Z" fill="#11135c"/><path d="M1052 452v-40h34v40Z" fill="#ffc21a" stroke="#11135c" stroke-width="4"/>
-<path d="M980 478v18M966 496h28M1184 478v18M1170 496h28" stroke="#d0213d" stroke-width="8"/>
-<g fill="#11135c"><circle cx="944" cy="480" r="18"/><circle cx="1022" cy="480" r="18"/><circle cx="1066" cy="480" r="18"/><circle cx="1110" cy="480" r="18"/><circle cx="1152" cy="480" r="18"/></g><g fill="#fff"><circle cx="944" cy="480" r="7"/><circle cx="1022" cy="480" r="7"/><circle cx="1066" cy="480" r="7"/><circle cx="1110" cy="480" r="7"/><circle cx="1152" cy="480" r="7"/></g>
-<g class="tag" transform="translate(1062 340)"><path d="M0 18 14 2H142V34H14Z"/><circle cx="16" cy="18" r="4"/><text x="28" y="24">Mobile crane</text></g></g>
-</svg></div>
+<section id="atas" style="max-width: 1240px; margin: 0 auto; padding: clamp(32px, 4vw, 56px) 24px; display: flex; flex-wrap: wrap; gap: 32px 48px; align-items: center">
+<div style="flex: 1 1 400px; min-width: 0">
+<h1 style="margin: 0; font-size: clamp(36px, 4vw, 54px); font-weight: 600; line-height: 1.06; letter-spacing: -0.025em">Riksa uji dan pengurusan SILO untuk industri Indonesia</h1>
+<p style="margin: 22px 0 30px; max-width: 46ch; font-size: 19px; color: #3f4480">Kami memeriksa, menguji, dan mengurus dokumen kelayakan alat angkat, mesin produksi, instalasi listrik, serta penyalur petir.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><a href="#pilih" style="padding: 14px 26px; background: #1117a3; color: #ffffff; text-decoration: none; font-weight: 600">Pilih alat Anda</a><a href="#layanan" style="padding: 13px 25px; border: 1px solid #1117a3; text-decoration: none; font-weight: 600">Lihat layanan</a></div>
+</div>
+<div style="flex: 1.35 1 440px; min-width: 0">
+<svg viewBox="0 0 760 600" role="img" aria-label="Gambar teknik mobile crane dengan titik pemeriksaan: tali baja, hook, boom, silinder hidrolik, dan outrigger" style="display: block; width: 100%; height: auto">
+<g stroke="#e4e6f8" stroke-width="1"><path d="M40 40V540M120 40V540M200 40V540M280 40V540M360 40V540M440 40V540M520 40V540M600 40V540M680 40V540M40 60H720M40 140H720M40 220H720M40 300H720M40 380H720M40 460H720"></path></g>
+<g fill="#ffffff" stroke="#1117a3" stroke-width="2.5" stroke-linejoin="round">
+<path d="M556 396 236 96l18-20 338 296Z"></path><path d="M470 315 246 104M530 355 262 100" fill="none" stroke-width="1.5"></path><path d="M400 250l14-15M322 177l13-14" fill="none"></path>
+<path d="M478 414 440 288l12-4 42 126Z" fill="#dfe1fa"></path>
+<path d="M430 440v-44h176l34 18v26Z"></path><path d="M590 396h16l34 18v26h-50Z" fill="#1117a3"></path><path d="M430 440v-58h42v58Z" fill="#dfe1fa"></path>
+<path d="M250 480v-52q0-10 10-12l52-6v70Z"></path><path d="M260 426h32v22h-34Z" fill="#dfe1fa"></path>
+<path d="M312 440h356v36H312Z"></path><path d="M250 470h418v12H250Z"></path>
+<path d="M330 482v34M352 482v34M632 482v34M654 482v34" fill="none"></path><path d="M316 516h50v8h-50ZM618 516h50v8h-50Z" fill="#1117a3"></path>
+<circle cx="286" cy="494" r="28"></circle><circle cx="404" cy="494" r="28"></circle><circle cx="468" cy="494" r="28"></circle><circle cx="532" cy="494" r="28"></circle><circle cx="594" cy="494" r="28"></circle>
+<g fill="#dfe1fa"><circle cx="286" cy="494" r="12"></circle><circle cx="404" cy="494" r="12"></circle><circle cx="468" cy="494" r="12"></circle><circle cx="532" cy="494" r="12"></circle><circle cx="594" cy="494" r="12"></circle></g>
+<circle cx="244" cy="86" r="11"></circle><path d="M233 88V288M240 96V288" fill="none" stroke-width="1.8"></path><path d="M222 288h30v26h-30Z" fill="#1117a3"></path><path d="M237 314v14q0 16-15 13" fill="none" stroke-width="4" stroke-linecap="round"></path>
+</g>
+<path d="M20 524H740" stroke="#1117a3" stroke-width="2.5"></path>
+<g stroke="#4450e0" stroke-width="1.3" fill="none"><path d="M237 540v40M535 540v40M237 568H535M245 563l-8 5 8 5M527 563l8 5-8 5"></path><path d="M60 86v438M55 94l5-8 5 8M55 516l5 8 5-8M50 86h170"></path></g>
+<g stroke="#4450e0" stroke-width="1.5" fill="#4450e0"><path d="M233 200H150M222 304H150M372 210l70-60M462 340l130-90M654 506l34-90" fill="none"></path><circle cx="233" cy="200" r="4.500"></circle><circle cx="226" cy="304" r="4.500"></circle><circle cx="372" cy="210" r="4.500"></circle><circle cx="462" cy="340" r="4.500"></circle><circle cx="654" cy="506" r="4.500"></circle></g>
+<g fill="#1117a3" font-family="'Hanken Grotesk', Arial, sans-serif" font-size="17" font-weight="600"><text x="78" y="205">Tali baja</text><text x="104" y="309">Hook</text><text x="448" y="148">Struktur boom</text><text x="598" y="254">Silinder hidrolik</text><text x="650" y="406">Outrigger</text></g>
+<g fill="#4450e0" font-family="'Hanken Grotesk', Arial, sans-serif" font-size="16" font-weight="500"><text x="334" y="590">Radius kerja</text><text x="70" y="420">Tinggi angkat</text></g>
+</svg>
+</div>
 </section>
 
-<style>
-.pilih{background:var(--biru);color:#fff;margin-top:-2px;position:relative;padding-block:30px clamp(48px,6vw,76px)}
-.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.chips button{min-height:46px;padding:8px 18px;font:600 16px Archivo,Arial,sans-serif;color:#fff;background:none;border:2px solid #8f92e0;border-radius:4px;cursor:pointer}
-.chips button:hover{border-color:#fff}.chips [aria-pressed=true]{background:var(--kuning);border-color:var(--kuning);color:var(--tua)}
-.pilih :focus-visible{outline-color:var(--kuning)}
-.hasil{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 64px;margin-top:36px;align-items:start}
-.hasil h2{margin-bottom:14px}.hasil .btn{margin-top:24px;background:var(--kuning);border-color:var(--kuning);color:var(--tua)}.hasil .btn:hover{background:#fff;border-color:#fff}
-.cek{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}.cek li{padding:14px 0 14px 34px;border-top:1px solid #5b5fc4;position:relative}
-.cek li::before{content:"";position:absolute;left:3px;top:20px;width:15px;height:7px;border:solid var(--kuning);border-width:0 0 3px 3px;transform:rotate(-45deg)}
-@media(max-width:800px){.hasil{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.cek{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="pilih"><div class="w">
-<h3>Pilih alat untuk melihat apa yang diperiksa</h3>
-<div class="chips" id="chips"></div>
-<div class="hasil" aria-live="polite"><div><h2 id="hn">Mobile crane</h2><p id="hd"></p><a class="btn" id="hb" href="#penawaran">Minta penawaran</a></div><ul class="cek" id="hc"></ul></div>
+<section id="pilih" style="background: #1117a3; color: #ffffff"><div style="max-width: 1240px; margin: 0 auto; padding: clamp(36px, 4.5vw, 64px) 24px clamp(44px, 5vw, 72px)">
+<h2 style="margin: 0; font-size: clamp(32px, 3.8vw, 50px); font-weight: 600; line-height: 1.06; letter-spacing: -0.025em">Alat apa yang perlu diuji?</h2>
+<p style="margin: 12px 0 28px; max-width: 58ch; font-size: 19px">Pilih alat dan jumlahnya. Daftar Anda langsung menjadi permintaan penawaran riksa uji dan SILO.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #ffffff; color: #1117a3; overflow: hidden">
+<div style="flex: 2 1 520px; min-width: 0; box-sizing: border-box; padding: clamp(18px, 2.4vw, 30px)">
+<label for="cari" style="font-weight: 600">Cari alat<input id="cari" type="search" placeholder="Contoh: forklift" style="display: block; box-sizing: border-box; width: 100%; height: 54px; margin-top: 6px; padding: 0 16px; font: inherit; font-size: 18px; font-weight: 400; color: #1117a3; background: #ffffff; border: 2px solid #1117a3;"></label>
+<div id="grup" style="display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px"></div>
+<ul id="alat" style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 0 28px"></ul>
+<p id="kosong" hidden style="margin: 18px 0 0">Alat itu belum ada di daftar. Tulis namanya di pesan WhatsApp dan kami cek untuk Anda.</p>
+</div>
+<div style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; padding: clamp(18px, 2.4vw, 30px); background: #e4e6fb; display: flex; flex-direction: column; gap: 14px">
+<h3 style="margin: 0; font-size: 24px; font-weight: 600; line-height: 1.15">Permintaan Anda</h3>
+<p id="belum" style="margin: 0">Belum ada alat. Tekan + pada alat yang ingin diuji.</p>
+<ul id="dipilih" style="margin: 0; padding: 0; list-style: none"></ul>
+<label for="kota" style="font-weight: 600">Kota atau kabupaten<input id="kota" type="text" placeholder="Contoh: Karawang" style="display: block; box-sizing: border-box; width: 100%; height: 48px; margin-top: 5px; padding: 0 12px; font: inherit; font-weight: 400; color: #1117a3; background: #ffffff; border: 1px solid #6f75c4;"></label>
+<label for="pt" style="font-weight: 600">Nama perusahaan<input id="pt" type="text" style="display: block; box-sizing: border-box; width: 100%; height: 48px; margin-top: 5px; padding: 0 12px; font: inherit; font-weight: 400; color: #1117a3; background: #ffffff; border: 1px solid #6f75c4;"></label>
+<a id="wa" href="https://wa.me/6289620182808" style="margin-top: auto; padding: 15px 20px; background: #1117a3; color: #ffffff; text-align: center; font-weight: 600; text-decoration: none">Minta penawaran di WhatsApp</a>
+</div>
+</div>
 </div></section>
 
-<style>
-.lay{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:32px 64px}
-.lay>div>p{margin-top:18px;max-width:36ch}
-.lay article{padding:26px 0;border-top:3px solid var(--tua);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:10px 32px}
-.lay article:last-child{border-bottom:3px solid var(--tua)}
-@media(max-width:860px){.lay{grid-template-columns:minmax(0,1fr)}}@media(max-width:560px){.lay article{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band" id="layanan"><div class="w lay">
-<div><h2>Empat bidang riksa uji</h2><p>Satu tim untuk persiapan dokumen, pemeriksaan teknis, sampai koordinasi dengan instansi terkait.</p></div>
+<section aria-label="Klien" style="border-bottom: 1px solid #dfe1f5"><div style="max-width: 1240px; margin: 0 auto; padding: 36px 24px; display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center">
+<p style="flex: 1 1 220px; margin: 0; font-size: 20px; line-height: 1.35">Sebagian perusahaan yang telah menjadi klien kami</p>
+<div style="flex: 3 1 480px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 14px">
+<div style="width: 100%; height: 68px; background: #eff0fc; display: flex; align-items: center; justify-content: center; font-size: 15px">Logo klien</div>
+<div style="width: 100%; height: 68px; background: #eff0fc; display: flex; align-items: center; justify-content: center; font-size: 15px">Logo klien</div>
+<div style="width: 100%; height: 68px; background: #eff0fc; display: flex; align-items: center; justify-content: center; font-size: 15px">Logo klien</div>
+<div style="width: 100%; height: 68px; background: #eff0fc; display: flex; align-items: center; justify-content: center; font-size: 15px">Logo klien</div>
+<div style="width: 100%; height: 68px; background: #eff0fc; display: flex; align-items: center; justify-content: center; font-size: 15px">Logo klien</div>
+</div></div></section>
+
+<section id="layanan" style="background: #eff0fc">
+<div style="max-width: 1240px; margin: 0 auto; padding: clamp(52px, 6vw, 88px) 24px">
+<h2 style="margin: 0 0 36px; font-size: clamp(29px, 3vw, 40px); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em">Bidang riksa uji</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1px; background: #bcc1ea; border: 1px solid #bcc1ea">
+<article style="background: #ffffff; padding: 28px 24px 34px"><svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="#1117a3" stroke-width="2.5" aria-hidden="true"><path d="M10 50V8h8v42M4 50h22M10 12h40M18 8l28 4M10 18l8 8-8 8 8 8M42 12v14M36 26h12v10H36Z"></path></svg><h3 style="margin: 20px 0 8px; font-size: 21px; font-weight: 600; line-height: 1.2">Pesawat angkat dan angkut</h3><p style="margin: 0; color: #3f4480">Forklift, mobile crane, tower crane, overhead crane, gondola, excavator, dan alat berat lain.</p></article>
+<article style="background: #ffffff; padding: 28px 24px 34px"><svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="#1117a3" stroke-width="2.5" aria-hidden="true"><path d="M4 44V18h40v26ZM44 24h8v20h-8M10 24h14v14H10ZM10 29h14M10 33h14M30 24h8v8h-8ZM34 18V8h8M2 50h52"></path></svg><h3 style="margin: 20px 0 8px; font-size: 21px; font-weight: 600; line-height: 1.2">Pesawat tenaga dan produksi</h3><p style="margin: 0; color: #3f4480">Genset, tanur, transmisi tenaga mekanik, penggerak mula, serta mesin perkakas.</p></article>
+<article style="background: #ffffff; padding: 28px 24px 34px"><svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="#1117a3" stroke-width="2.5" aria-hidden="true"><path d="M10 6h36v44H10ZM30 14 20 30h8l-3 12 12-17h-8l3-11Z"></path></svg><h3 style="margin: 20px 0 8px; font-size: 21px; font-weight: 600; line-height: 1.2">Instalasi listrik</h3><p style="margin: 0; color: #3f4480">Instalasi listrik bangunan dan industri, dari panel sampai pembumian.</p></article>
+<article style="background: #ffffff; padding: 28px 24px 34px"><svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="#1117a3" stroke-width="2.5" aria-hidden="true"><path d="M8 50V24h28v26M4 24h36M22 24V6M16 12h12M36 28h10v22M41 50h10M14 32h6v6h-6ZM24 32h6v6h-6Z"></path></svg><h3 style="margin: 20px 0 8px; font-size: 21px; font-weight: 600; line-height: 1.2">Penyalur petir</h3><p style="margin: 0; color: #3f4480">Sistem konvensional dan elektrostatis pada gedung serta area industri.</p></article>
+</div>
+</div>
+</section>
+
+<section id="usaha" style="max-width: 1240px; margin: 0 auto; padding: clamp(52px, 6vw, 88px) 24px">
+<h2 style="margin: 0 0 32px; max-width: 24ch; font-size: clamp(29px, 3vw, 40px); font-weight: 600; line-height: 1.08; letter-spacing: -0.02em">Yang biasa diuji di bidang usaha Anda</h2>
 <div>
-<article><h3>Pesawat angkat dan angkut</h3><p>Forklift, mobile crane, truck crane, tower crane, overhead crane, gantry crane, jib crane, hoist, gondola, excavator, bulldozer, wheel loader, dan motor grader.</p></article>
-<article><h3>Pesawat tenaga dan produksi</h3><p>Motor diesel dan genset, tanur atau furnace, transmisi tenaga mekanik, penggerak mula, serta mesin perkakas dan produksi.</p></article>
-<article><h3>Instalasi listrik</h3><p>Instalasi listrik bangunan dan instalasi listrik industri.</p></article>
-<article><h3>Penyalur petir</h3><p>Sistem penyalur petir konvensional dan elektrostatis.</p></article>
-</div></div></section>
-
-<style>
-#alur{background:var(--beton)}
-.step{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;margin-top:48px;counter-reset:s}
-.step li{counter-increment:s;position:relative;padding-top:66px}
-.step li::before{content:counter(s);position:absolute;top:0;left:0;z-index:1;width:46px;height:46px;border-radius:50%;background:var(--tua);color:#fff;font-weight:750;font-size:20px;display:grid;place-items:center}
-.step li::after{content:"";position:absolute;top:21px;left:46px;right:-24px;height:4px;background:var(--tua)}
-.step li:last-child::after{display:none}.step li:last-child::before{background:var(--merah)}
-.step p{margin-top:8px;font-size:16px}
-@media(max-width:900px){.step{grid-template-columns:minmax(0,1fr);gap:0}.step li{padding:8px 0 30px 68px}.step li::after{top:46px;left:21px;right:auto;bottom:0;width:4px;height:auto}}
-</style>
-<section class="band" id="alur"><div class="w">
-<h2>Dari data alat sampai dokumen di tangan</h2>
-<ol class="step">
-<li><h3>Kirim data alat</h3><p>Jenis, jumlah unit, dan lokasi. Foto pelat nama alat akan membantu.</p></li>
-<li><h3>Terima penawaran</h3><p>Kami sampaikan ruang lingkup, biaya, dan usulan jadwal.</p></li>
-<li><h3>Siapkan dokumen</h3><p>Kami bantu cek kelengkapan administrasi sebelum tim datang.</p></li>
-<li><h3>Uji di lokasi</h3><p>Pemeriksaan visual, fungsi, dan pengujian sesuai jenis alat.</p></li>
-<li><h3>Dokumen diurus</h3><p>Hasil uji dilaporkan dan dikoordinasikan dengan instansi terkait.</p></li>
-</ol></div></section>
-
-<style>
-#legalitas{background:var(--kuning)}
-.leg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 72px;align-items:center}
-.leg .n{font-size:clamp(84px,13vw,176px);font-weight:800;font-stretch:120%;line-height:.9;letter-spacing:-.05em}
-.leg .n+p{font-size:21px;margin-top:14px;max-width:26ch;line-height:1.35}
-.sur{background:#fff;padding:clamp(22px,3vw,38px);border-radius:4px}
-.sur dl{margin-top:16px}.sur dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 20px;padding:13px 0;border-top:1px solid #c9c8dc}.sur dt{font-weight:650}.sur dd{color:#5a5b80}
-.sur small{display:block;font-size:14px;margin-top:12px;color:#5a5b80}
-@media(max-width:800px){.leg{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band" id="legalitas"><div class="w leg">
-<div><p class="n">40+</p><p>klien telah mempercayakan sertifikasi alatnya kepada kami.</p></div>
-<div class="sur"><h2 style="font-size:30px">Periksa legalitas kami</h2>
-<dl><div><dt>Nama perusahaan</dt><dd>PT. Fortuna Prima Insani</dd></div><div><dt>Nomor SK PJK3</dt><dd>Belum diisi</dd></div><div><dt>Masa berlaku SK</dt><dd>Belum diisi</dd></div><div><dt>NIB</dt><dd>Belum diisi</dd></div><div><dt>Tahun berdiri</dt><dd>Belum diisi</dd></div></dl>
-<small>Konsep: kolom ini diisi dari dokumen resmi sebelum website tayang.</small></div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 40px; padding: 20px 0; border-top: 2px solid #1117a3"><h3 style="flex: 1 1 240px; margin: 0; font-size: 23px; font-weight: 600; line-height: 1.25">Pabrik</h3><p style="flex: 2.4 1 420px; min-width: 0; margin: 0; font-size: 18px; color: #3f4480">Overhead crane, forklift, genset, tanur, mesin produksi, dan instalasi listrik</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 40px; padding: 20px 0; border-top: 1px solid #cfd2ee"><h3 style="flex: 1 1 240px; margin: 0; font-size: 23px; font-weight: 600; line-height: 1.25">Proyek konstruksi</h3><p style="flex: 2.4 1 420px; min-width: 0; margin: 0; font-size: 18px; color: #3f4480">Tower crane, mobile crane, excavator, bulldozer, dan genset</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 40px; padding: 20px 0; border-top: 1px solid #cfd2ee"><h3 style="flex: 1 1 240px; margin: 0; font-size: 23px; font-weight: 600; line-height: 1.25">Gudang dan logistik</h3><p style="flex: 2.4 1 420px; min-width: 0; margin: 0; font-size: 18px; color: #3f4480">Forklift, hoist, jib crane, dan instalasi listrik</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 40px; padding: 20px 0; border-top: 1px solid #cfd2ee"><h3 style="flex: 1 1 240px; margin: 0; font-size: 23px; font-weight: 600; line-height: 1.25">Pelabuhan</h3><p style="flex: 2.4 1 420px; min-width: 0; margin: 0; font-size: 18px; color: #3f4480">Mobile crane, gantry crane, truck crane, dan wheel loader</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 40px; padding: 20px 0; border-top: 1px solid #cfd2ee; border-bottom: 2px solid #1117a3"><h3 style="flex: 1 1 240px; margin: 0; font-size: 23px; font-weight: 600; line-height: 1.25">Gedung bertingkat</h3><p style="flex: 2.4 1 420px; min-width: 0; margin: 0; font-size: 18px; color: #3f4480">Gondola, genset, instalasi listrik, dan penyalur petir</p></div>
 </div></section>
 
-<style>
-.faq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:28px 64px}
-details{border-top:2px solid var(--tua)}details:last-child{border-bottom:2px solid var(--tua)}
-summary{cursor:pointer;list-style:none;padding:20px 44px 20px 0;font-weight:700;font-size:19px;line-height:1.3;position:relative}summary::-webkit-details-marker{display:none}
-summary::before,summary::after{content:"";position:absolute;right:6px;top:31px;width:18px;height:3px;background:var(--merah)}summary::after{transform:rotate(90deg)}[open] summary::after{display:none}
-details p{padding:0 44px 22px 0;max-width:64ch}
-@media(max-width:860px){.faq{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band" id="tanya"><div class="w faq"><h2>Yang sering ditanyakan</h2><div>
-<details open><summary>Apa beda riksa uji dan SILO?</summary><p>Riksa uji adalah kegiatan memeriksa dan menguji alat. SILO adalah sebutan umum untuk dokumen kelayakan operasi yang diurus berdasarkan hasil pemeriksaan itu.</p></details>
-<details><summary>Berapa biayanya?</summary><p>Tergantung jenis dan kapasitas alat, jumlah unit, serta lokasi. Kirim ketiganya lewat formulir di bawah agar kami bisa menghitung penawaran.</p></details>
-<details><summary>Dokumen apa yang perlu disiapkan?</summary><p>Umumnya data teknis atau buku manual alat, foto pelat nama, dokumen pemeriksaan sebelumnya bila ada, dan data operator. Daftar pastinya kami kirim sesuai jenis alat.</p></details>
-<details><summary>Apakah melayani luar Bekasi?</summary><p>Ya. Kantor kami di Bekasi Selatan dan layanan kami menjangkau seluruh Indonesia.</p></details>
-<details><summary>Bagaimana jika alat tidak lolos?</summary><p>Temuan dicatat dalam hasil pemeriksaan supaya bagian yang bermasalah bisa diperbaiki. Jadwal pemeriksaan ulang dibicarakan setelah perbaikan selesai.</p></details>
-</div></div></section>
-
-<style>
-#penawaran{background:var(--biru);color:#fff}
-.pen{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px 72px}
-.pen>div>p{margin:18px 0 28px;max-width:40ch}.pen address{font-style:normal;display:grid;gap:14px}.pen address b{display:block}
-form{background:#fff;color:var(--tua);padding:clamp(20px,3vw,38px);border-radius:4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-label{font-weight:650;font-size:16px;display:block}
-input,select{display:block;width:100%;height:50px;margin-top:6px;padding:0 13px;font:16px Archivo,Arial,sans-serif;color:var(--tua);background:#fff;border:2px solid #8587b5;border-radius:4px}
-input:focus,select:focus{border-color:var(--tua)}
-.f{grid-column:1/-1}.pesan{background:var(--beton);padding:16px 18px;border-radius:4px;font-size:16px;white-space:pre-line}
-@media(max-width:860px){.pen{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){form{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band" id="penawaran"><div class="w pen">
-<div><h2>Ceritakan alatnya, kami siapkan penawarannya</h2><p>Isi empat kolom. Pesan WhatsApp tersusun otomatis dan bisa Anda ubah sebelum dikirim.</p>
-<address><span><b>WhatsApp</b><a href="https://wa.me/6289620182808" target="_blank" rel="noopener">0896 2018 2808</a></span><span><b>Telepon</b><a href="tel:+622156924109">(021) 56924109</a></span><span><b>Email</b><a href="mailto:sales@fortunaprimainsani.com">sales@fortunaprimainsani.com</a></span></address></div>
-<form id="form"><label class="f" for="alat">Jenis alat<select id="alat"></select></label>
-<label for="unit">Jumlah unit<input id="unit" type="number" min="1" value="1" inputmode="numeric"></label>
-<label for="kota">Kota atau kabupaten<input id="kota" placeholder="Contoh: Karawang" autocomplete="address-level2"></label>
-<label class="f" for="pt">Nama perusahaan<input id="pt" autocomplete="organization"></label>
-<p class="f pesan" id="pesan"></p>
-<a class="btn m f" id="kirim" target="_blank" rel="noopener" href="https://wa.me/6289620182808">Buka di WhatsApp</a></form>
+<section id="alur" style="background: #eff0fc"><div style="max-width: 1240px; margin: 0 auto; padding: clamp(52px, 6vw, 88px) 24px; display: flex; flex-wrap: wrap; gap: 32px 64px">
+<div style="flex: 1 1 300px; min-width: 0"><h2 style="margin: 0; font-size: clamp(29px, 3vw, 40px); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em">Lima tahap, satu tim penanggung jawab</h2></div>
+<ol style="flex: 2 1 460px; min-width: 0; margin: 0; padding: 0; list-style: none">
+<li style="display: flex; gap: 24px; padding: 20px 0; border-top: 1px solid #1117a3"><span style="flex: 0 0 32px; font-size: 24px; font-weight: 600; line-height: 1.2; color: #4450e0">1</span><div><h3 style="margin: 0; font-size: 20px; font-weight: 600">Kirim data alat</h3><p style="margin: 4px 0 0; color: #3f4480">Jenis, jumlah unit, dan lokasi.</p></div></li>
+<li style="display: flex; gap: 24px; padding: 20px 0; border-top: 1px solid #cfd2ee"><span style="flex: 0 0 32px; font-size: 24px; font-weight: 600; line-height: 1.2; color: #4450e0">2</span><div><h3 style="margin: 0; font-size: 20px; font-weight: 600">Terima penawaran</h3><p style="margin: 4px 0 0; color: #3f4480">Ruang lingkup, biaya, dan usulan jadwal.</p></div></li>
+<li style="display: flex; gap: 24px; padding: 20px 0; border-top: 1px solid #cfd2ee"><span style="flex: 0 0 32px; font-size: 24px; font-weight: 600; line-height: 1.2; color: #4450e0">3</span><div><h3 style="margin: 0; font-size: 20px; font-weight: 600">Siapkan dokumen</h3><p style="margin: 4px 0 0; color: #3f4480">Kelengkapan administrasi dicek sebelum tim datang.</p></div></li>
+<li style="display: flex; gap: 24px; padding: 20px 0; border-top: 1px solid #cfd2ee"><span style="flex: 0 0 32px; font-size: 24px; font-weight: 600; line-height: 1.2; color: #4450e0">4</span><div><h3 style="margin: 0; font-size: 20px; font-weight: 600">Uji di lokasi</h3><p style="margin: 4px 0 0; color: #3f4480">Pemeriksaan visual, fungsi, dan pengujian sesuai jenis alat.</p></div></li>
+<li style="display: flex; gap: 24px; padding: 20px 0; border-top: 1px solid #cfd2ee; border-bottom: 1px solid #1117a3"><span style="flex: 0 0 32px; font-size: 24px; font-weight: 600; line-height: 1.2; color: #4450e0">5</span><div><h3 style="margin: 0; font-size: 20px; font-weight: 600">Dokumen diurus</h3><p style="margin: 4px 0 0; color: #3f4480">Hasil uji dilaporkan dan dikoordinasikan dengan instansi terkait.</p></div></li>
+</ol>
 </div></section>
-</main>
 
-<style>
-footer{background:var(--tua);color:#fff;padding-block:48px 40px}
-footer .w{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,3fr) minmax(0,3fr);gap:32px 48px}
-footer p{margin-top:10px;max-width:44ch}footer li a{display:inline-block;padding:8px 0;text-decoration:none}footer li a:hover{text-decoration:underline}
-footer small{grid-column:1/-1;font-size:14px;color:#c3c4ee}
-@media(max-width:760px){footer .w{grid-template-columns:repeat(2,minmax(0,1fr))}footer .w>div:first-child{grid-column:1/-1}}
-</style>
-<footer><div class="w"><div><h3>PT. Fortuna Prima Insani</h3><p>Perumahan Bumi Satria Kencana, Jalan Emas No. 3, Kel. Kayuringin Jaya, Kec. Bekasi Selatan, Kota Bekasi 17144</p></div>
-<ul><li><a href="#layanan">Layanan</a></li><li><a href="#alur">Alur kerja</a></li></ul><ul><li><a href="#legalitas">Legalitas</a></li><li><a href="#tanya">Tanya jawab</a></li></ul>
-<small>© 2026 PT. Fortuna Prima Insani</small></div></footer>
+<section id="legalitas" style="background: #1117a3; color: #ffffff">
+<div style="max-width: 1240px; margin: 0 auto; padding: clamp(52px, 6vw, 88px) 24px; display: flex; flex-wrap: wrap; gap: 40px 64px; align-items: center">
+<div style="flex: 1 1 300px; min-width: 0"><p style="margin: 0; font-size: clamp(72px, 9vw, 124px); font-weight: 600; line-height: 0.95; letter-spacing: -0.05em">40+</p><p style="margin: 14px 0 0; max-width: 28ch; font-size: 20px; line-height: 1.4">klien telah mempercayakan sertifikasi alatnya kepada kami.</p></div>
+<div style="flex: 2 1 460px; min-width: 0"><h2 style="margin: 0 0 20px; font-size: 28px; font-weight: 600; line-height: 1.15">Legalitas perusahaan</h2>
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 0 40px">
+<div style="padding: 14px 0; border-top: 1px solid #6f75d8"><dt style="color: #d6d9fb">Nomor SK PJK3</dt><dd style="margin: 2px 0 0; font-weight: 600">[NOMOR SK PJK3]</dd></div>
+<div style="padding: 14px 0; border-top: 1px solid #6f75d8"><dt style="color: #d6d9fb">Masa berlaku SK</dt><dd style="margin: 2px 0 0; font-weight: 600">[TANGGAL BERLAKU]</dd></div>
+<div style="padding: 14px 0; border-top: 1px solid #6f75d8"><dt style="color: #d6d9fb">NIB</dt><dd style="margin: 2px 0 0; font-weight: 600">[NOMOR NIB]</dd></div>
+<div style="padding: 14px 0; border-top: 1px solid #6f75d8"><dt style="color: #d6d9fb">Tahun berdiri</dt><dd style="margin: 2px 0 0; font-weight: 600">[TAHUN BERDIRI]</dd></div>
+</dl></div>
+</div>
+</section>
 
+<section style="max-width: 1240px; margin: 0 auto; padding: clamp(52px, 6vw, 88px) 24px; display: flex; flex-wrap: wrap; gap: 48px 72px">
+<div id="tanya" style="flex: 1.2 1 420px; min-width: 0"><h2 style="margin: 0 0 20px; font-size: 32px; font-weight: 600; line-height: 1.1; letter-spacing: -0.025em">Tanya jawab</h2>
+<details open style="border-top: 1px solid #cfd2ee; padding: 13px 0"><summary style="font-weight: 600; font-size: 18px">Apa beda riksa uji dan SILO?</summary><p style="margin: 8px 0 4px; color: #3f4480">Riksa uji adalah kegiatan memeriksa dan menguji alat. SILO adalah sebutan umum untuk dokumen kelayakan operasi yang diurus berdasarkan hasilnya.</p></details>
+<details style="border-top: 1px solid #cfd2ee; padding: 13px 0"><summary style="font-weight: 600; font-size: 18px">Berapa biayanya?</summary><p style="margin: 8px 0 4px; color: #3f4480">Tergantung jenis dan kapasitas alat, jumlah unit, serta lokasi.</p></details>
+<details style="border-top: 1px solid #cfd2ee; border-bottom: 1px solid #cfd2ee; padding: 13px 0"><summary style="font-weight: 600; font-size: 18px">Bagaimana jika alat tidak lolos?</summary><p style="margin: 8px 0 4px; color: #3f4480">Temuan dicatat supaya bagian yang bermasalah bisa diperbaiki, lalu jadwal pemeriksaan ulang dibicarakan.</p></details></div>
+<div id="panduan" style="flex: 1 1 380px; min-width: 0"><h2 style="margin: 0 0 20px; font-size: 32px; font-weight: 600; line-height: 1.1; letter-spacing: -0.025em">Panduan sebelum riksa uji</h2>
+<div style="">
+<a href="#panduan" style="display: block; padding: 17px 0; border-top: 1px solid #cfd2ee; text-decoration: none; font-size: 19px; font-weight: 600; line-height: 1.35">Dokumen yang perlu disiapkan sebelum tim datang</a>
+<a href="#panduan" style="display: block; padding: 17px 0; border-top: 1px solid #cfd2ee; text-decoration: none; font-size: 19px; font-weight: 600; line-height: 1.35">Cara membaca pelat nama crane dan forklift</a>
+<a href="#panduan" style="display: block; padding: 17px 0; border-top: 1px solid #cfd2ee; text-decoration: none; font-size: 19px; font-weight: 600; line-height: 1.35">Temuan yang sering membuat alat perlu diperbaiki</a>
+</div><p style="margin: 0; padding-top: 14px; border-top: 1px solid #cfd2ee; font-size: 16px; color: #3f4480">Contoh judul artikel. Isinya ditulis bersama Ahli K3 Anda.</p></div>
+</section>
+
+<footer id="kontak" style="background: #0b0f70; color: #ffffff"><div style="max-width: 1240px; margin: 0 auto; padding: 48px 24px 36px; display: flex; flex-wrap: wrap; gap: 28px 64px">
+<div style="flex: 2 1 340px; min-width: 0"><img src="logo-fpi-putih.png" alt="Fortuna Prima Insani" width="182" height="48" style="display: block; width: 182px; height: 48px"><p style="margin: 18px 0 0; max-width: 52ch">Perumahan Bumi Satria Kencana, Jalan Emas No. 3, Kel. Kayuringin Jaya, Kec. Bekasi Selatan, Kota Bekasi 17144</p></div>
+<div style="flex: 1 1 260px; min-width: 0"><p style="margin: 0">WhatsApp 0896 2018 2808</p><p style="margin: 6px 0 0">Telepon (021) 56924109</p><p style="margin: 6px 0 0; overflow-wrap: anywhere">sales@fortunaprimainsani.com</p></div>
+<p style="flex: 1 1 100%; margin: 0; font-size: 15px; color: #d6d9fb">© 2026 PT. Fortuna Prima Insani</p></div></footer>
+</div>
 <script>
-{
-const $=i=>document.getElementById(i);
-const A={
-mobile:['Mobile crane','Beban besar di ujung boom membuat struktur dan pengaman beban harus terbukti berfungsi.',['Struktur boom dan sasis','Tali baja, hook, dan sheave','Sistem hidrolik','Rem dan outrigger','Limit switch','Pengaman beban lebih']],
-tower:['Tower crane','Berdiri tinggi di atas area kerja, sehingga sambungan dan alat pengamannya perlu diperiksa teliti.',['Mast, jib, dan sambungan baut','Pondasi dan pengikat','Tali baja dan hook','Limit switch','Pengaman beban lebih','Panel dan sistem listrik']],
-forklift:['Forklift','Alat yang bekerja paling dekat dengan orang di gudang dan pabrik.',['Garpu, mast, dan rantai angkat','Sistem hidrolik','Rem dan kemudi','Ban dan roda','Klakson, lampu, dan alarm','Uji angkat beban']],
-genset:['Genset','Sumber daya cadangan harus aman saat menyala dan siap ketika dibutuhkan.',['Kondisi mesin dan pondasi','Pelindung bagian berputar','Sistem bahan bakar dan pelumas','Pengaman dan tombol henti darurat','Pembumian','Kebisingan dan getaran']],
-listrik:['Instalasi listrik','Pemeriksaan untuk bangunan maupun industri, dari panel sampai pembumiannya.',['Panel dan komponen proteksi','Tahanan isolasi','Tahanan pembumian','Suhu sambungan','Kondisi dan ukuran penghantar','Gambar instalasi dan penandaan']],
-petir:['Penyalur petir','Untuk sistem konvensional dan elektrostatis pada gedung serta area industri.',['Penerima petir','Penghantar penurunan','Sambungan dan klem','Elektroda pembumian','Tahanan pembumian','Area perlindungan']]};
-const lain=['Overhead crane','Gantry crane','Hoist crane','Truck crane','Jib crane','Gondola','Excavator','Bulldozer','Wheel loader','Motor grader','Tanur / furnace','Mesin perkakas dan produksi','Beberapa jenis alat'];
-$('alat').innerHTML=[...Object.values(A).map(a=>a[0]),...lain].map(n=>`<option>${n}</option>`).join('');
-$('chips').innerHTML=Object.entries(A).map(([k,a])=>`<button type="button" data-k="${k}">${a[0]}</button>`).join('');
-const pesan=()=>{const u=$('unit').value||1,k=$('kota').value.trim(),p=$('pt').value.trim();
-const t=`Halo, saya ingin minta penawaran riksa uji.\nAlat: ${$('alat').value}\nJumlah: ${u} unit`+(k?`\nLokasi: ${k}`:'')+(p?`\nPerusahaan: ${p}`:'');
-$('pesan').textContent=t;$('kirim').href='https://wa.me/6289620182808?text='+encodeURIComponent(t)};
-const pilih=k=>{const a=A[k];$('hn').textContent=a[0];$('hd').textContent=a[1];$('hc').innerHTML=a[2].map(x=>`<li>${x}</li>`).join('');
-$('hb').textContent='Minta penawaran '+a[0].toLowerCase();$('hb').dataset.n=a[0];
-document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
-document.querySelectorAll('#scene g[data-k]').forEach(g=>g.classList.toggle('on',g.dataset.k===k))};
-for(const id of['chips','scene'])$(id).addEventListener('click',e=>{const x=e.target.closest('[data-k]');if(x)pilih(x.dataset.k)});
-$('hb').addEventListener('click',()=>{$('alat').value=$('hb').dataset.n;pesan()});
-$('form').addEventListener('input',pesan);$('form').addEventListener('change',pesan);$('form').addEventListener('submit',e=>e.preventDefault());
-pilih('mobile');pesan();
-const s=$('scene');s.scrollLeft=(s.scrollWidth-s.clientWidth)*.82;
+const A='Angkat dan angkut',T='Tenaga dan produksi',L='Listrik dan petir';
+const daftar=[['Forklift',A],['Mobile crane',A],['Tower crane',A],['Overhead crane',A],['Gantry crane',A],['Hoist crane',A],['Gondola',A],['Excavator',A],['Wheel loader',A],['Genset',T],['Tanur',T],['Mesin produksi',T],['Instalasi listrik',L],['Penyalur petir',L]];
+const $=id=>document.getElementById(id), jumlah={};
+let grup='Semua';
+function gambarDaftar(){
+  const q=$('cari').value.trim().toLowerCase();
+  $('grup').innerHTML=['Semua',A,T,L].map(g=>`<button type="button" class="pil" data-g="${g}" aria-pressed="${g===grup}">${g}</button>`).join('');
+  const hasil=daftar.filter(([n,g])=>(grup==='Semua'||g===grup)&&n.toLowerCase().includes(q));
+  $('alat').innerHTML=hasil.map(([n])=>{const j=jumlah[n]||0;return `<li class="${j?'on':''}"><span>${n}</span><span class="atur">${j?`<button type="button" data-n="${n}" data-d="-1" aria-label="Kurangi ${n}">\u2212</button><output>${j}</output>`:''}<button type="button" data-n="${n}" data-d="1" aria-label="Tambah ${n}">+</button></span></li>`}).join('');
+  $('kosong').hidden=hasil.length>0;
 }
+function gambarPesan(){
+  const p=daftar.filter(([n])=>jumlah[n]>0),kota=$('kota').value.trim(),pt=$('pt').value.trim();
+  $('belum').hidden=p.length>0;
+  $('dipilih').innerHTML=p.map(([n])=>`<li><span>${n}</span><strong style="font-weight:600">${jumlah[n]} unit</strong></li>`).join('');
+  $('wa').textContent=p.length?'Minta penawaran di WhatsApp':'Tanya lewat WhatsApp';
+  const t=[p.length?'Halo, saya ingin minta penawaran riksa uji.':'Halo, saya ingin bertanya tentang riksa uji K3.',...p.map(([n])=>`- ${n}: ${jumlah[n]} unit`),kota&&'Lokasi: '+kota,pt&&'Perusahaan: '+pt].filter(Boolean).join('\n');
+  $('wa').href='https://wa.me/6289620182808?text='+encodeURIComponent(t);
+}
+$('grup').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;grup=b.dataset.g;gambarDaftar();document.querySelector(`[data-g="${grup}"]`).focus()});
+$('alat').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const {n,d}=b.dataset;jumlah[n]=Math.max(0,(jumlah[n]||0)+Number(d));gambarDaftar();gambarPesan();(document.querySelector(`[data-n="${n}"][data-d="${d}"]`)||document.querySelector(`[data-n="${n}"]`))?.focus()});
+$('cari').addEventListener('input',gambarDaftar);
+$('kota').addEventListener('input',gambarPesan);$('pt').addEventListener('input',gambarPesan);
+$('menu').addEventListener('click',()=>$('menu').setAttribute('aria-expanded',$('nav').classList.toggle('buka')));
+$('nav').addEventListener('click',()=>{$('nav').classList.remove('buka');$('menu').setAttribute('aria-expanded',false)});
+gambarDaftar();gambarPesan();
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
-</body></html>
+</body>
+</html>
