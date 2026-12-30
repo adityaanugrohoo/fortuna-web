@@ -1,6 +1,6 @@
 import { and, count, desc, eq, isNotNull, isNull, like, or, sql, type SQL } from 'drizzle-orm';
 import type { Db } from '../../db';
-import { quoteRequests as q, statusPenawaran } from '../../db/schema';
+import { quoteRequests as q, statusPenawaran, type AlatDiminta } from '../../db/schema';
 import { formatWaktu, formatWhatsapp } from '../kontak';
 
 export type StatusPenawaran = (typeof statusPenawaran)[number];
@@ -12,6 +12,14 @@ export const labelStatus: Record<StatusPenawaran, string> = {
 export const PER_HALAMAN = 25;
 // Batas ini menjaga waktu CPU paket gratis.
 export const BATAS_EKSPOR = 1000;
+
+/** Baris tanpa daftar ditulis oleh versi lama yang hanya mengenal satu jenis alat. */
+export const daftarAlat = (p: { items: AlatDiminta[]; equipment: string; units: number }): AlatDiminta[] =>
+  p.items.length ? p.items : [{ alat: p.equipment, unit: p.units }];
+export const tulisAlat = (p: Parameters<typeof daftarAlat>[0]) =>
+  daftarAlat(p)
+    .map((a) => `${a.alat} (${a.unit} unit)`)
+    .join(', ');
 
 export function bacaSaringan(params: URLSearchParams) {
   const status = statusPenawaran.find((s) => s === params.get('status')) ?? null;
@@ -77,7 +85,7 @@ export function selCsv(nilai: string | number | null | undefined) {
   return `"${s.replaceAll('"', '""')}"`;
 }
 
-const kolomCsv = ['ID', 'Masuk', 'Status', 'Nama', 'Perusahaan', 'WhatsApp', 'Jenis alat', 'Jumlah unit', 'Kota', 'Catatan', 'Catatan admin', 'Persetujuan privasi'];
+const kolomCsv = ['ID', 'Masuk', 'Status', 'Nama', 'Perusahaan', 'WhatsApp', 'Alat', 'Total unit', 'Kota', 'Catatan', 'Catatan admin', 'Persetujuan privasi'];
 
 /** Titik koma dan BOM: langsung terbagi per kolom di Excel berbahasa Indonesia. */
 export async function eksporCsv(db: Db, saringan: Saringan) {
@@ -94,7 +102,7 @@ export async function eksporCsv(db: Db, saringan: Saringan) {
     r.name,
     r.company,
     formatWhatsapp(r.whatsapp),
-    r.equipment,
+    tulisAlat(r),
     r.units,
     r.city,
     r.notes,

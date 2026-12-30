@@ -3,7 +3,7 @@ import type { Fokus } from '../../components/Adegan.astro';
 import Alur from '../../components/Alur.astro';
 import DaftarCek from '../../components/DaftarCek.astro';
 import JudulHalaman from '../../components/JudulHalaman.astro';
-import Penawaran from '../../components/Penawaran.astro';
+import PemilihAlat from '../../components/PemilihAlat.astro';
 import Publik from '../../layouts/Publik.astro';
 import { ambilDetailLayanan } from '../../lib/konten';
 import { db, situs } from '../../lib/situs';
@@ -80,7 +80,7 @@ const ilustrasi: Record<string, Fokus> = {
   }
 
   <Alur />
-  <Penawaran situs={data} />
+  <PemilihAlat bidang={l.name} situs={data} />
 </Publik>
 
 <style>

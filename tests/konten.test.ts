@@ -8,9 +8,9 @@ let lokal: Awaited<ReturnType<typeof siapkanLokal>>;
 beforeAll(async () => void (lokal = await siapkanLokal()));
 afterAll(() => lokal?.tutup());
 
-test('beranda berisi alat, layanan, tanya jawab, dan bidang usaha, tanpa klien atau panduan karangan', async () => {
+test('beranda berisi layanan, tanya jawab, dan bidang usaha, tanpa klien atau panduan karangan', async () => {
   const b = await ambilBeranda(lokal.db);
-  expect([b.alat.length, b.layanan.length, b.tanya.length, b.klien.length]).toEqual([6, 4, 5, 0]);
+  expect([b.layanan.length, b.tanya.length, b.klien.length]).toEqual([4, 5, 0]);
   expect([b.usaha.length, b.panduan.length]).toEqual([5, 0]);
 });
 

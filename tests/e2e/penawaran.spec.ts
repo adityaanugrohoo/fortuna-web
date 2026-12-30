@@ -24,7 +24,6 @@ const pakaiIp = (page: Page, ip: string) =>
 async function isi(page: Page, nama: string) {
   await page.getByLabel('Nama', { exact: true }).fill(nama);
   await page.getByLabel('Nomor WhatsApp').fill('0812 3456 7890');
-  await page.getByLabel('Jumlah unit').fill('3');
   await page.getByLabel('Kota atau kabupaten').fill('Karawang');
   await page.getByLabel(/Saya setuju/).check();
 }
@@ -35,9 +34,8 @@ test('dari pilih alat sampai tersimpan dan tombol WhatsApp terisi', async ({ pag
   const nama = 'Uji <img src=x onerror=alert(1)> & Co';
   await pakaiIp(page, '192.0.2.1');
   await page.goto('/');
-  await page.locator('label[for=alat-forklift]').click();
-  await page.getByRole('link', { name: 'Minta penawaran forklift' }).click();
-  await expect(page.getByLabel('Jenis alat')).toHaveValue('Forklift');
+  await page.getByRole('button', { name: 'Tambah Forklift' }).click({ clickCount: 3 });
+  await page.getByRole('button', { name: 'Tambah Tower crane' }).click();
   await isi(page, nama);
   await tungguTurnstile(page);
   await page.getByRole('button', { name: 'Kirim permintaan' }).click();
@@ -47,20 +45,26 @@ test('dari pilih alat sampai tersimpan dan tombol WhatsApp terisi', async ({ pag
   await expect(page.locator('#hasil img')).toHaveCount(0);
   const wa = new URL((await page.getByRole('link', { name: 'Buka WhatsApp' }).getAttribute('href'))!);
   expect(wa.origin + wa.pathname).toBe('https://wa.me/6289620182808');
-  expect(wa.searchParams.get('text')).toContain(`Nama: ${nama}\nAlat: Forklift\nJumlah: 3 unit\nLokasi: Karawang`);
-  expect(cariDiD1(nama)).toMatchObject([{ whatsapp: '6281234567890', equipment: 'Forklift', units: 3, status: 'baru' }]);
+  expect(wa.searchParams.get('text')).toContain(`Nama: ${nama}\nAlat:\n- Forklift: 3 unit\n- Tower crane: 1 unit\nLokasi: Karawang`);
+  const [baris] = cariDiD1(nama) as Record<string, string>[];
+  expect(baris).toMatchObject({ whatsapp: '6281234567890', equipment: 'Forklift, Tower crane', units: 4, status: 'baru' });
+  expect(JSON.parse(baris.items)).toEqual([{ alat: 'Forklift', unit: 3 }, { alat: 'Tower crane', unit: 1 }]);
 });
 
 test('server menolak isian salah, menampilkan pesan, dan menjaga isian lain', async ({ page }) => {
   await pakaiIp(page, '192.0.2.2');
   await page.goto('/kontak');
   await isi(page, 'Uji Salah');
-  await page.getByLabel('Jenis alat').selectOption('Gondola');
+  await page.getByRole('button', { name: 'Kirim permintaan' }).click();
+  await expect(page.getByText('Pilih minimal satu alat dulu.'), 'tanpa alat tidak terkirim').toBeVisible();
+  await page.getByRole('button', { name: 'Tambah Gondola' }).click();
+  await page.getByRole('button', { name: 'Tambah Motor diesel dan genset' }).click();
   await page.getByLabel('Nomor WhatsApp').fill('123');
   await page.getByRole('button', { name: 'Kirim permintaan' }).click();
   await expect(page.getByRole('alert')).toContainText('Periksa lagi isian Anda');
   await expect(page.getByLabel('Nomor WhatsApp')).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.getByLabel('Jenis alat')).toHaveValue('Gondola');
+  await expect(page.locator('.dipilih li')).toHaveText([/Gondola\s*1 unit/, /Motor diesel dan genset\s*1 unit/]);
+  await expect(page.getByRole('spinbutton', { name: 'Gondola' })).toHaveValue('1');
   await expect(page.getByLabel('Nama', { exact: true })).toHaveValue('Uji Salah');
   expect(cariDiD1('Uji Salah')).toEqual([]);
 });
@@ -69,8 +73,7 @@ const formulir = (nama: string) => ({
   nama,
   perusahaan: '',
   whatsapp: '081234567890',
-  alat: 'Forklift',
-  unit: '1',
+  'unit:Forklift': '1',
   kota: 'Bekasi',
   catatan: '',
   setuju: 'ya',

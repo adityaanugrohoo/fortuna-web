@@ -95,6 +95,11 @@ export const industries = sqliteTable('industries', {
 
 export const statusPenawaran = ['baru', 'dihubungi', 'selesai'] as const;
 
+export interface AlatDiminta {
+  alat: string;
+  unit: number;
+}
+
 export const quoteRequests = sqliteTable(
   'quote_requests',
   {
@@ -102,8 +107,9 @@ export const quoteRequests = sqliteTable(
     name: text().notNull(),
     company: text(),
     whatsapp: text().notNull(),
-    equipment: text().notNull(),
-    units: integer().notNull(),
+    items: text({ mode: 'json' }).$type<AlatDiminta[]>().notNull().default([]),
+    equipment: text().notNull(), // ringkasan nama alat, untuk pencarian
+    units: integer().notNull(), // total unit
     city: text().notNull(),
     notes: text(),
     consentAt: waktu().notNull(),

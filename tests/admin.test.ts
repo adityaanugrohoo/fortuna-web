@@ -53,7 +53,16 @@ test('cari, filter, arsip, dan ekspor penawaran', async () => {
   const dasar = { whatsapp: '6281234567890', equipment: 'Forklift', units: 1, city: 'Bekasi', consentAt: new Date() };
   await lokal.db.insert(quoteRequests).values([
     { ...dasar, name: '=HYPERLINK("http://jahat")', company: 'PT 100% Baja' },
-    { ...dasar, name: 'Sari', whatsapp: '6285511112222', city: 'Karawang', status: 'selesai' },
+    {
+      ...dasar,
+      name: 'Sari',
+      whatsapp: '6285511112222',
+      city: 'Karawang',
+      status: 'selesai',
+      items: [{ alat: 'Forklift', unit: 2 }, { alat: '=Genset', unit: 1 }],
+      equipment: 'Forklift, =Genset',
+      units: 3,
+    },
   ]);
   const cari = async (q: string) =>
     (await daftarPenawaran(lokal.db, bacaSaringan(new URLSearchParams(q)), 1)).baris.map((b) => b.name);
@@ -61,6 +70,7 @@ test('cari, filter, arsip, dan ekspor penawaran', async () => {
   expect(await cari('cari=0855-1111')).toEqual(['Sari']);
   expect(await cari('cari=karawang')).toEqual(['Sari']);
   expect(await cari('status=selesai')).toEqual(['Sari']);
+  expect(await cari('cari=genset'), 'alat kedua ikut dicari').toEqual(['Sari']);
   expect(await cari('status=ngawur')).toHaveLength(2);
   expect(await cari('cari=%25'), 'persen dicari apa adanya').toEqual(['=HYPERLINK("http://jahat")']);
   expect(await cari("cari=' OR 1=1 --")).toEqual([]);
@@ -68,6 +78,9 @@ test('cari, filter, arsip, dan ekspor penawaran', async () => {
   const csv = await eksporCsv(lokal.db, bacaSaringan(new URLSearchParams()));
   expect(csv.startsWith('\ufeff"ID";"Masuk"')).toBe(true);
   expect(csv).toContain(`"'=HYPERLINK(""http://jahat"")"`);
+
+  expect(csv).toContain('"Forklift (2 unit), =Genset (1 unit)";"3"');
+  expect(csv, 'baris dari versi lama').toContain('"Forklift (1 unit)";"1"');
 
   const [sari] = await lokal.db.select().from(quoteRequests).where(eq(quoteRequests.name, 'Sari'));
   await ubahArsip(lokal.db, quoteRequests, sari.id, 'a@b.id', true);

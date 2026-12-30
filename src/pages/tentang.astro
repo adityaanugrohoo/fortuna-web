@@ -1,7 +1,7 @@
 ---
 import JudulHalaman from '../components/JudulHalaman.astro';
 import Legalitas from '../components/Legalitas.astro';
-import Penawaran from '../components/Penawaran.astro';
+import PemilihAlat from '../components/PemilihAlat.astro';
 import SkemaBisnis from '../components/SkemaBisnis.astro';
 import Publik from '../layouts/Publik.astro';
 import { situs } from '../lib/situs';
@@ -42,5 +42,5 @@ const { profil } = data;
     ) : null
   }
   {profil && <Legalitas profil={profil} />}
-  <Penawaran situs={data} />
+  <PemilihAlat situs={data} />
 </Publik>

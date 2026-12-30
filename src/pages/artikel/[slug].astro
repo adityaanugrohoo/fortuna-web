@@ -1,6 +1,6 @@
 ---
 import JudulHalaman from '../../components/JudulHalaman.astro';
-import Penawaran from '../../components/Penawaran.astro';
+import PemilihAlat from '../../components/PemilihAlat.astro';
 import Publik from '../../layouts/Publik.astro';
 import { formatTanggal } from '../../lib/kontak';
 import { ambilArtikel } from '../../lib/konten';
@@ -47,5 +47,5 @@ if (!a) return new Response(null, { status: 404 });
       </div>
     </div>
   </article>
-  <Penawaran situs={data} />
+  <PemilihAlat situs={data} />
 </Publik>

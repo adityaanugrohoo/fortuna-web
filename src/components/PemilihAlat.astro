@@ -1,0 +1,611 @@
+---
+import { env } from 'cloudflare:workers';
+import { formatWhatsapp, waHref } from '../lib/kontak';
+import { ALAT_LAIN, AWALAN_UNIT, type Hasil, type Kolom } from '../lib/penawaran';
+import type { Situs } from '../lib/situs';
+
+interface Props {
+  situs: Situs;
+  hasil?: Hasil;
+  /** Nama layanan yang langsung tersaring, misalnya di halaman layanan itu. */
+  bidang?: string;
+}
+const { situs, hasil, bidang } = Astro.props;
+const { kontak, pilihanAlat } = situs;
+const isian = hasil && 'isian' in hasil ? hasil.isian : undefined;
+const galat = hasil?.jenis === 'isian' ? hasil.galat : {};
+const pesan = hasil && 'pesan' in hasil ? hasil.pesan : undefined;
+
+// Daftar mulai kosong, kecuali kiriman yang ditolak atau tautan ?alat=Forklift.
+const diminta = Astro.url.searchParams.get('alat');
+const unit = new Map(isian ? isian.alat.map((a) => [a.alat, a.unit]) : diminta ? [[diminta, '1']] : []);
+const saringan = pilihanAlat.some((p) => p.layanan === bidang) ? bidang : undefined;
+const pendek = (layanan: string) => {
+  const s = layanan.replace(/^Pesawat /, '');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+const baris = [
+  ...pilihanAlat.flatMap((p) => p.alat.map((alat) => ({ alat, layanan: p.layanan }))),
+  { alat: ALAT_LAIN, layanan: '' },
+].map((b, i) => ({ ...b, id: `u-${i}`, unit: unit.get(b.alat) ?? '0' }));
+const dipilih = baris.filter((b) => b.unit !== '0');
+
+const atribut = (k: Kolom) => ({
+  id: `f-${k}`,
+  'aria-invalid': galat[k] ? ('true' as const) : undefined,
+  'aria-describedby': galat[k] ? `g-${k}` : undefined,
+});
+const judulGagal = {
+  isian: 'Periksa lagi isian Anda',
+  verifikasi: 'Verifikasi keamanan belum berhasil',
+  batas: 'Terlalu banyak kiriman',
+  sistem: 'Permintaan Anda belum tersimpan',
+  tersimpan: '',
+};
+const nomor = formatWhatsapp(kontak.whatsapp);
+---
+
+<section id="penawaran">
+  <div class="w isi">
+    <h2>Alat apa yang perlu diuji?</h2>
+    <p class="ringkas">
+      Pilih alat dan jumlahnya. Daftar Anda langsung menjadi permintaan penawaran riksa uji dan SILO.
+    </p>
+    {
+      hasil?.jenis === 'tersimpan' ? (
+        <div class="berhasil" id="hasil" tabindex="-1" role="status">
+          <h3>Permintaan Anda sudah kami terima</h3>
+          <p>Kirim juga lewat WhatsApp supaya percakapan bisa langsung dimulai. Pesannya sudah terisi:</p>
+          <p class="pesan">{hasil.pesan}</p>
+          <a class="btn" href={waHref(kontak.whatsapp, hasil.pesan)}>
+            Buka WhatsApp
+          </a>
+        </div>
+      ) : (
+        <form method="post" action="/kontak#hasil" data-segera={hasil ? '' : undefined}>
+          {hasil && (
+            <div class="gagal" id="hasil" tabindex="-1" role="alert">
+              <h3>{judulGagal[hasil.jenis]}</h3>
+              {hasil.jenis === 'isian' && (
+                <ul>
+                  {Object.entries(hasil.galat).map(([k, g]) => (
+                    <li>
+                      <a href={`#f-${k}`}>{g}</a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {hasil.jenis === 'verifikasi' && (
+                <p>Tunggu sampai kotak verifikasi di bawah tercentang, lalu kirim lagi. Isian Anda masih ada.</p>
+              )}
+              {hasil.jenis === 'batas' && (
+                <p>Tunggu satu menit lalu kirim lagi, atau hubungi kami di WhatsApp {nomor}.</p>
+              )}
+              {hasil.jenis === 'sistem' && (
+                <p>Ada gangguan di sistem kami. Kirim permintaan ini langsung ke WhatsApp {nomor}.</p>
+              )}
+              {pesan && (
+                <a class="btn g" href={waHref(kontak.whatsapp, pesan)}>
+                  Kirim lewat WhatsApp
+                </a>
+              )}
+            </div>
+          )}
+
+          <div class="pilih">
+            <h3>1. Pilih alat</h3>
+            <div class="js">
+              <label for="f-alat">Cari alat</label>
+              <input {...atribut('alat')} class="cari" type="search" placeholder="Contoh: forklift" autocomplete="off" />
+              <div class="saring" role="group" aria-label="Saring per bidang">
+                {['', ...pilihanAlat.map((p) => p.layanan)].map((l) => (
+                  <button type="button" data-bidang={l} aria-pressed={l === (saringan ?? '') ? 'true' : 'false'}>
+                    {l ? pendek(l) : 'Semua'}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {galat.alat && (
+              <p class="galat" id="g-alat">
+                {galat.alat}
+              </p>
+            )}
+            <ul class="alat">
+              {baris.map((b) => (
+                <li
+                  class:list={{ on: b.unit !== '0' }}
+                  data-bidang={b.layanan}
+                  hidden={Boolean(saringan && b.layanan && b.layanan !== saringan)}
+                >
+                  <label for={b.id}>{b.alat}</label>
+                  <span class="atur">
+                    <button type="button" data-d="-1" aria-label={`Kurangi ${b.alat}`}>
+                      −
+                    </button>
+                    <input
+                      id={b.id}
+                      name={AWALAN_UNIT + b.alat}
+                      type="number"
+                      min="0"
+                      max="9999"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      value={b.unit}
+                    />
+                    <button type="button" data-d="1" aria-label={`Tambah ${b.alat}`}>
+                      +
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p class="kosong" hidden>
+              Alat itu belum ada di daftar. Tambahkan “{ALAT_LAIN}”, lalu tulis namanya di catatan.
+            </p>
+            <a class="btn lanjut" href="#data-anda" hidden={dipilih.length === 0}>
+              Lanjut isi data
+            </a>
+          </div>
+
+          <div class="minta" id="data-anda">
+            <h3>2. Permintaan Anda</h3>
+            <p class:list={['belum', { 'sr-only': dipilih.length > 0 }]} role="status">
+              {dipilih.length ? '' : 'Belum ada alat. Tekan + pada alat yang ingin diuji.'}
+            </p>
+            <ul class="dipilih js">
+              {dipilih.map((b) => (
+                <li>
+                  <span>{b.alat}</span>
+                  <strong>{b.unit} unit</strong>
+                </li>
+              ))}
+            </ul>
+            <div>
+              <label for="f-nama">Nama</label>
+              <input {...atribut('nama')} name="nama" value={isian?.nama} required maxlength="100" autocomplete="name" />
+              {galat.nama && <p class="galat" id="g-nama">{galat.nama}</p>}
+            </div>
+            <div>
+              <label for="f-perusahaan">Nama perusahaan <span>(opsional)</span></label>
+              <input {...atribut('perusahaan')} name="perusahaan" value={isian?.perusahaan} maxlength="150" autocomplete="organization" />
+              {galat.perusahaan && <p class="galat" id="g-perusahaan">{galat.perusahaan}</p>}
+            </div>
+            <div>
+              <label for="f-whatsapp">Nomor WhatsApp</label>
+              <input
+                {...atribut('whatsapp')}
+                name="whatsapp"
+                type="tel"
+                value={isian?.whatsapp}
+                required
+                maxlength="25"
+                autocomplete="tel"
+                placeholder="Contoh: 0812 3456 7890"
+              />
+              {galat.whatsapp && <p class="galat" id="g-whatsapp">{galat.whatsapp}</p>}
+            </div>
+            <div>
+              <label for="f-kota">Kota atau kabupaten</label>
+              <input
+                {...atribut('kota')}
+                name="kota"
+                value={isian?.kota}
+                required
+                maxlength="100"
+                autocomplete="address-level2"
+                placeholder="Contoh: Karawang"
+              />
+              {galat.kota && <p class="galat" id="g-kota">{galat.kota}</p>}
+            </div>
+            <div>
+              <label for="f-catatan">Catatan <span>(opsional)</span></label>
+              <textarea {...atribut('catatan')} name="catatan" rows="3" maxlength="1000">{isian?.catatan}</textarea>
+              {galat.catatan && <p class="galat" id="g-catatan">{galat.catatan}</p>}
+            </div>
+            <div>
+              <div class="setuju">
+                <input {...atribut('setuju')} name="setuju" type="checkbox" value="ya" checked={isian?.setuju === 'ya'} required />
+                <label for="f-setuju">
+                  Saya setuju data ini diproses sesuai <a href="/kebijakan-privasi">kebijakan privasi</a>.
+                </label>
+              </div>
+              {galat.setuju && <p class="galat" id="g-setuju">{galat.setuju}</p>}
+            </div>
+            <div
+              class="cf-turnstile"
+              data-sitekey={env.TURNSTILE_SITE_KEY}
+              data-language="id"
+              data-theme="light"
+              data-size="flexible"
+            />
+            <noscript>
+              <p>
+                Form ini membutuhkan JavaScript untuk verifikasi keamanan. Tanpa JavaScript, hubungi kami di WhatsApp {nomor}.
+              </p>
+            </noscript>
+            <button class="btn" type="submit">Kirim permintaan</button>
+          </div>
+        </form>
+      )
+    }
+  </div>
+</section>
+{/* Tanpa JavaScript, kolom angkanya langsung tampil dan tombol yang tidak berfungsi hilang. */}
+<noscript>
+  <style is:inline>
+    #penawaran .js,
+    #penawaran .atur button {
+      display: none;
+    }
+    #penawaran .alat li {
+      display: flex;
+    }
+    #penawaran .atur input {
+      display: block;
+      width: 84px;
+    }
+  </style>
+</noscript>
+
+<style>
+  section {
+    background: var(--color-biru);
+    color: #fff;
+  }
+  .isi {
+    padding-block: clamp(36px, 4.5vw, 64px) clamp(44px, 5vw, 72px);
+  }
+  h2 {
+    font-size: clamp(32px, 3.8vw, 50px);
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+  }
+  h3 {
+    font-size: 24px;
+    line-height: 1.15;
+  }
+  .ringkas {
+    margin: 12px 0 28px;
+    max-width: 58ch;
+    font-size: 19px;
+  }
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    background: #fff;
+    color: var(--color-biru);
+  }
+  .pilih,
+  .minta,
+  .gagal,
+  .berhasil {
+    min-width: 0;
+    padding: clamp(18px, 2.4vw, 30px);
+  }
+  .pilih {
+    flex: 2 1 520px;
+  }
+  .pilih h3 {
+    margin-bottom: 14px;
+  }
+  .minta {
+    flex: 1 1 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: var(--color-panel);
+  }
+  .gagal {
+    flex: 1 1 100%;
+    border: 3px solid var(--color-aksen);
+  }
+  .berhasil {
+    background: #fff;
+    color: var(--color-biru);
+  }
+  .gagal > * + *,
+  .berhasil > * + * {
+    margin-top: 12px;
+  }
+  #hasil {
+    scroll-margin-top: 20px;
+  }
+  .pesan {
+    padding: 16px 18px;
+    background: var(--color-latar);
+    font-size: 16px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .gagal a:not(.btn),
+  .setuju a {
+    display: inline-block;
+    padding: 3px 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .setuju a {
+    padding: 0;
+  }
+
+  label {
+    font-weight: 600;
+  }
+  label span,
+  .setuju label {
+    font-weight: 400;
+  }
+  input:not([type='checkbox']),
+  textarea {
+    display: block;
+    width: 100%;
+    height: 48px;
+    margin-top: 5px;
+    padding: 0 12px;
+    background: #fff;
+    border: 1px solid var(--color-bingkai);
+  }
+  textarea {
+    height: auto;
+    padding-block: 10px;
+    resize: vertical;
+  }
+  ::placeholder {
+    color: var(--color-isi);
+    opacity: 1;
+  }
+  .minta [aria-invalid] {
+    border: 3px solid var(--color-aksen);
+  }
+  .galat {
+    margin-top: 6px;
+    padding-left: 10px;
+    border-left: 3px solid var(--color-aksen);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-tua);
+  }
+
+  .pilih .cari {
+    height: 54px;
+    margin-top: 6px;
+    padding: 0 16px;
+    font-size: 18px;
+    border: 2px solid var(--color-biru);
+  }
+  .saring {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 10px;
+  }
+  .saring button {
+    min-height: 44px;
+    padding: 6px 16px;
+    font-size: 16px;
+    font-weight: 500;
+    background: #fff;
+    border: 1px solid var(--color-biru);
+    cursor: pointer;
+  }
+  .saring button:hover {
+    background: var(--color-latar);
+  }
+  .saring button[aria-pressed='true'] {
+    background: var(--color-biru);
+    color: #fff;
+  }
+  .alat {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+    gap: 0 28px;
+  }
+  .alat li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 58px;
+    border-bottom: 1px solid var(--color-garis);
+  }
+  .alat li[hidden],
+  .lanjut[hidden] {
+    display: none;
+  }
+  .alat label {
+    font-weight: 400;
+    line-height: 1.3;
+  }
+  .alat .on label {
+    font-weight: 600;
+  }
+  .atur {
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+  .atur button {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+    background: var(--color-latar);
+    cursor: pointer;
+  }
+  .atur button:hover {
+    background: var(--color-garis);
+  }
+  .atur input:not([type='checkbox']) {
+    width: 52px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-weight: 600;
+    text-align: center;
+    appearance: textfield;
+  }
+  .atur input::-webkit-inner-spin-button {
+    display: none;
+  }
+  .alat li:not(.on) [data-d='-1'],
+  .alat li:not(.on) input {
+    display: none;
+  }
+  .kosong {
+    margin-top: 18px;
+  }
+  /* Di HP tombol ini menempel di bawah layar selama daftar alat masih terlihat. */
+  .lanjut {
+    display: none;
+  }
+  .dipilih:empty {
+    display: none;
+  }
+  /* Barisnya dibuat lewat skrip, jadi tidak membawa penanda gaya Astro. */
+  .dipilih :global(li) {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--color-bingkai);
+  }
+  .dipilih :global(strong) {
+    flex: none;
+    font-weight: 600;
+  }
+  .setuju {
+    display: flex;
+    align-items: start;
+    gap: 12px;
+  }
+  .setuju input {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin-top: 1px;
+    accent-color: var(--color-biru);
+  }
+  .cf-turnstile {
+    min-height: 65px;
+  }
+  @media (max-width: 960px) {
+    .lanjut:not([hidden]) {
+      position: sticky;
+      bottom: 12px;
+      display: flex;
+      margin-top: 18px;
+    }
+  }
+  @media (max-width: 400px) {
+    /* Turnstile butuh lebar 300px */
+    .cf-turnstile {
+      margin-inline: -14px;
+    }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#penawaran form');
+  if (form) {
+    const satu = <T extends Element>(s: string) => form.querySelector<T>(s)!;
+    const cari = satu<HTMLInputElement>('.cari');
+    const baris = [...form.querySelectorAll<HTMLElement>('.alat li')].map((li) => ({
+      li,
+      input: li.querySelector('input')!,
+      nama: li.querySelector('label')!.textContent!,
+    }));
+    const pil = [...form.querySelectorAll<HTMLButtonElement>('.saring button')];
+
+    const saring = () => {
+      const kata = cari.value.trim().toLowerCase();
+      const bidang = pil.find((p) => p.ariaPressed === 'true')?.dataset.bidang;
+      let ada = false;
+      for (const { li, nama } of baris) {
+        const milik = li.dataset.bidang;
+        const cocok = nama.toLowerCase().includes(kata) && (!bidang || milik === bidang);
+        // "Alat lainnya" selalu tampil.
+        li.hidden = Boolean(milik) && !cocok;
+        ada ||= Boolean(milik) && cocok;
+      }
+      satu<HTMLElement>('.kosong').hidden = ada || !kata;
+    };
+    const ringkas = () => {
+      const pilih = baris.filter((b) => Number(b.input.value) > 0);
+      const jumlah = pilih.reduce((n, b) => n + Number(b.input.value), 0);
+      const status = satu('.belum');
+      status.classList.toggle('sr-only', pilih.length > 0);
+      status.textContent = pilih.length
+        ? `${pilih.length} jenis alat, ${jumlah} unit`
+        : 'Belum ada alat. Tekan + pada alat yang ingin diuji.';
+      satu('.dipilih').replaceChildren(
+        ...pilih.map((b) => {
+          const li = document.createElement('li');
+          const nama = document.createElement('span');
+          const unit = document.createElement('strong');
+          nama.textContent = b.nama;
+          unit.textContent = `${Number(b.input.value)} unit`;
+          li.appendChild(nama);
+          li.appendChild(unit);
+          return li;
+        }),
+      );
+      satu<HTMLElement>('.lanjut').hidden = pilih.length === 0;
+    };
+
+    cari.addEventListener('input', saring);
+    cari.addEventListener('keydown', (e) => e.key === 'Enter' && e.preventDefault());
+    for (const p of pil)
+      p.addEventListener('click', () => {
+        for (const x of pil) x.ariaPressed = String(x === p);
+        saring();
+      });
+    for (const { li, input } of baris) {
+      const tandai = () => li.classList.toggle('on', Number(input.value) > 0);
+      li.addEventListener('click', (e) => {
+        const d = (e.target as Element).closest<HTMLElement>('[data-d]')?.dataset.d;
+        if (!d) return;
+        input.value = String(Math.min(9999, Math.max(0, Math.trunc(Number(input.value)) + Number(d))));
+        tandai();
+        // Tombol kurang hilang saat nol, jadi fokus dipindah supaya tidak lepas.
+        if (input.value === '0') li.querySelector<HTMLElement>('[data-d="1"]')!.focus();
+        ringkas();
+      });
+      input.addEventListener('input', ringkas);
+      input.addEventListener('change', () => {
+        input.value ||= '0';
+        tandai();
+      });
+    }
+
+    // Turnstile baru dimuat saat form dipakai, supaya halaman tetap ringan.
+    const muat = () => {
+      if (document.getElementById('turnstile')) return;
+      const s = document.createElement('script');
+      s.id = 'turnstile';
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+      document.head.appendChild(s);
+    };
+    if ('segera' in form.dataset) muat();
+    form.addEventListener('focusin', muat);
+    form.addEventListener('pointerdown', muat);
+
+    const kirim = satu<HTMLButtonElement>('[type=submit]');
+    form.addEventListener('submit', (e) => {
+      if (!baris.some((b) => Number(b.input.value) > 0)) {
+        e.preventDefault();
+        satu('.belum').textContent = 'Pilih minimal satu alat dulu. Tekan + pada alat yang ingin diuji.';
+        cari.focus();
+        return;
+      }
+      // Mencegah kiriman ganda saat tombol ditekan berkali-kali.
+      kirim.disabled = true;
+    });
+    // Saat kembali lewat tombol Back, browser bisa mengisi ulang angkanya sendiri.
+    addEventListener('pageshow', () => {
+      kirim.disabled = false;
+      for (const { li, input } of baris) li.classList.toggle('on', Number(input.value) > 0);
+      ringkas();
+    });
+  }
+</script>

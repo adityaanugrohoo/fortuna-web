@@ -14,8 +14,9 @@ const benar = {
   nama: ' Budi  ',
   perusahaan: '',
   whatsapp: '0812-3456-7890',
-  alat: 'Forklift',
-  unit: '2',
+  'unit:Forklift': '2',
+  'unit:Tower crane': '1',
+  'unit:Gondola': '0',
   kota: 'Karawang',
   catatan: 'Baris 1\nBaris 2',
   setuju: 'ya',
@@ -38,28 +39,45 @@ test('isian benar tersimpan lebih dulu, lalu pesan WhatsApp tersusun', async () 
   expect(hasil).toMatchObject({ status: 200, jenis: 'tersimpan' });
   expect(hasil).toHaveProperty(
     'pesan',
-    'Halo, saya ingin minta penawaran riksa uji.\nNama: Budi\nAlat: Forklift\nJumlah: 2 unit\nLokasi: Karawang\nCatatan: Baris 1\nBaris 2',
+    'Halo, saya ingin minta penawaran riksa uji.\nNama: Budi\nAlat:\n- Forklift: 2 unit\n- Tower crane: 1 unit\nLokasi: Karawang\nCatatan: Baris 1\nBaris 2',
   );
   const [baris] = await isiTabel();
-  expect(baris).toMatchObject({ name: 'Budi', company: null, whatsapp: '6281234567890', units: 2, status: 'baru' });
+  expect(baris).toMatchObject({ name: 'Budi', company: null, whatsapp: '6281234567890', status: 'baru' });
+  expect(baris).toMatchObject({
+    items: [{ alat: 'Forklift', unit: 2 }, { alat: 'Tower crane', unit: 1 }],
+    equipment: 'Forklift, Tower crane',
+    units: 3,
+  });
   expect(baris.consentAt.getTime()).toBeGreaterThan(Date.now() - 60_000);
 });
 
 test('isian salah ditolak per kolom, tidak tersimpan, dan token Turnstile tidak terpakai', async () => {
   const verifikasi = vi.fn(async () => true);
   const hasil = await kirim(
-    { nama: '  ', whatsapp: '123', alat: '', unit: '0', kota: '', catatan: 'x'.repeat(1001), setuju: '' },
+    { nama: '  ', whatsapp: '123', 'unit:Forklift': '0', 'unit:Tower crane': '', kota: '', catatan: 'x'.repeat(1001), setuju: '' },
     { verifikasi },
   );
   expect(hasil).toMatchObject({ status: 422, jenis: 'isian' });
   if (hasil.jenis !== 'isian') throw new Error();
-  expect(Object.keys(hasil.galat).sort()).toEqual(['alat', 'catatan', 'kota', 'nama', 'setuju', 'unit', 'whatsapp']);
+  expect(Object.keys(hasil.galat).sort()).toEqual(['alat', 'catatan', 'kota', 'nama', 'setuju', 'whatsapp']);
   expect(verifikasi).not.toHaveBeenCalled();
   expect(await isiTabel()).toEqual([]);
 });
 
-test.each(['1.5', 'abc', '', '10000', '-1'])('jumlah unit "%s" ditolak', async (unit) => {
-  expect((await kirim({ unit })).status).toBe(422);
+// Satu alat yang salah membatalkan semuanya, dan jumlah alat lain tidak hilang dari isian.
+test.each(['1.5', 'abc', '10000', '-1'])('jumlah unit "%s" ditolak', async (unit) => {
+  const hasil = await kirim({ 'unit:Tower crane': unit });
+  expect(hasil).toMatchObject({ status: 422, galat: { alat: expect.stringContaining('1 sampai 9999') } });
+  expect(hasil).toHaveProperty('isian.alat', [{ alat: 'Forklift', unit: '2' }, { alat: 'Tower crane', unit }]);
+  expect(await isiTabel()).toEqual([]);
+});
+
+test('tanpa alat, alat kosong, dan alat terlalu banyak ditolak', async () => {
+  const kosong = await kirim({ 'unit:Forklift': '0', 'unit:Tower crane': '' });
+  expect(kosong).toMatchObject({ status: 422, galat: { alat: 'Pilih minimal satu alat.' } });
+  expect((await kirim({ 'unit: ': '1' })).status).toBe(422);
+  const banyak = Object.fromEntries(Array.from({ length: 51 }, (_, i) => [`unit:Alat ${i}`, '1']));
+  expect((await kirim(banyak)).status).toBe(422);
 });
 
 test('nomor WhatsApp dalam berbagai penulisan disimpan seragam', () => {

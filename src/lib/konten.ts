@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, getTableColumns, isNotNull, isNull, or } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull, isNull, or } from 'drizzle-orm';
 import type { Db } from '../db';
 import { articles, clients, equipment, faqs, gallery, industries, services, settings } from '../db/schema';
 
@@ -39,7 +39,7 @@ const pilihKartuArtikel = {
 /** Data yang dibutuhkan header dan footer di setiap halaman. */
 export async function ambilSitus(db: Db) {
   try {
-    const [[pengaturan], layanan, galeri, artikel, tanya, usaha, alat] = await db.batch([
+    const [[pengaturan], layanan, galeri, artikel, tanya, usaha] = await db.batch([
       db.select().from(settings).limit(1),
       db
         .select({ id: services.id, slug: services.slug, name: services.name, items: services.items })
@@ -50,22 +50,13 @@ export async function ambilSitus(db: Db) {
       db.select({ id: articles.id }).from(articles).where(artikelTampil).limit(1),
       db.select({ id: faqs.id }).from(faqs).where(isNull(faqs.archivedAt)).limit(1),
       db.select({ id: industries.id }).from(industries).where(isNull(industries.archivedAt)).limit(1),
-      db
-        .select({ serviceId: equipment.serviceId, name: equipment.name })
-        .from(equipment)
-        .where(isNull(equipment.archivedAt)),
     ]);
     return {
       kontak: pengaturan ?? kontakCadangan,
       profil: pengaturan ?? null,
       layanan,
-      // Pilihan "Jenis alat" di form, dikelompokkan per layanan.
-      pilihanAlat: layanan.map((l) => ({
-        layanan: l.name,
-        alat: [
-          ...new Set([...l.items, ...alat.filter((a) => a.serviceId === l.id).map((a) => a.name)]),
-        ],
-      })),
+      // Pilihan di pemilih alat, dikelompokkan per layanan.
+      pilihanAlat: layanan.map((l) => ({ layanan: l.name, alat: [...new Set(l.items)] })),
       adaGaleri: galeri.length > 0,
       adaArtikel: artikel.length > 0,
       adaTanya: tanya.length > 0,
@@ -88,20 +79,14 @@ export async function ambilSitus(db: Db) {
 export type Situs = Awaited<ReturnType<typeof ambilSitus>>;
 
 export async function ambilBeranda(db: Db) {
-  const [alat, layanan, klien, tanya, usaha, panduan] = await db.batch([
-    db
-      .select(getTableColumns(equipment))
-      .from(equipment)
-      .innerJoin(services, eq(equipment.serviceId, services.id))
-      .where(and(isNull(equipment.archivedAt), layananTampil))
-      .orderBy(asc(equipment.sort)),
+  const [layanan, klien, tanya, usaha, panduan] = await db.batch([
     db.select(pilihLayanan).from(services).where(layananTampil).orderBy(asc(services.sort)),
     db.select().from(clients).where(isNull(clients.archivedAt)).orderBy(asc(clients.sort), asc(clients.name)),
     db.select().from(faqs).where(isNull(faqs.archivedAt)).orderBy(asc(faqs.sort)),
     db.select().from(industries).where(isNull(industries.archivedAt)).orderBy(asc(industries.sort), asc(industries.id)),
     db.select(pilihKartuArtikel).from(articles).where(artikelTampil).orderBy(desc(articles.publishedAt)).limit(3),
   ]);
-  return { alat, layanan, klien, tanya, usaha, panduan };
+  return { layanan, klien, tanya, usaha, panduan };
 }
 
 export const ambilLayanan = (db: Db) =>

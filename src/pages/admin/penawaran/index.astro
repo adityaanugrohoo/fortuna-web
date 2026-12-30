@@ -1,7 +1,7 @@
 ---
 import Daftar from '../../../components/admin/Daftar.astro';
 import Admin from '../../../layouts/Admin.astro';
-import { BATAS_EKSPOR, bacaSaringan, daftarPenawaran, keQuery, labelStatus } from '../../../lib/admin/penawaran';
+import { BATAS_EKSPOR, bacaSaringan, daftarPenawaran, keQuery, labelStatus, tulisAlat } from '../../../lib/admin/penawaran';
 import { formatWaktu } from '../../../lib/kontak';
 import { db } from '../../../lib/situs';
 
@@ -40,7 +40,7 @@ const kelola = (s: typeof saringan, hal?: number) =>
     baris={baris.map((b) => ({
       href: `/admin/penawaran/${b.id}`,
       judul: b.company ? `${b.name}, ${b.company}` : b.name,
-      ket: `${b.equipment}, ${b.units} unit, ${b.city}. Masuk ${formatWaktu(b.createdAt)}`,
+      ket: `${tulisAlat(b)}, ${b.city}. Masuk ${formatWaktu(b.createdAt)}`,
       lencana: [{ teks: labelStatus[b.status], warna: warna[b.status] }],
     }))}
   />

@@ -9,6 +9,7 @@ const png = Buffer.from(
 
 test('penawaran: cari, ubah status, catatan, arsip, pulihkan, ekspor', async ({ page, request }) => {
   await page.goto('/kontak?alat=Forklift');
+  await page.getByRole('button', { name: 'Tambah Tower crane' }).click({ clickCount: 2 });
   await page.getByLabel('Nama', { exact: true }).fill('=Uji Admin');
   await page.getByLabel('Nomor WhatsApp').fill('081234567890');
   await page.getByLabel('Kota atau kabupaten').fill('Karawang');
@@ -21,6 +22,7 @@ test('penawaran: cari, ubah status, catatan, arsip, pulihkan, ekspor', async ({ 
   await page.getByLabel(/Cari nama/).fill('uji admin');
   await page.getByRole('button', { name: 'Terapkan' }).click();
   await page.getByRole('link', { name: '=Uji Admin' }).click();
+  await expect(page.locator('dd').filter({ hasText: 'Forklift: 1 unit' })).toContainText('Tower crane: 2 unit');
   await page.getByLabel('Dihubungi').check();
   await page.getByLabel('Catatan admin').fill('Sudah ditelepon');
   await simpan(page);
@@ -30,7 +32,9 @@ test('penawaran: cari, ubah status, catatan, arsip, pulihkan, ekspor', async ({ 
 
   const csv = await request.get('/api/admin/penawaran.csv?status=dihubungi');
   expect(csv.headers()['content-disposition']).toContain('attachment');
-  expect(await csv.text()).toContain(`"'=Uji Admin"`);
+  const isiCsv = await csv.text();
+  expect(isiCsv).toContain(`"'=Uji Admin"`);
+  expect(isiCsv).toContain('"Forklift (1 unit), Tower crane (2 unit)";"3"');
 
   await page.getByRole('button', { name: 'Arsipkan' }).click();
   await expect(page.getByRole('status')).toContainText('diarsipkan');

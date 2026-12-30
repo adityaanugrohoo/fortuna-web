@@ -6,14 +6,13 @@ import Faq from '../components/Faq.astro';
 import Hero from '../components/Hero.astro';
 import Klien from '../components/Klien.astro';
 import Legalitas from '../components/Legalitas.astro';
-import Penawaran from '../components/Penawaran.astro';
-import PilihAlat from '../components/PilihAlat.astro';
+import PemilihAlat from '../components/PemilihAlat.astro';
 import SkemaBisnis from '../components/SkemaBisnis.astro';
 import Publik from '../layouts/Publik.astro';
 import { ambilBeranda } from '../lib/konten';
 import { db, situs } from '../lib/situs';
 
-const [data, { alat, layanan, klien, tanya, usaha, panduan }] = await Promise.all([
+const [data, { layanan, klien, tanya, usaha, panduan }] = await Promise.all([
   situs(Astro.locals),
   ambilBeranda(db()),
 ]);
@@ -26,7 +25,7 @@ const { profil } = data;
 >
   <SkemaBisnis slot="kepala" situs={data} />
   <Hero />
-  {alat.length > 0 && <PilihAlat alat={alat} />}
+  <PemilihAlat situs={data} />
   {klien.length > 0 && <Klien klien={klien} />}
   {
     layanan.length > 0 && (
@@ -42,5 +41,4 @@ const { profil } = data;
   <Alur />
   {profil && <Legalitas profil={profil} />}
   {(tanya.length > 0 || panduan.length > 0) && <Faq tanya={tanya} panduan={panduan} />}
-  <Penawaran situs={data} />
 </Publik>

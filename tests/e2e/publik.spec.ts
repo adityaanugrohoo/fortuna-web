@@ -62,21 +62,51 @@ test('data yang belum ada tidak tampil di publik', async ({ page }) => {
   }
 });
 
-test('pilih alat dengan keyboard', async ({ page }) => {
+test('pemilih alat: mulai kosong, cari, saring, dan atur jumlah dengan keyboard', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Mobile crane' })).toBeVisible();
-  await page.getByRole('radio', { name: 'Mobile crane' }).focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('heading', { name: 'Tower crane' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Mobile crane' })).toBeHidden();
+  const daftar = page.locator('.alat li:visible');
+  await expect(page.getByText('Belum ada alat.')).toBeVisible();
+  await expect(page.locator('.dipilih li')).toHaveCount(0);
+  await expect(daftar).toHaveCount(23);
+
+  await page.getByRole('button', { name: 'Tambah Mobile crane' }).focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Space');
+  await page.getByRole('button', { name: 'Tambah Penyalur petir konvensional' }).click();
+  await expect(page.locator('.dipilih li')).toHaveText([/Mobile crane\s*2 unit/, /Penyalur petir konvensional\s*1 unit/]);
+
+  await expect(page.locator('.dipilih li').first(), 'nama dan jumlah tidak menempel').toHaveCSS('display', 'flex');
+
+  await page.getByRole('button', { name: 'Penyalur petir', exact: true }).click();
+  await expect(daftar).toHaveCount(3);
+  await page.getByLabel('Cari alat').fill('ELEKTRO');
+  await expect(daftar.locator('label')).toHaveText(['Penyalur petir elektrostatis', 'Alat lainnya']);
+  await page.getByLabel('Cari alat').fill('kapal selam');
+  await expect(page.getByText('Alat itu belum ada di daftar.')).toBeVisible();
+  await page.getByLabel('Cari alat').fill('');
+  await page.getByRole('button', { name: 'Semua', exact: true }).click();
+  await expect(daftar).toHaveCount(23);
+
+  await page.getByRole('button', { name: 'Kurangi Penyalur petir konvensional' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Tambah Penyalur petir konvensional' }), 'fokus tidak lepas').toBeFocused();
+  await page.getByRole('spinbutton', { name: 'Mobile crane' }).fill('12');
+  await expect(page.locator('.dipilih li')).toHaveText([/Mobile crane\s*12 unit/]);
+});
+
+test('halaman layanan langsung menyaring alatnya', async ({ page }) => {
+  await page.goto('/layanan/instalasi-listrik');
+  await expect(page.locator('.alat li:visible')).toHaveCount(3);
+  await expect(page.getByRole('button', { name: 'Instalasi listrik', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test.describe('tanpa JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('pilih alat tetap berfungsi', async ({ page }) => {
     await page.goto('/');
-    await page.locator('label[for=alat-forklift]').click();
-    await expect(page.getByRole('heading', { name: 'Forklift' })).toBeVisible();
+    await page.getByRole('spinbutton', { name: 'Forklift' }).fill('2');
+    await expect(page.getByRole('spinbutton', { name: 'Forklift' })).toHaveValue('2');
+    await expect(page.getByRole('button', { name: 'Tambah Forklift' })).toBeHidden();
   });
 });
 

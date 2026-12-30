@@ -2,7 +2,7 @@
 import Alur from '../../components/Alur.astro';
 import DaftarLayanan from '../../components/DaftarLayanan.astro';
 import JudulHalaman from '../../components/JudulHalaman.astro';
-import Penawaran from '../../components/Penawaran.astro';
+import PemilihAlat from '../../components/PemilihAlat.astro';
 import Publik from '../../layouts/Publik.astro';
 import { ambilLayanan } from '../../lib/konten';
 import { db, situs } from '../../lib/situs';
@@ -25,5 +25,5 @@ const [data, layanan] = await Promise.all([situs(Astro.locals), ambilLayanan(db(
     </div>
   </section>
   <Alur />
-  <Penawaran situs={data} />
+  <PemilihAlat situs={data} />
 </Publik>

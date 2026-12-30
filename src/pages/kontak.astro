@@ -1,7 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import JudulHalaman from '../components/JudulHalaman.astro';
-import Penawaran from '../components/Penawaran.astro';
+import PemilihAlat from '../components/PemilihAlat.astro';
 import SkemaBisnis from '../components/SkemaBisnis.astro';
 import Publik from '../layouts/Publik.astro';
 import { formatAlamat } from '../lib/kontak';
@@ -39,5 +39,5 @@ const peta = `https://www.google.com/maps/search/?api=1&query=${encodeURICompone
   <JudulHalaman judul="Kontak" ringkas={alamat || undefined}>
     {alamat && <a class="btn g mt-7" href={peta}>Buka di Google Maps</a>}
   </JudulHalaman>
-  <Penawaran situs={data} hasil={hasil} />
+  <PemilihAlat situs={data} hasil={hasil} />
 </Publik>

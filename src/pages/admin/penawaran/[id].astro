@@ -6,7 +6,7 @@ import Simpan from '../../../components/admin/Simpan.astro';
 import { quoteRequests, statusPenawaran } from '../../../db/schema';
 import Admin from '../../../layouts/Admin.astro';
 import { bacaForm, idDari, isianDari, teksAtauNull, ubahArsip, validasi, type Galat } from '../../../lib/admin/form';
-import { labelStatus } from '../../../lib/admin/penawaran';
+import { daftarAlat, labelStatus, tulisAlat } from '../../../lib/admin/penawaran';
 import { formatWaktu, formatWhatsapp, waHref } from '../../../lib/kontak';
 import { db } from '../../../lib/situs';
 
@@ -39,18 +39,19 @@ if (Astro.request.method === 'POST') {
   Astro.response.status = 422;
 }
 
+const alat = daftarAlat(p);
 const data = [
   ['Nama', p.name],
   ['Perusahaan', p.company],
   ['WhatsApp', formatWhatsapp(p.whatsapp)],
-  ['Jenis alat', p.equipment],
-  ['Jumlah unit', p.units],
+  ['Alat', alat.map((a) => `${a.alat}: ${a.unit} unit`).join('\n')],
+  ['Total unit', alat.length > 1 && p.units],
   ['Kota', p.city],
   ['Catatan', p.notes],
   ['Masuk', formatWaktu(p.createdAt)],
   ['Persetujuan privasi', formatWaktu(p.consentAt)],
 ];
-const sapaan = `Halo ${p.name}, kami dari PT. Fortuna Prima Insani menindaklanjuti permintaan penawaran riksa uji ${p.equipment} (${p.units} unit) di ${p.city}.`;
+const sapaan = `Halo ${p.name}, kami dari PT. Fortuna Prima Insani menindaklanjuti permintaan penawaran riksa uji ${tulisAlat(p)} di ${p.city}.`;
 ---
 
 <Admin judul={p.name} kembali={{ href: '/admin/penawaran', label: 'Semua penawaran' }} galat={Boolean(galat)}>

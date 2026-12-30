@@ -19,31 +19,39 @@ export const nomorWhatsapp = z
   })
   .pipe(z.string().regex(/^62[1-9]\d{7,12}$/, 'Tulis nomor yang aktif, contoh: 0812 3456 7890.'));
 
+/** Tiap alat punya kolom sendiri di form: name="unit:Forklift". Nol berarti tidak dipilih. */
+export const AWALAN_UNIT = 'unit:';
+export const ALAT_LAIN = 'Alat lainnya';
+const PESAN_UNIT = 'Tulis jumlah unit dengan angka bulat, 1 sampai 9999.';
+
 export const skemaPenawaran = z.object({
   nama: wajib(100, 'Tulis nama Anda.'),
   perusahaan: satuBaris(150),
   whatsapp: nomorWhatsapp,
-  alat: wajib(100, 'Pilih jenis alat.'),
-  unit: z.coerce
-    .number('Tulis jumlah unit dengan angka.')
-    .int('Tulis jumlah unit dengan angka bulat.')
-    .min(1, 'Jumlah unit minimal 1.')
-    .max(9999, 'Jumlah unit maksimal 9999.'),
+  alat: z
+    .array(
+      z.object({
+        alat: wajib(200, 'Pilih alat dari daftar.'),
+        unit: z.coerce.number(PESAN_UNIT).int(PESAN_UNIT).min(1, PESAN_UNIT).max(9999, PESAN_UNIT),
+      }),
+    )
+    .min(1, 'Pilih minimal satu alat.')
+    .max(50, 'Maksimal 50 jenis alat dalam satu permintaan.'),
   kota: wajib(100, 'Tulis kota atau kabupaten lokasi alat.'),
   catatan: z.string().trim().max(1000, 'Maksimal 1000 karakter.'),
   setuju: z.literal('ya', 'Centang persetujuan kebijakan privasi untuk melanjutkan.'),
 });
 export type Penawaran = z.infer<typeof skemaPenawaran>;
 export type Kolom = keyof Penawaran;
-export type Isian = Record<Kolom, string>;
+export type Isian = Record<Exclude<Kolom, 'alat'>, string> & { alat: { alat: string; unit: string }[] };
 
 export const susunPesan = (p: Omit<Penawaran, 'setuju'>) =>
   [
     'Halo, saya ingin minta penawaran riksa uji.',
     `Nama: ${p.nama}`,
     p.perusahaan && `Perusahaan: ${p.perusahaan}`,
-    `Alat: ${p.alat}`,
-    `Jumlah: ${p.unit} unit`,
+    'Alat:',
+    ...p.alat.map((a) => `- ${a.alat}: ${a.unit} unit`),
     `Lokasi: ${p.kota}`,
     p.catatan && `Catatan: ${p.catatan}`,
   ]
@@ -69,9 +77,13 @@ export async function prosesPenawaran(form: FormData, alat: Alat): Promise<Hasil
     const v = form.get(k);
     return typeof v === 'string' ? v : '';
   };
-  const isian = Object.fromEntries(
-    Object.keys(skemaPenawaran.shape).map((k) => [k, teks(k)]),
-  ) as Isian;
+  const isian = {
+    ...Object.fromEntries(Object.keys(skemaPenawaran.shape).map((k) => [k, teks(k)])),
+    alat: [...form]
+      .filter(([k]) => k.startsWith(AWALAN_UNIT))
+      .map(([k, v]) => ({ alat: k.slice(AWALAN_UNIT.length), unit: String(v).trim() }))
+      .filter((a) => a.unit !== '' && !/^0+$/.test(a.unit)),
+  } as Isian;
 
   const hasil = skemaPenawaran.safeParse(isian);
   if (!hasil.success) {
@@ -85,13 +97,14 @@ export async function prosesPenawaran(form: FormData, alat: Alat): Promise<Hasil
     if (!(await alat.dalamBatas())) return { status: 429, jenis: 'batas', isian, pesan };
     if (!(await alat.verifikasi(teks('cf-turnstile-response'))))
       return { status: 403, jenis: 'verifikasi', isian };
-    const { nama, perusahaan, whatsapp, alat: jenisAlat, unit, kota, catatan } = hasil.data;
+    const { nama, perusahaan, whatsapp, alat: diminta, kota, catatan } = hasil.data;
     await alat.db.insert(quoteRequests).values({
       name: nama,
       company: perusahaan || null,
       whatsapp,
-      equipment: jenisAlat,
-      units: unit,
+      items: diminta,
+      equipment: diminta.map((a) => a.alat).join(', '),
+      units: diminta.reduce((n, a) => n + a.unit, 0),
       city: kota,
       notes: catatan || null,
       consentAt: new Date(),
