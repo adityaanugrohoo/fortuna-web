@@ -9,7 +9,7 @@ const { form, lama } = Astro.props;
 ---
 
 <div class="bar">
-  <button class="btn m" type="submit" form={form}>Simpan</button>
+  <button class="btn" type="submit" form={form}>Simpan</button>
   {
     lama && (
       <form method="post">
@@ -40,6 +40,6 @@ const { form, lama } = Astro.props;
   }
   p {
     font-size: 14px;
-    color: var(--color-redup);
+    color: var(--color-isi);
   }
 </style>

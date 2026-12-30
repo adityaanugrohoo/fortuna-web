@@ -17,9 +17,9 @@ const { perlu, lama, isian, galat } = Astro.props;
   <p>
     {
       lama?.legalReviewedAt ? (
-        <Lencana warna="hijau">Ditinjau {lama.legalReviewedBy}, {formatTanggal(lama.legalReviewedAt)}</Lencana>
+        <Lencana warna="garis">Ditinjau {lama.legalReviewedBy}, {formatTanggal(lama.legalReviewedAt)}</Lencana>
       ) : (
-        perlu && <Lencana warna="kuning">Perlu ditinjau Ahli K3</Lencana>
+        perlu && <Lencana warna="tegas">Perlu ditinjau Ahli K3</Lencana>
       )
     }
   </p>

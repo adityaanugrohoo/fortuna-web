@@ -82,7 +82,7 @@ const nilai = (k: keyof typeof skema.shape) => {
     </section>
     <section class="kartu">
       <h2>Legalitas</h2>
-      <p class="mt-1 text-redup">Isi dari dokumen resmi. Kolom yang kosong tidak tampil di situs.</p>
+      <p class="mt-1 text-isi">Isi dari dokumen resmi. Kolom yang kosong tidak tampil di situs.</p>
       <div class="kolom2">
         <Isian label="Nomor SK PJK3" nama="skNumber" nilai={nilai('skNumber')} galat={galat} tandaiKosong atribut={{ maxlength: 120 }} />
         <Isian label="SK berlaku sampai" nama="skValidUntil" nilai={nilai('skValidUntil')} galat={galat} tandaiKosong atribut={{ type: 'date' }} />

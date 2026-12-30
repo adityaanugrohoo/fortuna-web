@@ -8,7 +8,7 @@ import { db } from '../../../lib/situs';
 const saringan = bacaSaringan(Astro.url.searchParams);
 const halaman = Math.min(10_000, Math.max(1, Number.parseInt(Astro.url.searchParams.get('hal') ?? '1') || 1));
 const { baris, total, jumlahHalaman } = await daftarPenawaran(db(), saringan, halaman);
-const warna = { baru: 'kuning', dihubungi: 'biru', selesai: 'hijau' } as const;
+const warna = { baru: 'tegas', dihubungi: 'garis', selesai: 'muda' } as const;
 const kelola = (s: typeof saringan, hal?: number) =>
   `/admin/penawaran${keQuery(s, hal && hal > 1 ? { hal: String(hal) } : {})}`;
 ---
@@ -32,7 +32,7 @@ const kelola = (s: typeof saringan, hal?: number) =>
     <button class="btn" type="submit">Terapkan</button>
   </form>
 
-  <p class="mb-3 text-redup">
+  <p class="mb-3 text-isi">
     {total} permintaan{total > BATAS_EKSPOR && `. Ekspor CSV memuat ${BATAS_EKSPOR} yang terbaru`}
   </p>
   <Daftar
@@ -67,7 +67,7 @@ const kelola = (s: typeof saringan, hal?: number) =>
   }
   label {
     display: block;
-    font-weight: 650;
+    font-weight: 600;
     font-size: 15px;
   }
   .saring input:not([type='hidden']),
@@ -78,7 +78,6 @@ const kelola = (s: typeof saringan, hal?: number) =>
     padding: 0 12px;
     font-size: 16px;
     background: #fff;
-    border: 2px solid #8587b5;
-    border-radius: 4px;
+    border: 2px solid var(--color-bingkai);
   }
 </style>

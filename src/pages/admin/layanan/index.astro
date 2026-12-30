@@ -1,8 +1,9 @@
 ---
 import { asc } from 'drizzle-orm';
-import Daftar, { type Baris } from '../../../components/admin/Daftar.astro';
+import Daftar from '../../../components/admin/Daftar.astro';
 import { equipment, services } from '../../../db/schema';
 import Admin from '../../../layouts/Admin.astro';
+import type { Baris } from '../../../lib/admin/form';
 import { db } from '../../../lib/situs';
 
 const d = db();
@@ -16,8 +17,8 @@ const barisLayanan: Baris[] = layanan.map((l) => ({
   ket: l.summary,
   arsip: Boolean(l.archivedAt),
   lencana: [
-    l.published ? { teks: 'Tampil', warna: 'hijau' } : { teks: 'Disembunyikan' },
-    ...(l.legalBasis && !l.legalReviewedAt ? [{ teks: 'Perlu ditinjau Ahli K3', warna: 'kuning' as const }] : []),
+    l.published ? { teks: 'Tampil', warna: 'garis' } : { teks: 'Disembunyikan' },
+    ...(l.legalBasis && !l.legalReviewedAt ? [{ teks: 'Perlu ditinjau Ahli K3', warna: 'tegas' as const }] : []),
   ],
 }));
 ---
@@ -26,8 +27,8 @@ const barisLayanan: Baris[] = layanan.map((l) => ({
   <a slot="aksi" class="btn" href="/admin/layanan/baru">Tambah layanan</a>
   <Daftar baris={barisLayanan} kosong="Belum ada layanan." />
 
-  <h2 class="mt-12">Alat pada ilustrasi beranda</h2>
-  <p class="mt-1 mb-4 text-redup">Teks dan daftar pemeriksaan yang muncul saat pengunjung memilih alat.</p>
+  <h2 class="mt-12">Daftar pemeriksaan per alat</h2>
+  <p class="mt-1 mb-4 text-isi">Penjelasan dan butir pemeriksaan yang tampil di halaman layanannya.</p>
   <Daftar
     baris={alat.map((a) => ({
       href: `/admin/layanan/alat/${a.id}`,

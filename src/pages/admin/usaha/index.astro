@@ -11,7 +11,7 @@ const usaha = await db().select().from(industries).orderBy(asc(industries.sort),
 
 <Admin judul="Bidang usaha">
   <a slot="aksi" class="btn" href="/admin/usaha/baru">Tambah bidang usaha</a>
-  <p class="mb-5 text-redup">Tampil di beranda sebagai daftar alat yang biasa diuji di tiap bidang usaha.</p>
+  <p class="mb-5 text-isi">Tampil di beranda sebagai daftar alat yang biasa diuji di tiap bidang usaha.</p>
   <Daftar
     baris={usaha.map((u) => ({
       href: `/admin/usaha/${u.id}`,

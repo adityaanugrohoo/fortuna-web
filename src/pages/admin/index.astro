@@ -53,14 +53,14 @@ const skHabis = p?.skValidUntil && p.skValidUntil < hariIni();
       <section class="kartu">
         <h2>Data perusahaan</h2>
         {skHabis && (
-          <p class="mt-3 font-semibold text-merah-tua">
+          <p class="mt-3 font-semibold text-tua">
             Masa berlaku SK sudah lewat, jadi nomor SK tidak ditampilkan di situs.
           </p>
         )}
         <ul class="mt-3 grid gap-2">
           {kosong.map(([nama]) => (
             <li>
-              {nama} <Lencana warna="kuning">Belum diisi</Lencana>
+              {nama} <Lencana warna="tegas">Belum diisi</Lencana>
             </li>
           ))}
         </ul>

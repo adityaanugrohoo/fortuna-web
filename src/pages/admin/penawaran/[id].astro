@@ -55,7 +55,7 @@ const sapaan = `Halo ${p.name}, kami dari PT. Fortuna Prima Insani menindaklanju
 ---
 
 <Admin judul={p.name} kembali={{ href: '/admin/penawaran', label: 'Semua penawaran' }} galat={Boolean(galat)}>
-  <a slot="aksi" class="btn m" href={waHref(p.whatsapp, sapaan)} target="_blank" rel="noopener">Balas di WhatsApp</a>
+  <a slot="aksi" class="btn" href={waHref(p.whatsapp, sapaan)} target="_blank" rel="noopener">Balas di WhatsApp</a>
   <dl class="kartu">
     {data.map(([k, v]) => v ? <div><dt>{k}</dt><dd>{v}</dd></div> : null)}
   </dl>
@@ -69,7 +69,7 @@ const sapaan = `Halo ${p.name}, kami dari PT. Fortuna Prima Insani menindaklanju
             statusPenawaran.map((s) => (
               <label class="flex min-h-11 items-center gap-2.5">
                 <input
-                  class="size-5 accent-tua"
+                  class="size-5 accent-biru"
                   type="radio"
                   name="status"
                   value={s}
@@ -80,7 +80,7 @@ const sapaan = `Halo ${p.name}, kami dari PT. Fortuna Prima Insani menindaklanju
             ))
           }
         </div>
-        {galat?.status && <p class="font-semibold text-merah-tua">{galat.status}</p>}
+        {galat?.status && <p class="font-semibold text-tua">{galat.status}</p>}
       </fieldset>
       <Isian penuh label="Catatan admin" nama="catatan" baris={4} nilai={isian?.catatan ?? p.adminNotes} galat={galat} atribut={{ maxlength: 2000 }} />
     </form>
@@ -93,13 +93,13 @@ const sapaan = `Halo ${p.name}, kami dari PT. Fortuna Prima Insani menindaklanju
     display: grid;
     gap: 2px 20px;
     padding: 10px 0;
-    border-top: 1px solid #e2e1ee;
+    border-top: 1px solid var(--color-garis);
   }
   dl div:first-child {
     border-top: 0;
   }
   dt {
-    font-weight: 650;
+    font-weight: 600;
   }
   dd {
     white-space: pre-line;

@@ -1,14 +1,7 @@
 ---
+import type { Baris } from '../../lib/admin/form';
 import Lencana from './Lencana.astro';
 
-export interface Baris {
-  href: string;
-  judul: string;
-  ket?: string | null;
-  gambar?: string | null;
-  lencana?: { teks: string; warna?: 'kuning' | 'biru' | 'hijau' | 'abu' }[];
-  arsip?: boolean;
-}
 interface Props {
   baris: Baris[];
   kosong: string;
@@ -61,27 +54,26 @@ const bagian = [
     align-items: center;
     gap: 8px 16px;
     padding: 14px 4px;
-    border-top: 1px solid #c9c8dc;
+    border-top: 1px solid var(--color-garis);
   }
   li:last-child {
-    border-bottom: 1px solid #c9c8dc;
+    border-bottom: 1px solid var(--color-garis);
   }
   li:hover {
-    background: #f7f6fb;
+    background: var(--color-latar);
   }
   img {
     width: 72px;
     height: 54px;
     object-fit: contain;
-    background: var(--color-beton);
-    border-radius: 3px;
+    background: var(--color-latar);
   }
   li > div {
     flex: 1 1 200px;
   }
   a {
     font-size: 17px;
-    font-weight: 700;
+    font-weight: 600;
     overflow-wrap: anywhere;
   }
   a::after {
@@ -91,7 +83,7 @@ const bagian = [
   }
   p {
     font-size: 15px;
-    color: var(--color-redup);
+    color: var(--color-isi);
     overflow-wrap: anywhere;
   }
   .tanda {
@@ -104,7 +96,7 @@ const bagian = [
   }
   summary {
     padding: 10px 0;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
   }
 </style>

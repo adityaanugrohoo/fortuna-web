@@ -75,6 +75,18 @@ export function tentukanTinjauan(
   return { legalReviewedBy: peninjau, legalReviewedAt: sudah ? lama!.legalReviewedAt : new Date() };
 }
 
+// --- daftar ---
+/** tegas = perlu perhatian, garis = berjalan, muda = selesai atau tidak aktif. */
+export type WarnaLencana = 'tegas' | 'garis' | 'muda';
+export interface Baris {
+  href: string;
+  judul: string;
+  ket?: string | null;
+  gambar?: string | null;
+  lencana?: { teks: string; warna?: WarnaLencana }[];
+  arsip?: boolean;
+}
+
 // --- arsip ---
 type TabelKelola =
   | typeof services

@@ -1,8 +1,9 @@
 ---
 import { desc } from 'drizzle-orm';
-import Daftar, { type Baris } from '../../../components/admin/Daftar.astro';
+import Daftar from '../../../components/admin/Daftar.astro';
 import { articles } from '../../../db/schema';
 import Admin from '../../../layouts/Admin.astro';
+import type { Baris } from '../../../lib/admin/form';
 import { formatTanggal } from '../../../lib/kontak';
 import { db } from '../../../lib/situs';
 
@@ -32,8 +33,8 @@ const baris: Baris[] = artikel.map((a) => ({
       : `Diubah ${formatTanggal(a.updatedAt)}`,
   arsip: Boolean(a.archivedAt),
   lencana: [
-    a.status === 'terbit' ? { teks: 'Terbit', warna: 'hijau' } : { teks: 'Draf' },
-    ...(a.mentionsLaw && !a.legalReviewedAt ? [{ teks: 'Perlu ditinjau Ahli K3', warna: 'kuning' as const }] : []),
+    a.status === 'terbit' ? { teks: 'Terbit', warna: 'garis' } : { teks: 'Draf' },
+    ...(a.mentionsLaw && !a.legalReviewedAt ? [{ teks: 'Perlu ditinjau Ahli K3', warna: 'tegas' as const }] : []),
   ],
 }));
 ---

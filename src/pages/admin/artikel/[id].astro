@@ -144,7 +144,7 @@ const status = n?.status ?? a?.status ?? 'draf';
     </section>
     <section class="kartu">
       <h2>Dasar hukum</h2>
-      <p class="mt-1 text-redup">Artikel yang menyebut peraturan tetap menjadi draf sampai ditinjau Ahli K3.</p>
+      <p class="mt-1 text-isi">Artikel yang menyebut peraturan tetap menjadi draf sampai ditinjau Ahli K3.</p>
       <div class="kolom2">
         <Centang label="Artikel ini menyebut dasar hukum (juga dikenali otomatis)" nama="hukum" aktif={n ? n.hukum === 'ya' : a?.mentionsLaw} />
         <Tinjauan perlu={Boolean(a?.mentionsLaw)} lama={a} isian={n} galat={galat} />
@@ -157,7 +157,7 @@ const status = n?.status ?? a?.status ?? 'draf';
         {
           (['draf', 'terbit'] as const).map((s) => (
             <label class="flex min-h-11 items-center gap-2.5">
-              <input class="size-5 accent-tua" type="radio" name="status" value={s} checked={status === s} />
+              <input class="size-5 accent-biru" type="radio" name="status" value={s} checked={status === s} />
               {s === 'draf' ? 'Draf' : 'Terbit'}
             </label>
           ))

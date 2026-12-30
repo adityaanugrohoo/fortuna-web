@@ -62,7 +62,7 @@ export const services = sqliteTable('services', {
   ...kelola,
 });
 
-/** Alat pada ilustrasi beranda. `key` cocok dengan data-k di SVG. */
+/** Daftar pemeriksaan per alat, tampil di halaman layanannya. */
 export const equipment = sqliteTable('equipment', {
   id: id(),
   key: text().notNull().unique(),

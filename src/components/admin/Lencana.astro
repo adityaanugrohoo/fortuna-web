@@ -1,33 +1,30 @@
 ---
+import type { WarnaLencana } from '../../lib/admin/form';
+
 interface Props {
-  warna?: 'kuning' | 'biru' | 'hijau' | 'abu';
+  warna?: WarnaLencana;
 }
 ---
 
-<span class:list={['lencana', Astro.props.warna ?? 'abu']}><slot /></span>
+<span class:list={['lencana', Astro.props.warna ?? 'muda']}><slot /></span>
 
 <style>
   .lencana {
     display: inline-block;
-    padding: 2px 9px;
-    border-radius: 3px;
+    padding: 1px 9px;
+    border: 1px solid var(--color-biru);
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.5;
     white-space: nowrap;
   }
-  .kuning {
-    background: var(--color-kuning);
-  }
-  .biru {
+  .tegas {
     background: var(--color-biru);
     color: #fff;
   }
-  .hijau {
-    background: #1c7c43;
-    color: #fff;
-  }
-  .abu {
-    background: var(--color-beton);
+  .muda {
+    background: var(--color-latar);
+    border-color: var(--color-garis);
+    color: var(--color-isi);
   }
 </style>
