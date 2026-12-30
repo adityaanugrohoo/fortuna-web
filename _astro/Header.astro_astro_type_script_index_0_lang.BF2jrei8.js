@@ -1,0 +1,1 @@
+var e=document.querySelector(`header details`);e?.addEventListener(`click`,t=>{t.target.closest(`a`)&&(e.open=!1)});
