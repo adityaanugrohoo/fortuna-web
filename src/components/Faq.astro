@@ -1,73 +1,101 @@
 ---
 interface Props {
   tanya: { question: string; answer: string }[];
+  /** Artikel terbaru. Tanpa artikel, bagian panduan tidak tampil. */
+  panduan: { slug: string; title: string }[];
 }
+const { tanya, panduan } = Astro.props;
 ---
 
-<section class="band" id="tanya">
-  <div class="w isi">
-    <h2>Yang sering ditanyakan</h2>
-    <div>
-      {
-        Astro.props.tanya.map((t, i) => (
-          <details open={i === 0}>
-            <summary>{t.question}</summary>
-            <p>{t.answer}</p>
-          </details>
-        ))
-      }
-    </div>
-  </div>
+<section class:list={['w band', { berdua: tanya.length > 0 && panduan.length > 0 }]}>
+  {
+    tanya.length > 0 && (
+      <div id="tanya">
+        <h2>Tanya jawab</h2>
+        <div class="daftar">
+          {tanya.map((t, i) => (
+            <details open={i === 0}>
+              <summary>{t.question}</summary>
+              <p>{t.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    )
+  }
+  {
+    panduan.length > 0 && (
+      <div id="panduan">
+        <h2>Panduan sebelum riksa uji</h2>
+        <div class="daftar">
+          {panduan.map((a) => (
+            <a href={`/artikel/${a.slug}`}>{a.title}</a>
+          ))}
+        </div>
+      </div>
+    )
+  }
 </section>
 
 <style>
-  .isi {
-    display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: 28px 64px;
+  /* Bila hanya satu yang tampil, judulnya pindah ke kiri seperti bagian alur. */
+  section > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 64px;
+  }
+  h2 {
+    flex: 1 1 300px;
+    font-size: 32px;
+    letter-spacing: -0.025em;
+  }
+  .daftar {
+    flex: 2 1 460px;
+    min-width: 0;
+  }
+  .berdua {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px 72px;
+  }
+  .berdua > div {
+    display: block;
+    flex: 1 1 380px;
+    min-width: 0;
+  }
+  .berdua > #tanya {
+    flex: 1.2 1 420px;
+  }
+  .berdua h2 {
+    margin-bottom: 20px;
   }
   details {
-    border-top: 2px solid var(--color-tua);
+    padding: 13px 0;
+    border-top: 1px solid var(--color-garis);
   }
-  details:last-child {
-    border-bottom: 2px solid var(--color-tua);
+  .daftar > :last-child {
+    border-bottom: 1px solid var(--color-garis);
   }
   summary {
-    position: relative;
-    padding: 20px 44px 20px 0;
-    font-size: 19px;
-    font-weight: 700;
-    line-height: 1.3;
+    font-size: 18px;
+    font-weight: 600;
     cursor: pointer;
-    list-style: none;
-  }
-  summary::-webkit-details-marker {
-    display: none;
-  }
-  summary::before,
-  summary::after {
-    content: '';
-    position: absolute;
-    right: 6px;
-    top: 31px;
-    width: 18px;
-    height: 3px;
-    background: var(--color-merah);
-  }
-  summary::after {
-    transform: rotate(90deg);
-  }
-  [open] summary::after {
-    display: none;
   }
   details p {
-    padding: 0 44px 22px 0;
-    max-width: 64ch;
+    margin: 8px 0 4px;
+    max-width: 68ch;
+    color: var(--color-isi);
     white-space: pre-line;
   }
-  @media (max-width: 860px) {
-    .isi {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  a {
+    display: block;
+    padding: 17px 0;
+    border-top: 1px solid var(--color-garis);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  a:hover {
+    color: var(--color-aksen);
   }
 </style>

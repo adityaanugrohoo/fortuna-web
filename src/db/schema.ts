@@ -84,6 +84,15 @@ export const clients = sqliteTable('clients', {
   ...kelola,
 });
 
+/** Alat yang biasa diuji per bidang usaha, tampil di beranda. */
+export const industries = sqliteTable('industries', {
+  id: id(),
+  name: text().notNull(),
+  items: text({ mode: 'json' }).$type<string[]>().notNull(),
+  sort: integer().notNull().default(0),
+  ...kelola,
+});
+
 export const statusPenawaran = ['baru', 'dihubungi', 'selesai'] as const;
 
 export const quoteRequests = sqliteTable(

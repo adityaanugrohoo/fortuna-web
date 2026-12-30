@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Db } from '../../db';
-import { articles, clients, equipment, faqs, gallery, quoteRequests, services } from '../../db/schema';
+import { articles, clients, equipment, faqs, gallery, industries, quoteRequests, services } from '../../db/schema';
 
 export const BATAS_GAMBAR = 5 * 1024 * 1024;
 
@@ -80,6 +80,7 @@ type TabelKelola =
   | typeof services
   | typeof equipment
   | typeof clients
+  | typeof industries
   | typeof quoteRequests
   | typeof gallery
   | typeof faqs

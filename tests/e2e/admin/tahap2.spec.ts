@@ -80,3 +80,20 @@ test('artikel: draf, terbit, XSS, dan tinjauan dasar hukum', async ({ page }) =>
   await page.goto('/artikel');
   await expect(page.getByRole('link', { name: 'Artikel Uji' })).toBeVisible();
 });
+
+test('bidang usaha: tambah, tampil di beranda, lalu diarsipkan', async ({ page }) => {
+  await page.goto('/admin/usaha/baru');
+  await page.getByLabel('Nama bidang usaha').fill('Rumah <b>sakit</b> uji');
+  await page.getByLabel('Alat yang biasa diuji, satu per baris').fill('Genset\n\nPenyalur petir');
+  await simpan(page);
+  await expect(page.getByRole('status')).toHaveText('Data baru tersimpan.');
+  const edit = page.url();
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Rumah <b>sakit</b> uji' })).toBeVisible();
+  await expect(page.getByText('Genset dan penyalur petir')).toBeVisible();
+  await page.goto(edit);
+  await page.getByRole('button', { name: 'Arsipkan' }).click();
+  await expect(page.getByRole('status')).toContainText('diarsipkan');
+  await page.goto('/');
+  await expect(page.getByText('Genset dan penyalur petir')).toHaveCount(0);
+});

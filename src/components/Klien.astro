@@ -4,9 +4,9 @@ interface Props {
 }
 ---
 
-<section class="band" id="klien">
-  <div class="w">
-    <h2>Klien kami</h2>
+<section id="klien" aria-label="Klien">
+  <div class="w isi">
+    <p>Sebagian perusahaan yang telah menjadi klien kami</p>
     <ul>
       {
         Astro.props.klien.map((k) => (
@@ -31,25 +31,45 @@ interface Props {
 </section>
 
 <style>
+  section {
+    border-bottom: 1px solid var(--color-garis);
+  }
+  .isi {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px 48px;
+    padding-block: 36px;
+  }
+  p {
+    flex: 1 1 220px;
+    font-size: 20px;
+    line-height: 1.35;
+  }
   ul {
+    flex: 3 1 480px;
+    min-width: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 16px;
-    margin-top: 36px;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 14px;
   }
   li {
     display: grid;
     place-items: center;
-    min-height: 96px;
-    padding: 14px;
-    border: 1px solid #c9c8dc;
-    border-radius: 4px;
-    font-weight: 650;
+    min-height: 68px;
+    padding: 8px 10px;
+    background: var(--color-latar);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
     text-align: center;
+    overflow-wrap: anywhere;
   }
   img {
-    max-height: 64px;
     width: auto;
+    max-height: 52px;
     object-fit: contain;
+    /* latar putih pada berkas logo menyatu dengan kotaknya */
+    mix-blend-mode: multiply;
   }
 </style>

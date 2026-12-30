@@ -9,6 +9,7 @@ const { situs } = Astro.props;
 const path = Astro.url.pathname;
 const menu = [
   { href: '/layanan', label: 'Layanan', tampil: true },
+  { href: '/#usaha', label: 'Bidang usaha', tampil: situs.adaUsaha },
   { href: '/#alur', label: 'Alur kerja', tampil: true },
   { href: '/#legalitas', label: 'Legalitas', tampil: Boolean(situs.profil) },
   { href: '/#tanya', label: 'Tanya jawab', tampil: situs.adaTanya },

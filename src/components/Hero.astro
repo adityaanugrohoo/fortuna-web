@@ -1,82 +1,72 @@
 ---
-import { pesanUmum, waHref } from '../lib/kontak';
-import Adegan from './Adegan.astro';
-
-interface Props {
-  whatsapp: string;
-}
+// Gambar teknik dari referensi/index.html.
 ---
 
-<section class="hero">
-  <div class="w teks">
-    <h1>Alat Anda kami uji, <span class="whitespace-nowrap">SILO-nya</span> kami urus.</h1>
+<section class="w hero">
+  <div class="teks">
+    <h1>Riksa uji dan pengurusan SILO untuk industri Indonesia</h1>
     <p>
-      Riksa uji K3 untuk alat angkat, mesin produksi, instalasi listrik, dan penyalur petir di seluruh
-      Indonesia.
+      Kami memeriksa, menguji, dan mengurus dokumen kelayakan alat angkat, mesin produksi, instalasi listrik,
+      serta penyalur petir.
     </p>
     <div class="ajakan">
-      <a class="btn m" href="#penawaran">Minta penawaran</a>
-      <a class="btn g" href={waHref(Astro.props.whatsapp, pesanUmum)}>Chat WhatsApp</a>
+      <a class="btn" href="#penawaran">Pilih alat Anda</a>
+      <a class="btn g" href="#layanan">Lihat layanan</a>
     </div>
   </div>
-  <div class="adegan" id="adegan"><Adegan /></div>
+  <div class="gambar">
+    <svg viewBox="0 0 760 600" role="img" aria-label="Gambar teknik mobile crane dengan titik pemeriksaan: tali baja, hook, boom, silinder hidrolik, dan outrigger">
+    <g stroke="#e4e6f8" stroke-width="1"><path d="M40 40V540M120 40V540M200 40V540M280 40V540M360 40V540M440 40V540M520 40V540M600 40V540M680 40V540M40 60H720M40 140H720M40 220H720M40 300H720M40 380H720M40 460H720"></path></g>
+    <g fill="#fff" stroke="var(--color-biru)" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M556 396 236 96l18-20 338 296Z"></path><path d="M470 315 246 104M530 355 262 100" fill="none" stroke-width="1.5"></path><path d="M400 250l14-15M322 177l13-14" fill="none"></path>
+    <path d="M478 414 440 288l12-4 42 126Z" fill="#dfe1fa"></path>
+    <path d="M430 440v-44h176l34 18v26Z"></path><path d="M590 396h16l34 18v26h-50Z" fill="var(--color-biru)"></path><path d="M430 440v-58h42v58Z" fill="#dfe1fa"></path>
+    <path d="M250 480v-52q0-10 10-12l52-6v70Z"></path><path d="M260 426h32v22h-34Z" fill="#dfe1fa"></path>
+    <path d="M312 440h356v36H312Z"></path><path d="M250 470h418v12H250Z"></path>
+    <path d="M330 482v34M352 482v34M632 482v34M654 482v34" fill="none"></path><path d="M316 516h50v8h-50ZM618 516h50v8h-50Z" fill="var(--color-biru)"></path>
+    <circle cx="286" cy="494" r="28"></circle><circle cx="404" cy="494" r="28"></circle><circle cx="468" cy="494" r="28"></circle><circle cx="532" cy="494" r="28"></circle><circle cx="594" cy="494" r="28"></circle>
+    <g fill="#dfe1fa"><circle cx="286" cy="494" r="12"></circle><circle cx="404" cy="494" r="12"></circle><circle cx="468" cy="494" r="12"></circle><circle cx="532" cy="494" r="12"></circle><circle cx="594" cy="494" r="12"></circle></g>
+    <circle cx="244" cy="86" r="11"></circle><path d="M233 88V288M240 96V288" fill="none" stroke-width="1.8"></path><path d="M222 288h30v26h-30Z" fill="var(--color-biru)"></path><path d="M237 314v14q0 16-15 13" fill="none" stroke-width="4" stroke-linecap="round"></path>
+    </g>
+    <path d="M20 524H740" stroke="var(--color-biru)" stroke-width="2.5"></path>
+    <g stroke="var(--color-aksen)" stroke-width="1.3" fill="none"><path d="M237 540v40M535 540v40M237 568H535M245 563l-8 5 8 5M527 563l8 5-8 5"></path><path d="M60 86v438M55 94l5-8 5 8M55 516l5 8 5-8M50 86h170"></path></g>
+    <g stroke="var(--color-aksen)" stroke-width="1.5" fill="var(--color-aksen)"><path d="M233 200H150M222 304H150M372 210l70-60M462 340l130-90M654 506l34-90" fill="none"></path><circle cx="233" cy="200" r="4.5"></circle><circle cx="226" cy="304" r="4.5"></circle><circle cx="372" cy="210" r="4.5"></circle><circle cx="462" cy="340" r="4.5"></circle><circle cx="654" cy="506" r="4.5"></circle></g>
+    <g fill="var(--color-biru)" font-size="17" font-weight="600"><text x="78" y="205">Tali baja</text><text x="104" y="309">Hook</text><text x="448" y="148">Struktur boom</text><text x="598" y="254">Silinder hidrolik</text><text x="650" y="406">Outrigger</text></g>
+    <g fill="var(--color-aksen)" font-size="16" font-weight="500"><text x="334" y="590">Radius kerja</text><text x="70" y="420">Tinggi angkat</text></g>
+    </svg>
+  </div>
 </section>
 
 <style>
   .hero {
-    background: var(--color-kuning);
-    overflow: clip;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 32px 48px;
+    padding-block: clamp(32px, 4vw, 56px);
   }
   .teks {
-    padding-top: clamp(28px, 4.5vw, 60px);
-    position: relative;
-    z-index: 2;
-    pointer-events: none;
+    flex: 1 1 400px;
+    min-width: 0;
   }
-  .teks > * {
-    max-width: 690px;
-    pointer-events: auto;
-  }
-  .teks p {
+  p {
+    margin: 22px 0 30px;
+    max-width: 46ch;
     font-size: 19px;
-    margin: 20px 0 26px;
-    max-width: 520px;
+    color: var(--color-isi);
   }
   .ajakan {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
   }
-  .adegan {
-    margin-top: 14px;
-    overflow: auto hidden;
-    scrollbar-width: none;
+  .gambar {
+    flex: 1.35 1 440px;
+    min-width: 0;
   }
-  .adegan :global(svg) {
-    min-width: 1060px;
-  }
-  .adegan :global(g[data-k]) {
-    cursor: pointer;
-  }
-  .adegan :global(g[data-k]:hover .tag path) {
-    stroke: var(--color-merah);
-    stroke-width: 3;
-  }
-  .adegan :global(.on .tag path) {
-    fill: var(--color-merah);
-    stroke: var(--color-merah);
-  }
-  .adegan :global(.on .tag text) {
-    fill: #fff;
-  }
-  @media (min-width: 1000px) {
-    .adegan {
-      margin-top: -175px;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .adegan {
-      scroll-behavior: smooth;
-    }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 </style>

@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, getTableColumns, isNotNull, isNull, or } from 'drizzle-orm';
 import type { Db } from '../db';
-import { articles, clients, equipment, faqs, gallery, services, settings } from '../db/schema';
+import { articles, clients, equipment, faqs, gallery, industries, services, settings } from '../db/schema';
 
 /** Dipakai bila D1 gagal, supaya pengunjung tetap bisa menghubungi perusahaan. */
 export const kontakCadangan = {
@@ -39,7 +39,7 @@ const pilihKartuArtikel = {
 /** Data yang dibutuhkan header dan footer di setiap halaman. */
 export async function ambilSitus(db: Db) {
   try {
-    const [[pengaturan], layanan, galeri, artikel, tanya, alat] = await db.batch([
+    const [[pengaturan], layanan, galeri, artikel, tanya, usaha, alat] = await db.batch([
       db.select().from(settings).limit(1),
       db
         .select({ id: services.id, slug: services.slug, name: services.name, items: services.items })
@@ -49,6 +49,7 @@ export async function ambilSitus(db: Db) {
       db.select({ id: gallery.id }).from(gallery).where(isNull(gallery.archivedAt)).limit(1),
       db.select({ id: articles.id }).from(articles).where(artikelTampil).limit(1),
       db.select({ id: faqs.id }).from(faqs).where(isNull(faqs.archivedAt)).limit(1),
+      db.select({ id: industries.id }).from(industries).where(isNull(industries.archivedAt)).limit(1),
       db
         .select({ serviceId: equipment.serviceId, name: equipment.name })
         .from(equipment)
@@ -68,16 +69,26 @@ export async function ambilSitus(db: Db) {
       adaGaleri: galeri.length > 0,
       adaArtikel: artikel.length > 0,
       adaTanya: tanya.length > 0,
+      adaUsaha: usaha.length > 0,
     };
   } catch (error) {
     console.error('Gagal membaca data situs dari D1', error);
-    return { kontak: kontakCadangan, profil: null, layanan: [], pilihanAlat: [], adaGaleri: false, adaArtikel: false, adaTanya: false };
+    return {
+      kontak: kontakCadangan,
+      profil: null,
+      layanan: [],
+      pilihanAlat: [],
+      adaGaleri: false,
+      adaArtikel: false,
+      adaTanya: false,
+      adaUsaha: false,
+    };
   }
 }
 export type Situs = Awaited<ReturnType<typeof ambilSitus>>;
 
 export async function ambilBeranda(db: Db) {
-  const [alat, layanan, klien, tanya] = await db.batch([
+  const [alat, layanan, klien, tanya, usaha, panduan] = await db.batch([
     db
       .select(getTableColumns(equipment))
       .from(equipment)
@@ -87,8 +98,10 @@ export async function ambilBeranda(db: Db) {
     db.select(pilihLayanan).from(services).where(layananTampil).orderBy(asc(services.sort)),
     db.select().from(clients).where(isNull(clients.archivedAt)).orderBy(asc(clients.sort), asc(clients.name)),
     db.select().from(faqs).where(isNull(faqs.archivedAt)).orderBy(asc(faqs.sort)),
+    db.select().from(industries).where(isNull(industries.archivedAt)).orderBy(asc(industries.sort), asc(industries.id)),
+    db.select(pilihKartuArtikel).from(articles).where(artikelTampil).orderBy(desc(articles.publishedAt)).limit(3),
   ]);
-  return { alat, layanan, klien, tanya };
+  return { alat, layanan, klien, tanya, usaha, panduan };
 }
 
 export const ambilLayanan = (db: Db) =>

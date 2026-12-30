@@ -8,9 +8,10 @@ let lokal: Awaited<ReturnType<typeof siapkanLokal>>;
 beforeAll(async () => void (lokal = await siapkanLokal()));
 afterAll(() => lokal?.tutup());
 
-test('beranda berisi alat, layanan, dan tanya jawab, tanpa klien karangan', async () => {
+test('beranda berisi alat, layanan, tanya jawab, dan bidang usaha, tanpa klien atau panduan karangan', async () => {
   const b = await ambilBeranda(lokal.db);
   expect([b.alat.length, b.layanan.length, b.tanya.length, b.klien.length]).toEqual([6, 4, 5, 0]);
+  expect([b.usaha.length, b.panduan.length]).toEqual([5, 0]);
 });
 
 test('dasar hukum layanan baru keluar setelah ditinjau Ahli K3', async () => {
@@ -36,6 +37,7 @@ test('hanya artikel terbit yang tampil, dan yang menyebut hukum harus ditinjau',
     { ...dasar, slug: 'hukum-ok', status: 'terbit', mentionsLaw: true, legalReviewedAt: new Date() },
   ]);
   expect((await ambilDaftarArtikel(lokal.db)).map((a) => a.slug).sort()).toEqual(['hukum-ok', 'terbit']);
+  expect((await ambilBeranda(lokal.db)).panduan.map((a) => a.slug).sort()).toEqual(['hukum-ok', 'terbit']);
   for (const s of ['draf', 'arsip', 'hukum']) expect(await ambilArtikel(lokal.db, s)).toBeNull();
   expect(await ambilArtikel(lokal.db, 'terbit')).not.toBeNull();
 });

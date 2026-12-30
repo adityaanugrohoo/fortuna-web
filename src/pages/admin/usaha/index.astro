@@ -1,0 +1,24 @@
+---
+import { asc } from 'drizzle-orm';
+import Daftar from '../../../components/admin/Daftar.astro';
+import { industries } from '../../../db/schema';
+import Admin from '../../../layouts/Admin.astro';
+import { gabung } from '../../../lib/kontak';
+import { db } from '../../../lib/situs';
+
+const usaha = await db().select().from(industries).orderBy(asc(industries.sort), asc(industries.id));
+---
+
+<Admin judul="Bidang usaha">
+  <a slot="aksi" class="btn" href="/admin/usaha/baru">Tambah bidang usaha</a>
+  <p class="mb-5 text-redup">Tampil di beranda sebagai daftar alat yang biasa diuji di tiap bidang usaha.</p>
+  <Daftar
+    baris={usaha.map((u) => ({
+      href: `/admin/usaha/${u.id}`,
+      judul: u.name,
+      ket: gabung(u.items),
+      arsip: Boolean(u.archivedAt),
+    }))}
+    kosong="Belum ada bidang usaha. Bagian ini di beranda disembunyikan sampai ada isinya."
+  />
+</Admin>

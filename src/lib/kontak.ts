@@ -2,6 +2,13 @@
 export const formatWhatsapp = (nomor: string) =>
   nomor.replace(/^62/, '0').replace(/(\d{4})(?=\d)/g, '$1 ');
 
+/** ["Tower crane", "Genset", "Hoist"] → "Tower crane, genset, dan hoist". Singkatan seperti "AC" tetap besar. */
+export function gabung(items: string[]) {
+  const kata = items.map((x, i) => (i && /^\p{Lu}(?!\p{Lu})/u.test(x) ? x[0].toLowerCase() + x.slice(1) : x));
+  if (kata.length < 3) return kata.join(' dan ');
+  return `${kata.slice(0, -1).join(', ')}, dan ${kata.at(-1)}`;
+}
+
 /** (021) 56924109 → tel:+622156924109 */
 export const telHref = (telepon: string) => 'tel:' + telepon.replace(/\D/g, '').replace(/^0/, '+62');
 

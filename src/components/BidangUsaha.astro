@@ -1,0 +1,53 @@
+---
+import { gabung } from '../lib/kontak';
+
+interface Props {
+  usaha: { name: string; items: string[] }[];
+}
+---
+
+<section class="w band" id="usaha">
+  <h2>Yang biasa diuji di bidang usaha Anda</h2>
+  <div>
+    {
+      Astro.props.usaha.map((u) => (
+        <div class="baris">
+          <h3>{u.name}</h3>
+          <p>{gabung(u.items)}</p>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  h2 {
+    margin-bottom: 32px;
+    max-width: 24ch;
+    line-height: 1.08;
+  }
+  .baris {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 40px;
+    padding: 20px 0;
+    border-top: 1px solid var(--color-garis);
+  }
+  .baris:first-child {
+    border-top: 2px solid var(--color-biru);
+  }
+  .baris:last-child {
+    border-bottom: 2px solid var(--color-biru);
+  }
+  h3 {
+    flex: 1 1 240px;
+    font-size: 23px;
+    line-height: 1.25;
+  }
+  p {
+    flex: 2.4 1 420px;
+    min-width: 0;
+    font-size: 18px;
+    color: var(--color-isi);
+  }
+</style>

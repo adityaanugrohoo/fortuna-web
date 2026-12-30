@@ -62,17 +62,13 @@ test('data yang belum ada tidak tampil di publik', async ({ page }) => {
   }
 });
 
-test('pilih alat dengan keyboard dan klik ilustrasi', async ({ page }) => {
+test('pilih alat dengan keyboard', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Mobile crane' })).toBeVisible();
   await page.getByRole('radio', { name: 'Mobile crane' }).focus();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('heading', { name: 'Tower crane' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Mobile crane' })).toBeHidden();
-  await expect(page.locator('g[data-k=tower]')).toHaveClass(/on/);
-  await page.locator('g[data-k=genset] .tag').click();
-  await expect(page.getByRole('radio', { name: 'Genset' })).toBeChecked();
-  await expect(page.getByRole('heading', { name: 'Genset' })).toBeVisible();
 });
 
 test.describe('tanpa JavaScript', () => {
