@@ -44,6 +44,10 @@ Belum ada resource online. Jangan memakai `--remote` atau `wrangler deploy` sebe
 
 `npm run dev`, lalu buka http://localhost:4321/admin. Login tiruan memakai `DEV_ADMIN_EMAIL` dari `.dev.vars` dan hanya ada di dev server. Pada hasil build, kodenya tidak ikut (diperiksa oleh `tests/e2e/akses.spec.ts`), jadi `npm run preview` selalu menolak `/admin`.
 
+Beranda memakai data dari menu admin: Klien (logo), Bidang usaha, Layanan (juga menjadi isi pemilih alat), dan Artikel (tiga terbaru menjadi Panduan). Bagian yang datanya kosong tidak tampil.
+
+Satu permintaan penawaran bisa berisi banyak alat (`quote_requests.items`). Kolom `equipment` dan `units` berisi ringkasannya untuk pencarian dan daftar.
+
 Hapus berarti arsip. Dasar hukum layanan dan artikel yang menyebut peraturan tidak tampil sampai ditandai sudah ditinjau Ahli K3.
 
 ## Sebelum online
@@ -66,4 +70,4 @@ Simpan rahasia lokal di `.dev.vars` (contohnya ada di `.dev.vars.example`, beris
 - TypeScript tetap di v6 karena `@astrojs/check` belum mendukung v7.
 - Jangan jalankan `npm audit fix --force`: perintah itu menurunkan Astro ke versi lama.
 
-Folder `referensi/` berisi contoh desain dan tidak ikut di-build.
+Folder `referensi/` berisi contoh desain dan logo asli. `backup/` berisi salinan database dan gambar lokal beserta cara mengembalikannya. Keduanya tidak ikut di-build, dan isi `backup/` tidak masuk Git.

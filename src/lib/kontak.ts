@@ -15,8 +15,6 @@ export const telHref = (telepon: string) => 'tel:' + telepon.replace(/\D/g, '').
 export const waHref = (nomor: string, pesan?: string) =>
   `https://wa.me/${nomor}` + (pesan ? `?text=${encodeURIComponent(pesan)}` : '');
 
-export const pesanUmum = 'Halo, saya ingin bertanya tentang riksa uji K3.';
-
 interface Alamat {
   street: string | null;
   city: string | null;

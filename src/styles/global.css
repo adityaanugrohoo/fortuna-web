@@ -21,13 +21,6 @@
   --color-panel: #e4e6fb; /* latar "Permintaan Anda" */
   --color-pudar: #d6d9fb; /* teks kedua di atas biru */
   --color-bingkai: #6f75c4; /* garis isian, kontras 3:1 di atas putih */
-
-  /* Nama lama, dihapus setelah semua komponen berganti desain */
-  --color-kuning: #eff0fc;
-  --color-merah: #1117a3;
-  --color-merah-tua: #0b0f70;
-  --color-beton: #eff0fc;
-  --color-redup: #3f4480;
 }
 
 @layer base {
