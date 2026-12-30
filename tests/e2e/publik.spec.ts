@@ -109,6 +109,6 @@ test('tidak ada permintaan ke luar dan tidak ada galat di konsol', async ({ page
   page.on('console', (m) => m.type() === 'error' && masalah.push(m.text()));
   page.on('pageerror', (e) => masalah.push(e.message));
   for (const url of halaman) await page.goto(url);
-  expect(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('780 40px Archivo')))).toBe(true);
+  expect(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('600 40px "Hanken Grotesk"')))).toBe(true);
   expect(masalah).toEqual([]);
 });

@@ -1,4 +1,5 @@
 ---
+import logo from '../assets/logo-fpi-biru.png';
 import type { Situs } from '../lib/situs';
 
 interface Props {
@@ -8,10 +9,9 @@ const { situs } = Astro.props;
 const path = Astro.url.pathname;
 const menu = [
   { href: '/layanan', label: 'Layanan', tampil: true },
-  { href: '/tentang', label: 'Tentang', tampil: true },
-  { href: '/galeri', label: 'Galeri', tampil: situs.adaGaleri },
-  { href: '/artikel', label: 'Artikel', tampil: situs.adaArtikel },
-  { href: '/kontak', label: 'Kontak', tampil: true },
+  { href: '/#alur', label: 'Alur kerja', tampil: true },
+  { href: '/#legalitas', label: 'Legalitas', tampil: Boolean(situs.profil) },
+  { href: '/#tanya', label: 'Tanya jawab', tampil: situs.adaTanya },
 ].filter((m) => m.tampil);
 const aktif = (href: string) => (path === href || path.startsWith(href + '/') ? 'page' : undefined);
 const penawaran = path === '/' ? '#penawaran' : '/kontak#penawaran';
@@ -19,12 +19,7 @@ const penawaran = path === '/' ? '#penawaran' : '/kontak#penawaran';
 
 <header>
   <div class="w isi">
-    <a class="logo" href="/">
-      <svg width="36" height="40" viewBox="0 0 36 40" aria-hidden="true">
-        <path d="M18 3 33 11.500v17L18 37 3 28.500v-17Z" fill="none" stroke="#1b1e8f" stroke-width="5"></path>
-      </svg>
-      <span>Fortuna<br />Prima Insani</span>
-    </a>
+    <a class="logo" href="/"><img src={logo.src} alt="Fortuna Prima Insani" width="182" height="48" /></a>
     <nav class="lebar" aria-label="Utama">
       {menu.map((m) => <a href={m.href} aria-current={aktif(m.href)}>{m.label}</a>)}
     </nav>
@@ -41,46 +36,42 @@ const penawaran = path === '/' ? '#penawaran' : '/kontak#penawaran';
 
 <style>
   header {
-    position: sticky;
-    top: 0;
+    position: relative;
     z-index: 9;
-    background: var(--color-kuning);
+    background: #fff;
+    border-bottom: 1px solid var(--color-garis);
   }
   .isi {
     display: flex;
     align-items: center;
-    gap: 30px;
-    min-height: 76px;
+    gap: 32px;
+    padding-block: 16px;
   }
   .logo {
-    display: flex;
-    gap: 11px;
-    align-items: center;
     margin-right: auto;
-    font-size: 17px;
-    font-weight: 800;
-    font-stretch: 112%;
-    line-height: 1.05;
-    white-space: nowrap;
+  }
+  img {
+    width: 182px;
+    height: 48px;
   }
   .lebar {
     display: flex;
     gap: 28px;
   }
   nav a {
-    padding: 12px 0;
-    font-weight: 600;
+    padding: 10px 0;
+    font-weight: 500;
   }
-  nav a:hover,
+  nav a:hover {
+    color: var(--color-aksen);
+  }
   nav a[aria-current] {
     text-decoration: underline;
     text-underline-offset: 6px;
     text-decoration-thickness: 2px;
   }
   .ajakan {
-    min-height: 46px;
-    padding: 8px 20px;
-    font-size: 16px;
+    padding: 10px 21px;
     white-space: nowrap;
   }
   .sempit {
@@ -89,12 +80,11 @@ const penawaran = path === '/' ? '#penawaran' : '/kontak#penawaran';
   summary {
     display: flex;
     align-items: center;
-    min-height: 46px;
-    padding: 8px 14px;
-    border: 2px solid var(--color-tua);
-    border-radius: 4px;
-    font-weight: 700;
+    min-height: 44px;
+    padding: 8px 18px;
+    border: 1px solid var(--color-biru);
     font-size: 16px;
+    font-weight: 600;
     cursor: pointer;
     list-style: none;
   }
@@ -105,29 +95,28 @@ const penawaran = path === '/' ? '#penawaran' : '/kontak#penawaran';
     position: absolute;
     inset: 100% 0 auto;
     display: grid;
-    padding-block: 6px 18px;
-    background: var(--color-kuning);
-    border-block: 2px solid var(--color-tua);
+    padding-bottom: 12px;
+    background: #fff;
+    border-bottom: 1px solid var(--color-garis);
   }
   .sempit nav a {
-    padding: 13px 0;
-    font-size: 19px;
+    border-top: 1px solid var(--color-garis);
   }
-  @media (max-width: 860px) {
-    .isi {
-      min-height: 66px;
-      gap: 12px;
-    }
-    .lebar {
+  @media (max-width: 820px) {
+    .lebar,
+    .ajakan {
       display: none;
     }
     .sempit {
       display: block;
     }
   }
-  @media (max-width: 480px) {
-    .ajakan {
-      display: none;
-    }
-  }
 </style>
+
+<script>
+  // Tautan ke bagian di halaman yang sama tidak memuat ulang, jadi menunya ditutup di sini.
+  const menu = document.querySelector<HTMLDetailsElement>('header details');
+  menu?.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) menu.open = false;
+  });
+</script>

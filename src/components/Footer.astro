@@ -1,4 +1,5 @@
 ---
+import logo from '../assets/logo-fpi-putih.png';
 import { formatAlamat, formatWhatsapp, telHref, waHref } from '../lib/kontak';
 import type { Situs } from '../lib/situs';
 
@@ -7,32 +8,29 @@ interface Props {
 }
 const { kontak, layanan, adaGaleri, adaArtikel } = Astro.props.situs;
 const alamat = formatAlamat(kontak);
+const tautan = [
+  ...layanan.map((l) => ({ href: `/layanan/${l.slug}`, label: l.name })),
+  { href: '/tentang', label: 'Tentang' },
+  ...(adaGaleri ? [{ href: '/galeri', label: 'Galeri' }] : []),
+  ...(adaArtikel ? [{ href: '/artikel', label: 'Artikel' }] : []),
+  { href: '/kontak', label: 'Kontak' },
+  { href: '/kebijakan-privasi', label: 'Kebijakan privasi' },
+];
 ---
 
 <footer>
   <div class="w isi">
     <div class="identitas">
-      <p class="nama">{kontak.companyName}</p>
+      <img src={logo.src} alt="Fortuna Prima Insani" width="182" height="48" loading="lazy" />
       {alamat && <p>{alamat}</p>}
-      <ul>
-        <li><a href={waHref(kontak.whatsapp)}>WhatsApp {formatWhatsapp(kontak.whatsapp)}</a></li>
-        {kontak.phone && <li><a href={telHref(kontak.phone)}>Telepon {kontak.phone}</a></li>}
-        {kontak.email && <li><a href={`mailto:${kontak.email}`}>{kontak.email}</a></li>}
-      </ul>
     </div>
-    <nav aria-label="Layanan">
-      <ul>
-        {layanan.map((l) => <li><a href={`/layanan/${l.slug}`}>{l.name}</a></li>)}
-      </ul>
-    </nav>
-    <nav aria-label="Perusahaan">
-      <ul>
-        <li><a href="/tentang">Tentang</a></li>
-        {adaGaleri && <li><a href="/galeri">Galeri</a></li>}
-        {adaArtikel && <li><a href="/artikel">Artikel</a></li>}
-        <li><a href="/kontak">Kontak</a></li>
-        <li><a href="/kebijakan-privasi">Kebijakan privasi</a></li>
-      </ul>
+    <ul class="kontak">
+      <li><a href={waHref(kontak.whatsapp)}>WhatsApp {formatWhatsapp(kontak.whatsapp)}</a></li>
+      {kontak.phone && <li><a href={telHref(kontak.phone)}>Telepon {kontak.phone}</a></li>}
+      {kontak.email && <li><a href={`mailto:${kontak.email}`}>{kontak.email}</a></li>}
+    </ul>
+    <nav aria-label="Halaman">
+      {tautan.map((t) => <a href={t.href}>{t.label}</a>)}
     </nav>
     <small>© {new Date().getFullYear()} {kontak.companyName}</small>
   </div>
@@ -42,48 +40,55 @@ const alamat = formatAlamat(kontak);
   footer {
     background: var(--color-tua);
     color: #fff;
-    padding-block: 48px 40px;
   }
   footer :focus-visible {
-    outline-color: var(--color-kuning);
+    outline-color: #fff;
   }
   .isi {
-    display: grid;
-    grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr);
-    gap: 32px 48px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px 64px;
+    padding-block: 48px 36px;
   }
-  .nama {
-    font-size: 21px;
-    font-weight: 700;
-    line-height: 1.2;
+  .identitas {
+    flex: 2 1 340px;
+    min-width: 0;
   }
-  .nama + p {
-    margin-top: 10px;
-    max-width: 44ch;
+  img {
+    width: 182px;
+    height: 48px;
   }
-  .identitas ul {
-    margin-top: 12px;
+  .identitas p {
+    margin-top: 18px;
+    max-width: 52ch;
+  }
+  .kontak {
+    flex: 1 1 260px;
+    min-width: 0;
   }
   a {
     display: inline-block;
-    padding: 8px 0;
+    padding: 3px 0;
     overflow-wrap: anywhere;
   }
   a:hover {
     text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  nav {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-bingkai);
+  }
+  nav a {
+    padding: 8px 0;
   }
   small {
-    grid-column: 1 / -1;
-    font-size: 14px;
-    color: #c3c4ee;
-  }
-  @media (max-width: 760px) {
-    .isi {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 32px 24px;
-    }
-    .identitas {
-      grid-column: 1 / -1;
-    }
+    flex: 1 1 100%;
+    font-size: 15px;
+    color: var(--color-pudar);
   }
 </style>

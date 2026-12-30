@@ -1,5 +1,5 @@
 ---
-import fontUrl from '@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2?url';
+import fontUrl from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
 import { pesanAdmin } from '../lib/admin/form';
 import '../styles/global.css';
 
@@ -31,7 +31,7 @@ const pesan = pesanAdmin[Astro.url.searchParams.get('pesan') ?? ''];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>{judul} | Admin Fortuna</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
   </head>
   <body class="admin">

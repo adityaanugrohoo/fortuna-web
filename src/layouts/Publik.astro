@@ -1,5 +1,5 @@
 ---
-import fontUrl from '@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2?url';
+import fontUrl from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { situs as ambilSitus } from '../lib/situs';
@@ -39,8 +39,8 @@ const og = gambar ?? { src: '/og.png', lebar: 1200, tinggi: 630, alt: 'PT. Fortu
     {og.alt && <meta property="og:image:alt" content={og.alt} />}
     <meta name="twitter:card" content="summary_large_image" />
     <slot name="kepala" />
-    <meta name="theme-color" content="#ffc21a" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
