@@ -1,0 +1,65 @@
+---
+import { konsultasiHref } from '../lib/kontak';
+import { situs } from '../lib/situs';
+
+const { kontak } = await situs(Astro.locals);
+
+// Jasa konsultan K3 butuh penunjukan Kemnaker tersendiri. Isi bagian ini sebatas tanya jawab sebelum riksa uji.
+const topik = [
+  ['Alat yang perlu diperiksa', 'Sebutkan jenis, kapasitas, dan jumlahnya. Kami bantu memilah mana yang perlu riksa uji.'],
+  ['Dokumen yang perlu disiapkan', 'Apa yang sudah ada, apa yang kurang, dan mana yang sebaiknya dilengkapi dulu.'],
+  ['Urutan pengurusan SILO', 'Gambaran tahapnya, mulai dari pemeriksaan alat sampai pengurusan dokumen.'],
+  ['Pengaturan jadwal', 'Cara membagi pemeriksaan bila alat Anda banyak atau tersebar di beberapa lokasi.'],
+];
+---
+
+<section class="bg-latar" id="konsultasi">
+  <div class="w band isi">
+    <div class="ajakan">
+      <h2>Konsultasi K3 gratis sebelum riksa uji</h2>
+      <p>Belum yakin alat mana yang perlu diperiksa, atau dokumen apa yang kurang? Tanyakan dulu lewat WhatsApp, tanpa biaya.</p>
+      <a class="btn" href={konsultasiHref(kontak.whatsapp)} target="_blank" rel="noopener">Tanya lewat WhatsApp</a>
+    </div>
+    <dl>
+      {topik.map(([judul, isi]) => <div><dt>{judul}</dt><dd>{isi}</dd></div>)}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .isi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px 64px;
+  }
+  .ajakan {
+    flex: 1 1 300px;
+    min-width: 0;
+  }
+  .ajakan p {
+    margin: 16px 0 28px;
+    max-width: 48ch;
+  }
+  dl {
+    flex: 2 1 460px;
+    min-width: 0;
+  }
+  dl div {
+    padding: 18px 0;
+    border-top: 1px solid var(--color-garis);
+  }
+  dl div:last-child {
+    border-bottom: 1px solid var(--color-garis);
+  }
+  dt {
+    font-size: 20px;
+    font-weight: 600;
+  }
+  p,
+  dd {
+    color: var(--color-isi);
+  }
+  dd {
+    margin-top: 4px;
+  }
+</style>

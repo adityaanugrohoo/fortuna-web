@@ -105,6 +105,14 @@ test('data perusahaan hanya ada di footer, jumlah klien di bagian klien', async 
   await expect(page.locator('main')).not.toContainText('Jalan Emas No. 3');
 });
 
+test('beranda memuat bagian konsultasi tanpa klaim izin', async ({ page }) => {
+  await page.goto('/');
+  const bagian = page.locator('#konsultasi');
+  await expect(bagian.getByRole('heading', { name: 'Konsultasi K3 gratis sebelum riksa uji' })).toBeVisible();
+  await expect(bagian.getByRole('link', { name: 'Tanya lewat WhatsApp' })).toHaveAttribute('href', /^https:\/\/wa\.me\/62\d+\?text=/);
+  await expect(bagian).not.toContainText(/resmi|berizin|ditunjuk|PJK3/i);
+});
+
 test('kontak tampil rapi di kebijakan privasi', async ({ page }) => {
   await page.goto('/kebijakan-privasi');
   await expect(page.locator('main')).toContainText('lewat sales@fortunaprimainsani.com atau WhatsApp 0896 2018 2808.');

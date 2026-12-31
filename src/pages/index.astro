@@ -7,6 +7,7 @@ import DaftarFoto from '../components/DaftarFoto.astro';
 import Geser from '../components/Geser.astro';
 import Hero from '../components/Hero.astro';
 import Klien from '../components/Klien.astro';
+import Konsultasi from '../components/Konsultasi.astro';
 import PemilihAlat from '../components/PemilihAlat.astro';
 import SkemaBisnis from '../components/SkemaBisnis.astro';
 import Publik from '../layouts/Publik.astro';
@@ -22,7 +23,7 @@ const { profil } = data;
 
 <Publik
   title="Riksa Uji K3 dan Pengurusan SILO | PT. Fortuna Prima Insani"
-  description="Riksa uji K3 dan pengurusan SILO untuk alat angkat, mesin produksi, instalasi listrik, dan penyalur petir di seluruh Indonesia."
+  description="Riksa uji K3, pengurusan SILO, dan konsultasi K3 gratis untuk alat angkat, mesin produksi, instalasi listrik, dan penyalur petir di seluruh Indonesia."
 >
   <SkemaBisnis slot="kepala" situs={data} />
   <Hero />
@@ -56,4 +57,5 @@ const { profil } = data;
     )
   }
   {(tanya.length > 0 || panduan.length > 0) && <Faq tanya={tanya} panduan={panduan} />}
+  <Konsultasi />
 </Publik>
