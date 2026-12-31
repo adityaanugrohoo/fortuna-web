@@ -1,10 +1,16 @@
 ---
-/** Data terstruktur LocalBusiness. Hanya memuat data yang sudah diisi di Pengaturan. */
+/** Data terstruktur beranda: WebSite (nama situs di Google) dan LocalBusiness. Hanya memuat data yang sudah diisi di Pengaturan. */
 import type { Situs } from '../lib/konten';
-const { profil: p, layanan } = Astro.props.situs as Situs;
+const { profil: p, layanan, kontak } = Astro.props.situs as Situs;
 const url = new URL('/', Astro.site).href;
-const skema = p && {
-  '@context': 'https://schema.org',
+const website = {
+  '@type': 'WebSite',
+  '@id': `${url}#situs`,
+  name: kontak.companyName,
+  alternateName: kontak.companyName.replace(/^PT\.?\s+/i, ''),
+  url,
+};
+const bisnis = p && {
   '@type': 'LocalBusiness',
   '@id': `${url}#perusahaan`,
   name: p.companyName,
@@ -30,7 +36,7 @@ const skema = p && {
   })),
 };
 // "<" di-escape supaya isi dari database tidak bisa menutup tag script.
-const json = skema && JSON.stringify(skema).replaceAll('<', '\\u003c');
+const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': [website, bisnis].filter(Boolean) }).replaceAll('<', '\\u003c');
 ---
 
-{json && <script is:inline type="application/ld+json" set:html={json} />}
+<script is:inline type="application/ld+json" set:html={json} />

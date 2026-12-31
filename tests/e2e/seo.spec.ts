@@ -52,13 +52,20 @@ test('sitemap dan robots.txt', async ({ request }) => {
   expect(robots).toContain(`Sitemap: ${asal}/sitemap.xml`);
 });
 
-test('Open Graph dan LocalBusiness', async ({ page, request }) => {
+test('Open Graph, nama situs, dan LocalBusiness', async ({ page, request }) => {
   await page.goto('/');
   const meta = (p: string) => page.locator(`meta[property="${p}"]`).getAttribute('content');
   expect(await meta('og:title')).toBe(await page.title());
   const gambar = new URL((await meta('og:image'))!);
   expect((await request.get(gambar.pathname)).headers()['content-type']).toBe('image/png');
-  const skema = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  const { '@graph': data } = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  const cari = (jenis: string) => data.find((d: { '@type': string }) => d['@type'] === jenis);
+  expect(cari('WebSite'), 'nama situs di Google').toMatchObject({
+    name: 'PT. Fortuna Prima Insani',
+    alternateName: 'Fortuna Prima Insani',
+    url: `${asal}/`,
+  });
+  const skema = cari('LocalBusiness');
   expect(skema).toMatchObject({
     '@type': 'LocalBusiness',
     telephone: '+6289620182808',
