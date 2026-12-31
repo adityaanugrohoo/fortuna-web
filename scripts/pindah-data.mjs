@@ -7,6 +7,7 @@ import { execFile } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { promisify } from 'node:util';
 import { getPlatformProxy } from 'wrangler';
+import konfigurasi from '../astro.config.mjs';
 
 const TABEL = ['settings', 'services', 'equipment', 'clients', 'industries', 'gallery', 'faqs', 'articles'];
 const KERJA = '.wrangler/pindah';
@@ -49,8 +50,12 @@ for (const kunci of gambar) {
 await dispose();
 
 // 2. Ringkasan untuk diperiksa sebelum dikirim.
+const DOMAIN_LAMA = 'fortunaprimainsani.com';
+const lama = (v) => (v?.endsWith(DOMAIN_LAMA) ? `${v}  <-- masih domain lama` : v);
 const kosong = (v) => v ?? '(kosong, tidak tampil)';
-console.log(`Nomor WhatsApp : ${p.whatsapp}
+console.log(`Alamat situs   : ${lama(konfigurasi.site)}
+Email          : ${kosong(lama(p.email))}
+Nomor WhatsApp : ${p.whatsapp}
 Nomor SK       : ${kosong(p.sk_number)}
 SK berlaku s/d : ${kosong(p.sk_valid_until)}
 NIB            : ${kosong(p.nib)}

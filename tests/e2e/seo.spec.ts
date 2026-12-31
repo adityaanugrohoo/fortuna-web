@@ -1,5 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import konfigurasi from '../../astro.config.mjs';
+
+const asal = konfigurasi.site!;
 
 const aturan = readFileSync('public/_redirects', 'utf8')
   .split('\n')
@@ -39,14 +42,14 @@ test('sitemap dan robots.txt', async ({ request }) => {
   const url = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]));
   expect(url.length).toBeGreaterThanOrEqual(9);
   for (const u of url) {
-    expect(u.origin).toBe('https://fortunaprimainsani.com');
+    expect(u.origin).toBe(asal);
     const html = await (await request.get(u.pathname, { maxRedirects: 0 })).text();
     expect(html, u.pathname).toContain(`<link rel="canonical" href="${u.href}"`);
   }
   expect(xml).not.toMatch(/admin|galeri|\/artikel/);
   const robots = await (await request.get('/robots.txt')).text();
   expect(robots).toContain('Disallow: /admin');
-  expect(robots).toContain('Sitemap: https://fortunaprimainsani.com/sitemap.xml');
+  expect(robots).toContain(`Sitemap: ${asal}/sitemap.xml`);
 });
 
 test('Open Graph dan LocalBusiness', async ({ page, request }) => {

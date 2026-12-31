@@ -1,47 +1,31 @@
 # Panduan memasang situs di Cloudflare
 
-Kerjakan berurutan. Website lama dan email tetap jalan sampai Tahap 8.
-Semua perintah dijalankan di PowerShell, di folder `D:\fortuna-web`.
+Situs dipasang di domain baru, **fortunapjk3.com**. Domain, hosting, dan website lama (`fortunaprimainsani.com`) tidak disentuh sama sekali.
+
+Kerjakan berurutan. Semua perintah dijalankan di PowerShell, di folder `D:\fortuna-web`.
 
 Jangan kirim kata sandi, secret key, atau kode OTP kepada siapa pun, termasuk lewat chat.
 
-## Tahap 1. Sebelum mulai
+## Tahap 1. Akun Cloudflare dan domain baru
 
-- [ ] **Perpanjang domain.** `fortunaprimainsani.com` habis 1 Februari 2027 (registrar: CV. Jogjacamp). Kalau lewat, website dan email mati.
-- [ ] Jangan berhenti berlangganan hosting lama. Email masih ada di sana.
-- [ ] Siapkan akses ke akun tempat domain dibeli (untuk mengganti nameserver) dan ke cPanel hosting lama.
-- [ ] Di http://localhost:4321/admin, ganti data percobaan dengan data resmi, atau kosongkan (yang kosong tidak tampil):
-  - Pengaturan: nomor SK, masa berlaku SK, NIB, tahun berdiri, nomor WhatsApp
-  - Artikel: arsipkan "test artikel"
-  - Layanan: dasar hukum hanya boleh ditandai "sudah ditinjau" bila benar-benar sudah diperiksa Ahli K3
-- [ ] Periksa ringkasannya. Perintah ini belum mengirim apa pun:
+Akun dan domain sebaiknya memakai email yang dikuasai owner dan tidak bergantung pada domain lama, misalnya Gmail khusus perusahaan. Simpan aksesnya di lebih dari satu orang, supaya tidak terkunci lagi seperti domain lama.
 
-```powershell
-node scripts/pindah-data.mjs
-```
+- [x] Domain `fortunapjk3.com` dibeli di Cloudflare
+- [ ] Email verifikasi domain sudah diklik. Kalau tidak, domain bisa ditahan
+- [ ] Verifikasi dua langkah menyala di profil akun, dan kode cadangannya disimpan
+- [ ] **Auto-renew** domain menyala
 
-## Tahap 2. Akun Cloudflare dan domain
+## Tahap 2. Email dengan domain baru
 
-1. Daftar di https://dash.cloudflare.com, lalu aktifkan verifikasi dua langkah di profil akun.
-2. Tambahkan domain `fortunaprimainsani.com`, pilih paket **Free**.
-3. Cloudflare memindai DNS lama, tetapi hasilnya bisa tidak lengkap. Cocokkan dengan **Zone Editor di cPanel**, lalu pastikan isinya seperti ini. Semua **DNS only** (awan abu-abu):
+Email `sales@fortunaprimainsani.com` ikut mati kalau domain lama tidak diperpanjang (habis 1 Februari 2027). Jangan tampilkan alamat itu di situs baru.
 
-| Jenis | Nama | Isi | Catatan |
-|---|---|---|---|
-| A | `@` | 103.65.237.122 | Website lama, diganti di Tahap 8 |
-| CNAME | `www` | fortunaprimainsani.com | |
-| **A** | `mail` | 103.65.237.122 | **Diubah.** Sebelumnya CNAME ke domain utama |
-| **MX** | `@` | mail.fortunaprimainsani.com (prioritas 0) | **Diubah.** Sebelumnya ke domain utama |
-| A | `webmail`, `cpanel`, `ftp`, `autodiscover`, `autoconfig` | 103.65.237.122 | Satu catatan untuk tiap nama |
-| TXT | `@` | `v=spf1 ...` | Salin persis dari cPanel |
-| TXT | `default._domainkey` | `v=DKIM1; ...` | Salin persis dan utuh dari cPanel |
+Cloudflare Email Routing meneruskan email masuk ke kotak yang sudah ada, misalnya Gmail, tanpa biaya:
 
-   Dua baris yang diubah itu penting. Tanpa itu, email berhenti masuk saat website pindah di Tahap 8.
+1. Di dashboard buka domain baru, lalu **Email Routing**. Tambahkan alamat tujuan (Gmail perusahaan) dan klik tautan verifikasi yang masuk ke sana.
+2. Buat aturan: `sales` di domain baru, **Send to an email**, ke alamat tujuan tadi.
+3. Setujui penambahan catatan DNS yang diminta, lalu coba kirim email ke `sales@fortunapjk3.com` dari alamat lain.
 
-4. Cloudflare menampilkan dua nameserver. Di akun tempat domain dibeli, ganti `ns1` sampai `ns4.serverawan.com` dengan kedua nameserver itu.
-5. Tunggu sampai status domain **Active**. Biasanya beberapa menit, paling lama sekitar 24 jam.
-6. **Uji:** website lama masih terbuka, lalu kirim dan terima satu email dari alamat Gmail. Jangan lanjut kalau email bermasalah.
-7. Periksa aplikasi email di HP dan komputer kantor. Kalau server masuk/keluarnya tertulis `fortunaprimainsani.com`, ganti menjadi `mail.fortunaprimainsani.com`.
+Ini hanya untuk **menerima**. Balasan dari Gmail akan tampak dari alamat Gmail. Untuk mengirim sebagai `sales@fortunapjk3.com`, perlu layanan email berbayar seperti Google Workspace atau Zoho Mail; layanan itu menggantikan Email Routing.
 
 ## Tahap 3. Database dan penyimpanan foto
 
@@ -68,26 +52,38 @@ npx wrangler d1 create fortuna-web --location apac
 
 1. Buka **Zero Trust** di dashboard. Pilih nama tim dan paket **Free** (sampai 50 pengguna). Alamat timnya menjadi `nama-tim.cloudflareaccess.com`.
 2. **Integrations > Identity providers > Add new > One-time PIN**, supaya admin masuk dengan kode yang dikirim ke email.
-3. **Access controls > Applications > Create new application > Self-hosted and private**. Beri nama `Admin Fortuna`, lalu tambahkan alamat berikut lewat **Add public hostname**:
+3. **Access controls > Applications > Create new application > Self-hosted and private**. Beri nama `Admin Fortuna`, lalu tambahkan alamat berikut lewat **Add public hostname**. Subdomain dikosongkan:
 
 | Subdomain | Domain | Path |
 |---|---|---|
-| `baru` | fortunaprimainsani.com | `admin` |
-| `baru` | fortunaprimainsani.com | `admin/*` |
-| `baru` | fortunaprimainsani.com | `api/admin/*` |
+| (kosong) | fortunapjk3.com | `admin` |
+| (kosong) | fortunapjk3.com | `admin/*` |
+| (kosong) | fortunapjk3.com | `api/admin/*` |
 
-4. Buat policy: Action **Allow**, Include **Emails**, lalu isi alamat email admin satu per satu. Jangan memilih "Everyone".
+4. Buat policy: Action **Allow**, Include **Emails**, lalu isi alamat email admin satu per satu. Jangan memilih "Everyone", dan jangan memakai email domain lama.
 5. Simpan. Buka **Edit > Additional settings**, lalu salin **Application Audience (AUD) Tag**.
 
 ## Tahap 5. Pencegah robot (Turnstile)
 
 1. Di dashboard buka **Turnstile > Add widget**. Mode **Managed**.
-2. Hostname: tambahkan `fortunaprimainsani.com` dan `baru.fortunaprimainsani.com`.
+2. Hostname: `fortunapjk3.com`.
 3. Salin **Site Key** (boleh terlihat umum) dan **Secret Key** (rahasia, dipakai di Tahap 7).
 
-## Tahap 6. Isi `wrangler.jsonc`
+## Tahap 6. Isi data dan pengaturan
 
-Keempat nilai ini bukan rahasia, jadi boleh diisi sendiri atau diberikan ke Claude untuk diisikan:
+**Isi situs.** Di http://localhost:4321/admin, ganti data percobaan dengan data resmi, atau kosongkan (yang kosong tidak tampil):
+
+- [ ] Pengaturan: email, nomor WhatsApp, nomor SK, masa berlaku SK, NIB, tahun berdiri
+- [ ] Artikel: arsipkan "test artikel"
+- [ ] Layanan: dasar hukum hanya boleh ditandai "sudah ditinjau" bila benar-benar sudah diperiksa Ahli K3
+
+**Berkas pengaturan.** Nilai ini bukan rahasia, jadi boleh diisi sendiri atau diberikan ke Claude untuk diisikan.
+
+Alamat situs di `astro.config.mjs` dan `routes` di `wrangler.jsonc` sudah diisi `fortunapjk3.com`.
+
+Di `src/lib/konten.ts`, bagian `kontakCadangan` (dipakai kalau database sedang gangguan), samakan `email` dan `whatsapp` dengan Pengaturan.
+
+Di `wrangler.jsonc`:
 
 ```jsonc
 "vars": {
@@ -95,14 +91,19 @@ Keempat nilai ini bukan rahasia, jadi boleh diisi sendiri atau diberikan ke Clau
   "ACCESS_AUD": "AUD dari Tahap 4",
   "TURNSTILE_SITE_KEY": "Site Key dari Tahap 5"
 },
-"routes": [{ "pattern": "baru.fortunaprimainsani.com", "custom_domain": true }],
 // di d1_databases:
 "database_id": "ID dari Tahap 3",
 ```
 
 Biarkan `preview_database_id` apa adanya.
 
-## Tahap 7. Pasang di alamat percobaan
+**Periksa.** Perintah ini belum mengirim apa pun. Pastikan tidak ada tulisan "masih domain lama":
+
+```powershell
+node scripts/pindah-data.mjs
+```
+
+## Tahap 7. Pasang
 
 Jalankan satu per satu. Lanjut hanya kalau tidak ada galat.
 
@@ -130,7 +131,7 @@ Perintah terakhir meminta Secret Key dari Tahap 5. Tempel, lalu tekan Enter.
 
 Pemindahan data mengisi database kosong satu kali saja. Skripnya menolak berjalan bila database online sudah berisi foto, klien, atau artikel. Permintaan penawaran percobaan di komputer ini tidak ikut.
 
-**Uji di https://baru.fortunaprimainsani.com** (sertifikatnya bisa perlu beberapa menit):
+**Uji di https://fortunapjk3.com** (sertifikatnya bisa perlu beberapa menit):
 
 - [ ] Beranda, Galeri, logo klien, dan semua halaman layanan tampil, di HP dan komputer
 - [ ] `/admin` meminta kode email. Email terdaftar bisa masuk, email lain ditolak
@@ -140,44 +141,18 @@ Pemindahan data mengisi database kosong satu kali saja. Skripnya menolak berjala
 - [ ] Unduh CSV di halaman permintaan penawaran
 - [ ] Dashboard > Worker `fortuna-web` > Metrics: waktu CPU di bawah 10 ms dan tidak ada galat
 
-## Tahap 8. Pindahkan domain utama
+Kalau ada yang bermasalah, website lama tidak terpengaruh. Alamat baru jangan disebarkan dulu sampai semua butir di atas lancar.
 
-Lakukan saat sepi. Catat dulu isi DNS yang dihapus (A `@` = 103.65.237.122).
+## Tahap 8. Sesudah lancar
 
-1. Di **DNS > Records**, hapus catatan **A `@`** saja. Jangan sentuh MX, `mail`, atau TXT.
-2. Di `wrangler.jsonc`:
+1. **Alamat `www`.** Di **DNS > Records** tambahkan catatan **A**, nama `www`, isi `192.0.2.0`, **Proxied** (awan oranye). Lalu **Rules > Redirect Rules**, buat aturan: dari `https://www.*` ke `https://${1}`, status 301, pertahankan query string.
+2. **SSL/TLS > Edge Certificates**: nyalakan **Always Use HTTPS**.
+3. **Google.** Daftarkan `https://fortunapjk3.com/sitemap.xml` di Google Search Console, lalu ganti alamat website dan nomor telepon di Google Business Profile bila ada.
+4. **Beri tahu klien.** Website lama tidak bisa dialihkan ke yang baru, jadi keduanya akan muncul di Google. Ganti alamat website dan email di kop surat, kartu nama, brosur, tanda tangan email, dan media sosial.
+5. Cek admin setiap hari. Belum ada pemberitahuan email saat permintaan penawaran masuk.
+6. Matikan halaman ulasan di GitHub Pages dan kembalikan repositori GitHub menjadi privat.
 
-```jsonc
-"routes": [
-  { "pattern": "fortunaprimainsani.com", "custom_domain": true },
-  { "pattern": "baru.fortunaprimainsani.com", "custom_domain": true }
-],
-```
-
-3. Pasang lagi:
-
-```powershell
-npm run build
-```
-
-```powershell
-npx wrangler deploy
-```
-
-4. Di aplikasi Access `Admin Fortuna`, ubah ketiga alamatnya dari subdomain `baru` menjadi tanpa subdomain. AUD-nya tetap sama. Sebelum langkah ini selesai, `/admin` di domain utama menolak semua orang.
-5. Ubah `www` menjadi catatan **A** ke `192.0.2.0`, **Proxied** (awan oranye). Lalu **Rules > Redirect Rules**, buat aturan: dari `https://www.*` ke `https://${1}`, status 301, pertahankan query string.
-6. **SSL/TLS > Edge Certificates**: nyalakan **Always Use HTTPS**.
-7. **Uji lagi** daftar Tahap 7 di https://fortunaprimainsani.com, lalu kirim dan terima email sekali lagi.
-
-**Kalau bermasalah:** hapus custom domain `fortunaprimainsani.com` dari Worker (**Settings > Domains & Routes**), lalu buat lagi A `@` = 103.65.237.122, DNS only. Website lama kembali.
-
-## Tahap 9. Sesudah tayang
-
-- Daftarkan `https://fortunaprimainsani.com/sitemap.xml` di Google Search Console.
-- Cek admin setiap hari. Belum ada pemberitahuan email saat permintaan penawaran masuk.
-- Matikan halaman ulasan di GitHub Pages dan kembalikan repositori GitHub menjadi privat.
-- Setelah beberapa hari lancar, hapus alamat `baru` dari `wrangler.jsonc` dan Turnstile.
-- Hosting lama tetap diperlukan selama email masih di sana.
+**Tentang domain lama.** Setelah habis masa berlakunya, domain itu bisa dibeli orang lain, termasuk untuk menerima email yang masih dikirim ke `sales@fortunaprimainsani.com`. Kalau akun penting (bank, OSS, pajak, media sosial) masih memakai email itu, ganti sekarang. Owner juga bisa menghubungi registrar CV. Jogjacamp dengan dokumen perusahaan untuk meminta aksesnya kembali.
 
 ## Memperbarui situs nanti
 

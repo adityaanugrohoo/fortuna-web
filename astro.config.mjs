@@ -4,7 +4,8 @@ import cloudflare from '@astrojs/cloudflare';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://fortunaprimainsani.com',
+  // Alamat resmi situs untuk Google dan pratinjau tautan.
+  site: 'https://fortunapjk3.com',
   // Semua halaman dirender saat diminta, supaya perubahan admin langsung tampil.
   output: 'server',
   trailingSlash: 'never',

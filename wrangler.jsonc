@@ -12,7 +12,7 @@
   "vars": { "ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": "", "TURNSTILE_SITE_KEY": "" },
   "assets": { "binding": "ASSETS", "directory": "./dist" },
   // Alamat situs. Langkahnya ada di PANDUAN-DEPLOY.md.
-  // "routes": [{ "pattern": "baru.fortunaprimainsani.com", "custom_domain": true }],
+  "routes": [{ "pattern": "fortunapjk3.com", "custom_domain": true }],
   "d1_databases": [
     {
       "binding": "DB",
