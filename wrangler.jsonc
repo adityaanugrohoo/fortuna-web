@@ -9,7 +9,7 @@
   "preview_urls": false,
   // Diisi saat situs disiapkan online. Selama kosong, admin menolak semua orang
   // dan form penawaran mengarahkan pengunjung ke WhatsApp.
-  "vars": { "ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": "", "TURNSTILE_SITE_KEY": "" },
+  "vars": { "ACCESS_TEAM_DOMAIN": "sufortuna.cloudflareaccess.com", "ACCESS_AUD": "e0614ff52253fa3fd0391d659e825891d8e9aa38811fe11686251fb01ce6d39b", "TURNSTILE_SITE_KEY": "0x4AAAAAAHK0ecPaCVfvJEtx" },
   "assets": { "binding": "ASSETS", "directory": "./dist" },
   // Alamat situs. Langkahnya ada di PANDUAN-DEPLOY.md.
   "routes": [{ "pattern": "fortunapjk3.com", "custom_domain": true }],
@@ -17,7 +17,7 @@
     {
       "binding": "DB",
       "database_name": "fortuna-web",
-      // "database_id": "tempel ID database online di sini",
+      "database_id": "6f92e218-5caa-4f42-b9cf-c312a51d984a",
       // Jangan dihapus: tanpa ini data di komputer tampak kosong setelah database_id diisi.
       "preview_database_id": "DB",
       "migrations_dir": "drizzle"

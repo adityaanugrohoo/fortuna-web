@@ -51,7 +51,11 @@ npx wrangler d1 create fortuna-web --location apac
 ## Tahap 4. Login admin (Cloudflare Access)
 
 1. Buka **Zero Trust** di dashboard. Pilih nama tim dan paket **Free** (sampai 50 pengguna). Alamat timnya menjadi `nama-tim.cloudflareaccess.com`.
-2. **Integrations > Identity providers > Add new > One-time PIN**, supaya admin masuk dengan kode yang dikirim ke email.
+2. **Login Google.** Di https://console.cloud.google.com buat proyek, isi Consent Screen (**External**), lalu buat OAuth client **Web application**:
+   - Authorized JavaScript origins: `https://sufortuna.cloudflareaccess.com`
+   - Authorized redirect URIs: `https://sufortuna.cloudflareaccess.com/cdn-cgi/access/callback`
+
+   Di Cloudflare buka **Integrations > Identity providers > Add an identity provider > Google**, tempel Client ID dan Client Secret, simpan, lalu klik **Test**.
 3. **Access controls > Applications > Create new application > Self-hosted and private**. Beri nama `Admin Fortuna`, lalu tambahkan alamat berikut lewat **Add public hostname**. Subdomain dikosongkan:
 
 | Subdomain | Domain | Path |
@@ -60,7 +64,7 @@ npx wrangler d1 create fortuna-web --location apac
 | (kosong) | fortunapjk3.com | `admin/*` |
 | (kosong) | fortunapjk3.com | `api/admin/*` |
 
-4. Buat policy: Action **Allow**, Include **Emails**, lalu isi alamat email admin satu per satu. Jangan memilih "Everyone", dan jangan memakai email domain lama.
+4. Buat policy: Action **Allow**, Include **Emails**, lalu isi alamat Gmail admin satu per satu. Pilih **Google** sebagai satu-satunya cara login. Jangan memilih "Everyone", dan jangan memakai email domain lama.
 5. Simpan. Buka **Edit > Additional settings**, lalu salin **Application Audience (AUD) Tag**.
 
 ## Tahap 5. Pencegah robot (Turnstile)
@@ -83,19 +87,7 @@ Alamat situs di `astro.config.mjs` dan `routes` di `wrangler.jsonc` sudah diisi 
 
 Di `src/lib/konten.ts`, bagian `kontakCadangan` (dipakai kalau database sedang gangguan), samakan `email` dan `whatsapp` dengan Pengaturan.
 
-Di `wrangler.jsonc`:
-
-```jsonc
-"vars": {
-  "ACCESS_TEAM_DOMAIN": "nama-tim.cloudflareaccess.com",
-  "ACCESS_AUD": "AUD dari Tahap 4",
-  "TURNSTILE_SITE_KEY": "Site Key dari Tahap 5"
-},
-// di d1_databases:
-"database_id": "ID dari Tahap 3",
-```
-
-Biarkan `preview_database_id` apa adanya.
+`wrangler.jsonc` sudah berisi alamat tim, AUD, Site Key, dan ID database. Biarkan `preview_database_id` apa adanya.
 
 **Periksa.** Perintah ini belum mengirim apa pun. Pastikan tidak ada tulisan "masih domain lama":
 
@@ -134,8 +126,8 @@ Pemindahan data mengisi database kosong satu kali saja. Skripnya menolak berjala
 **Uji di https://fortunapjk3.com** (sertifikatnya bisa perlu beberapa menit):
 
 - [ ] Beranda, Galeri, logo klien, dan semua halaman layanan tampil, di HP dan komputer
-- [ ] `/admin` meminta kode email. Email terdaftar bisa masuk, email lain ditolak
-- [ ] `/admin/klien` di jendela penyamaran juga meminta kode
+- [ ] `/admin` meminta login Google. Email terdaftar bisa masuk, email lain ditolak
+- [ ] `/admin/klien` di jendela penyamaran juga meminta login
 - [ ] Unggah satu foto lewat admin, pastikan tampil, lalu arsipkan
 - [ ] Kirim satu permintaan penawaran: WhatsApp terbuka dan datanya masuk ke admin
 - [ ] Unduh CSV di halaman permintaan penawaran
