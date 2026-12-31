@@ -3,6 +3,7 @@ import { asc } from 'drizzle-orm';
 import Daftar from '../../../components/admin/Daftar.astro';
 import { clients } from '../../../db/schema';
 import Admin from '../../../layouts/Admin.astro';
+import { lencanaUrutan } from '../../../lib/admin/form';
 import { db } from '../../../lib/situs';
 
 const klien = await db().select().from(clients).orderBy(asc(clients.sort), asc(clients.name));
@@ -11,12 +12,16 @@ const klien = await db().select().from(clients).orderBy(asc(clients.sort), asc(c
 <Admin judul="Klien">
   <a slot="aksi" class="btn" href="/admin/klien/baru">Tambah klien</a>
   <p class="mb-5 text-isi">Pastikan klien sudah mengizinkan nama dan logonya ditampilkan.</p>
+  <p class="mb-5 text-isi">
+    Daftar ini sesuai urutan tampil di beranda: angka urutan terkecil lebih dulu. Bila angkanya sama, diurutkan menurut nama (A–Z). Buka klien untuk mengubah angkanya.
+  </p>
   <Daftar
-    baris={klien.map((k) => ({
+    baris={klien.map((k, i) => ({
       href: `/admin/klien/${k.id}`,
       judul: k.name,
       gambar: k.logoKey,
       ket: k.logoKey ? null : 'Tanpa logo, nama tampil sebagai teks',
+      lencana: lencanaUrutan(klien, i),
       arsip: Boolean(k.archivedAt),
     }))}
     kosong="Belum ada klien. Bagian klien di beranda disembunyikan sampai ada isinya."

@@ -67,7 +67,7 @@ if (Astro.request.method === 'POST') {
     <div class="kolom2 !mt-0">
       <PilihGambar label="Foto" lama={f?.imageKey} galat={galat?.gambar} wajib />
       <Isian label="Judul" nama="judul" nilai={n?.judul ?? f?.title} galat={galat} atribut={{ required: true, maxlength: 120 }} />
-      <Isian label="Urutan" nama="urutan" nilai={n?.urutan ?? f?.sort ?? 0} galat={galat} atribut={{ type: 'number', min: 0, max: 9999 }} />
+      <Isian label="Urutan" nama="urutan" nilai={n?.urutan ?? f?.sort ?? 0} galat={galat} petunjuk="Angka terkecil tampil lebih dulu. Bila sama, foto terbaru lebih dulu." atribut={{ type: 'number', min: 0, max: 9999 }} />
       <Isian penuh label="Isi foto" nama="alt" nilai={n?.alt ?? f?.alt} galat={galat} petunjuk="Dibacakan untuk pengunjung tunanetra. Contoh: Petugas memeriksa rem forklift di gudang." atribut={{ required: true, maxlength: 200 }} />
     </div>
   </form>

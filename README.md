@@ -44,19 +44,15 @@ Belum ada resource online. Jangan memakai `--remote` atau `wrangler deploy` sebe
 
 `npm run dev`, lalu buka http://localhost:4321/admin. Login tiruan memakai `DEV_ADMIN_EMAIL` dari `.dev.vars` dan hanya ada di dev server. Pada hasil build, kodenya tidak ikut (diperiksa oleh `tests/e2e/akses.spec.ts`), jadi `npm run preview` selalu menolak `/admin`.
 
-Beranda memakai data dari menu admin: Klien (logo), Bidang usaha, Layanan (juga menjadi isi pemilih alat), dan Artikel (tiga terbaru menjadi Panduan). Bagian yang datanya kosong tidak tampil.
+Beranda memakai data dari menu admin: Klien (logo), Bidang usaha, Galeri (semua foto, sebagai slideshow), Layanan (juga menjadi isi pemilih alat), dan Artikel (tiga terbaru menjadi Panduan). Bagian yang datanya kosong tidak tampil.
 
 Satu permintaan penawaran bisa berisi banyak alat (`quote_requests.items`). Kolom `equipment` dan `units` berisi ringkasannya untuk pencarian dan daftar.
 
 Hapus berarti arsip. Dasar hukum layanan dan artikel yang menyebut peraturan tidak tampil sampai ditandai sudah ditinjau Ahli K3.
 
-## Sebelum online
+## Memasang situs online
 
-1. Buat D1 dan R2, isi `database_id` di `wrangler.jsonc`, lalu jalankan migrasi. R2 perlu diaktifkan di dashboard dan bisa menagih bila melewati kuota gratis.
-2. Buat aplikasi Cloudflare Access untuk `/admin` dan `/api/admin`, dengan daftar email yang diizinkan. Isi `ACCESS_TEAM_DOMAIN` (contoh: `nama-tim.cloudflareaccess.com`) dan `ACCESS_AUD` di `wrangler.jsonc`. Selama kosong, semua orang ditolak.
-3. Buat widget Turnstile. Isi `TURNSTILE_SITE_KEY` di `wrangler.jsonc` dan simpan `TURNSTILE_SECRET_KEY` sebagai secret. Jangan memakai kunci uji.
-4. Pasang domain `fortunaprimainsani.com` sebagai custom domain. `workers.dev` dan preview URL sudah dimatikan.
-5. Periksa waktu CPU Worker di dashboard. Batas paket gratis 10 ms per permintaan.
+Ikuti [PANDUAN-DEPLOY.md](PANDUAN-DEPLOY.md). Selama `ACCESS_TEAM_DOMAIN` dan `ACCESS_AUD` kosong, admin menolak semua orang. Kunci uji Turnstile tidak boleh dipakai di produksi.
 
 URL website lama dialihkan lewat `public/_redirects`.
 

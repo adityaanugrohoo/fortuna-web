@@ -11,9 +11,17 @@
   // dan form penawaran mengarahkan pengunjung ke WhatsApp.
   "vars": { "ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": "", "TURNSTILE_SITE_KEY": "" },
   "assets": { "binding": "ASSETS", "directory": "./dist" },
-  // Lokal saja. Isi database_id setelah database online dibuat.
+  // Alamat situs. Langkahnya ada di PANDUAN-DEPLOY.md.
+  // "routes": [{ "pattern": "baru.fortunaprimainsani.com", "custom_domain": true }],
   "d1_databases": [
-    { "binding": "DB", "database_name": "fortuna-web", "migrations_dir": "drizzle" }
+    {
+      "binding": "DB",
+      "database_name": "fortuna-web",
+      // "database_id": "tempel ID database online di sini",
+      // Jangan dihapus: tanpa ini data di komputer tampak kosong setelah database_id diisi.
+      "preview_database_id": "DB",
+      "migrations_dir": "drizzle"
+    }
   ],
   "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "fortuna-web" }],
   // Form penawaran: 5 kiriman per menit untuk tiap alamat IP.

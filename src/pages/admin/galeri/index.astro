@@ -3,6 +3,7 @@ import { asc, desc } from 'drizzle-orm';
 import Daftar from '../../../components/admin/Daftar.astro';
 import { gallery } from '../../../db/schema';
 import Admin from '../../../layouts/Admin.astro';
+import { lencanaUrutan } from '../../../lib/admin/form';
 import { db } from '../../../lib/situs';
 
 const foto = await db().select().from(gallery).orderBy(asc(gallery.sort), desc(gallery.id));
@@ -10,12 +11,16 @@ const foto = await db().select().from(gallery).orderBy(asc(gallery.sort), desc(g
 
 <Admin judul="Galeri">
   <a slot="aksi" class="btn" href="/admin/galeri/baru">Tambah foto</a>
+  <p class="mb-5 text-isi">
+    Daftar ini sesuai urutan tampil di beranda dan halaman Galeri: angka urutan terkecil lebih dulu. Bila angkanya sama, foto terbaru lebih dulu. Buka foto untuk mengubah angkanya.
+  </p>
   <Daftar
-    baris={foto.map((f) => ({
+    baris={foto.map((f, i) => ({
       href: `/admin/galeri/${f.id}`,
       judul: f.title,
       ket: f.alt,
       gambar: f.imageKey,
+      lencana: lencanaUrutan(foto, i),
       arsip: Boolean(f.archivedAt),
     }))}
     kosong="Belum ada foto. Tautan Galeri disembunyikan di situs sampai ada isinya."

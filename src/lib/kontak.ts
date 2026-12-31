@@ -15,6 +15,10 @@ export const telHref = (telepon: string) => 'tel:' + telepon.replace(/\D/g, '').
 export const waHref = (nomor: string, pesan?: string) =>
   `https://wa.me/${nomor}` + (pesan ? `?text=${encodeURIComponent(pesan)}` : '');
 
+/** Tujuan tombol Konsultasi K3 Gratis dan ikon chat di pojok halaman. */
+export const konsultasiHref = (nomor: string) =>
+  waHref(nomor, 'Halo Admin Fortuna Prima Insani, saya ingin konsultasi riksa uji K3.');
+
 interface Alamat {
   street: string | null;
   city: string | null;
@@ -30,3 +34,14 @@ export const formatTanggal = (t: Date | string) => tanggalPanjang.format(new Dat
 export const formatWaktu = (t: Date) => tanggalJam.format(t);
 /** YYYY-MM-DD hari ini di Jakarta, untuk membandingkan masa berlaku. */
 export const hariIni = () => new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date());
+
+/** SK dan NIB yang boleh tampil. SK yang lewat masa berlakunya disembunyikan; admin diberi peringatan. */
+export function dataIzin(p: { skNumber: string | null; skValidUntil: string | null; nib: string | null } | null) {
+  if (!p) return [];
+  const sk = !p.skValidUntil || p.skValidUntil >= hariIni() ? p.skNumber : null;
+  return [
+    ['Nomor SK PJK3', sk],
+    ['Masa berlaku SK', sk && p.skValidUntil && `Sampai ${formatTanggal(p.skValidUntil)}`],
+    ['NIB', p.nib],
+  ].filter(([, isi]) => isi);
+}

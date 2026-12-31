@@ -105,6 +105,16 @@ test('layanan: dasar hukum baru tampil setelah ditinjau, dan hilang bila diubah'
 test('pengaturan: data kosong ditandai, validasi, dan langsung tampil di publik', async ({ page }) => {
   await page.goto('/admin/pengaturan');
   await expect(page.getByText('Belum diisi').first()).toBeVisible();
+  // Kolom khusus memakai jenis isian yang benar, bukan teks biasa.
+  await expect(page.getByLabel('Email')).toHaveAttribute('type', 'email');
+  const tanggal = page.getByLabel('SK berlaku sampai');
+  await expect(tanggal).toHaveAttribute('type', 'date');
+  await tanggal.fill('2027-01-12');
+  await simpan(page);
+  await expect(page.getByText('Tersimpan: 12 Januari 2027.')).toBeVisible();
+  await expect(tanggal).toHaveValue('2027-01-12');
+  await tanggal.fill('');
+
   await page.getByLabel('NIB').fill('123');
   await simpan(page);
   await expect(page.getByText('NIB terdiri dari 13 angka.')).toBeVisible();
@@ -112,7 +122,8 @@ test('pengaturan: data kosong ditandai, validasi, dan langsung tampil di publik'
   await simpan(page);
   await expect(page.getByRole('status')).toHaveText('Perubahan tersimpan.');
   await page.goto('/tentang');
-  await expect(page.getByText('1234567890123')).toBeVisible();
+  await page.getByRole('navigation', { name: 'Utama' }).getByRole('link', { name: 'Legalitas' }).click();
+  await expect(page.locator('footer').getByText('1234567890123')).toBeInViewport();
   await page.goto('/admin/pengaturan');
   await page.getByLabel('NIB').fill('');
   await simpan(page);

@@ -50,6 +50,61 @@ for (const lebar of [360, 768, 1440]) {
   });
 }
 
+test('header tetap terlihat saat digulir dan tidak menutupi bagian yang dituju', async ({ page }) => {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/#alur');
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(500);
+    await expect(page.locator('header')).toBeInViewport({ ratio: 1 });
+    const [bawah, atas] = await page.evaluate(() =>
+      [document.querySelector('header')!.getBoundingClientRect().bottom, document.querySelector('#alur h2')!.getBoundingClientRect().top]);
+    expect(atas).toBeGreaterThan(bawah);
+  }
+});
+
+test('konsultasi gratis membuka WhatsApp di tab baru dengan pesan terisi', async ({ page, context }) => {
+  await context.route('https://wa.me/**', (r) => r.fulfill({ body: 'WhatsApp tiruan' }));
+  await page.goto('/');
+  const [tab] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('link', { name: 'Konsultasi K3 Gratis' }).click(),
+  ]);
+  await tab.waitForURL('https://wa.me/**');
+  const wa = new URL(tab.url());
+  expect(wa.pathname).toBe('/6289620182808');
+  expect(wa.searchParams.get('text')).toBe('Halo Admin Fortuna Prima Insani, saya ingin konsultasi riksa uji K3.');
+});
+
+test('ikon chat: tulisan muncul saat disorot, WhatsApp terbuka di tab baru', async ({ page, context }) => {
+  await context.route('https://wa.me/**', (r) => r.fulfill({ body: 'WhatsApp tiruan' }));
+  await page.goto('/tentang');
+  const ikon = page.getByRole('link', { name: 'Butuh bantuan? Chat konsultan K3' });
+  await expect(ikon).toBeInViewport({ ratio: 1 });
+  await expect(ikon.getByText('Chat konsultan K3')).toBeHidden();
+  await ikon.hover();
+  await expect(ikon.getByText('Chat konsultan K3')).toBeVisible();
+  const tujuan = await page.getByRole('link', { name: 'Konsultasi K3 Gratis' }).getAttribute('href');
+  const [tab] = await Promise.all([context.waitForEvent('page'), ikon.click()]);
+  await expect(tab).toHaveURL(tujuan!);
+});
+
+test('tombol konsultasi gratis ada satu di setiap halaman', async ({ page }) => {
+  for (const url of [...halaman, '/tidak-ada']) {
+    await page.goto(url);
+    const tombol = page.getByRole('link', { name: 'Konsultasi K3 Gratis' });
+    await expect(tombol, url).toHaveCount(1);
+    await expect(tombol, url).toHaveAttribute('href', /^https:\/\/wa\.me\/62\d+\?text=Halo/);
+  }
+});
+
+test('data perusahaan hanya ada di footer, jumlah klien di bagian klien', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#klien')).toContainText('40+');
+  await expect(page.locator('footer')).toContainText('PT. Fortuna Prima Insani');
+  await expect(page.locator('footer')).toContainText('Jalan Emas No. 3');
+  await expect(page.locator('main')).not.toContainText('Jalan Emas No. 3');
+});
+
 test('kontak tampil rapi di kebijakan privasi', async ({ page }) => {
   await page.goto('/kebijakan-privasi');
   await expect(page.locator('main')).toContainText('lewat sales@fortunaprimainsani.com atau WhatsApp 0896 2018 2808.');

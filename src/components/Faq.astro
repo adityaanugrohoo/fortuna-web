@@ -7,39 +7,41 @@ interface Props {
 const { tanya, panduan } = Astro.props;
 ---
 
-<section class:list={['w band', { berdua: tanya.length > 0 && panduan.length > 0 }]}>
-  {
-    tanya.length > 0 && (
-      <div id="tanya">
-        <h2>Tanya jawab</h2>
-        <div class="daftar">
-          {tanya.map((t, i) => (
-            <details open={i === 0}>
-              <summary>{t.question}</summary>
-              <p>{t.answer}</p>
-            </details>
-          ))}
+<section>
+  <div class:list={['w band isi', { berdua: tanya.length > 0 && panduan.length > 0 }]}>
+    {
+      tanya.length > 0 && (
+        <div id="tanya">
+          <h2>Tanya jawab</h2>
+          <div class="daftar">
+            {tanya.map((t, i) => (
+              <details open={i === 0}>
+                <summary>{t.question}</summary>
+                <p>{t.answer}</p>
+              </details>
+            ))}
+          </div>
         </div>
-      </div>
-    )
-  }
-  {
-    panduan.length > 0 && (
-      <div id="panduan">
-        <h2>Panduan sebelum riksa uji</h2>
-        <div class="daftar">
-          {panduan.map((a) => (
-            <a href={`/artikel/${a.slug}`}>{a.title}</a>
-          ))}
+      )
+    }
+    {
+      panduan.length > 0 && (
+        <div id="panduan">
+          <h2>Panduan sebelum riksa uji</h2>
+          <div class="daftar">
+            {panduan.map((a) => (
+              <a href={`/artikel/${a.slug}`}>{a.title}</a>
+            ))}
+          </div>
         </div>
-      </div>
-    )
-  }
+      )
+    }
+  </div>
 </section>
 
 <style>
   /* Bila hanya satu yang tampil, judulnya pindah ke kiri seperti bagian alur. */
-  section > div {
+  .isi > div {
     display: flex;
     flex-wrap: wrap;
     gap: 20px 64px;

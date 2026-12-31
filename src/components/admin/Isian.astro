@@ -15,6 +15,8 @@ interface Props {
   atribut?: HTMLAttributes<'input'>;
 }
 const { label, nama, nilai, galat, petunjuk, baris, penuh, tandaiKosong, atribut = {} } = Astro.props;
+// type dipisah: bila tertulis dua kali, browser memakai yang pertama.
+const { type: _, ...tanpaType } = atribut;
 const id = `f-${nama}`;
 const salah = galat?.[nama];
 const kosong = tandaiKosong && (nilai === null || nilai === undefined || nilai === '');
@@ -36,7 +38,7 @@ const bersama = {
     baris ? (
       <textarea {...bersama} rows={baris} required={atribut.required} maxlength={atribut.maxlength}>{nilai ?? ''}</textarea>
     ) : (
-      <input type="text" {...atribut} {...bersama} value={nilai ?? ''} />
+      <input type={atribut.type ?? 'text'} {...tanpaType} {...bersama} value={nilai ?? ''} />
     )
   }
   {salah && <p class="galat" id={`g-${nama}`}>{salah}</p>}

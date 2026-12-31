@@ -1,5 +1,6 @@
 ---
 // Gambar teknik dari referensi/index.html.
+import TombolKonsultasi from './TombolKonsultasi.astro';
 ---
 
 <section class="w hero">
@@ -12,6 +13,7 @@
     <div class="ajakan">
       <a class="btn" href="#penawaran">Pilih alat Anda</a>
       <a class="btn g" href="#layanan">Lihat layanan</a>
+      <TombolKonsultasi />
     </div>
   </div>
   <div class="gambar">
@@ -55,16 +57,27 @@
     font-size: 19px;
     color: var(--color-isi);
   }
+  /* Konsultasi selebar kedua tombol di atasnya. */
   .ajakan {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
     gap: 12px;
+  }
+  .ajakan > :global(:last-child) {
+    grid-column: 1 / -1;
+  }
+  @media (max-width: 420px) {
+    .ajakan {
+      grid-template-columns: 1fr;
+      justify-content: stretch;
+    }
   }
   .gambar {
     flex: 1.35 1 440px;
     min-width: 0;
   }
-  svg {
+  .gambar svg {
     display: block;
     width: 100%;
     height: auto;

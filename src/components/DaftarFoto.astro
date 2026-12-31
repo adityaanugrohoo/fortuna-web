@@ -1,0 +1,40 @@
+---
+interface Props {
+  foto: { title: string; alt: string; imageKey: string; imageWidth: number; imageHeight: number }[];
+  /** Jumlah foto pertama yang langsung dimuat, untuk foto di bagian atas halaman. */
+  langsung?: number;
+  /** Satu baris yang bisa digeser, dipakai di dalam Geser. */
+  geser?: boolean;
+}
+const { foto, langsung = 0, geser = false } = Astro.props;
+---
+
+<ul
+  class:list={[
+    'grid gap-x-6',
+    geser
+      ? 'snap-x snap-mandatory auto-cols-(--lebar) grid-flow-col overflow-x-auto [scrollbar-width:none]'
+      : 'gap-y-10 min-[560px]:grid-cols-2 min-[1000px]:grid-cols-3',
+  ]}
+  tabindex={geser ? 0 : undefined}
+  aria-label={geser ? 'Foto pekerjaan, geser ke samping' : undefined}
+>
+  {
+    foto.map((f, i) => (
+      <li class:list={{ 'snap-start': geser }}>
+        <figure>
+          <img
+            class="aspect-4/3 w-full bg-latar object-cover"
+            src={`/media/${f.imageKey}`}
+            alt={f.alt}
+            width={f.imageWidth}
+            height={f.imageHeight}
+            loading={i < langsung ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+          <figcaption class="mt-3 font-semibold">{f.title}</figcaption>
+        </figure>
+      </li>
+    ))
+  }
+</ul>

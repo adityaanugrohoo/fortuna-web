@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, expect, test } from 'vitest';
-import { articles, services } from '../src/db/schema';
+import { articles, gallery, services } from '../src/db/schema';
 import { ambilArtikel, ambilBeranda, ambilDaftarArtikel, ambilDetailLayanan } from '../src/lib/konten';
 import { siapkanLokal } from './d1';
 
@@ -8,10 +8,17 @@ let lokal: Awaited<ReturnType<typeof siapkanLokal>>;
 beforeAll(async () => void (lokal = await siapkanLokal()));
 afterAll(() => lokal?.tutup());
 
-test('beranda berisi layanan, tanya jawab, dan bidang usaha, tanpa klien atau panduan karangan', async () => {
+test('beranda berisi layanan, tanya jawab, dan bidang usaha, tanpa klien, panduan, atau foto karangan', async () => {
   const b = await ambilBeranda(lokal.db);
   expect([b.layanan.length, b.tanya.length, b.klien.length]).toEqual([4, 5, 0]);
-  expect([b.usaha.length, b.panduan.length]).toEqual([5, 0]);
+  expect([b.usaha.length, b.panduan.length, b.foto.length]).toEqual([5, 0, 0]);
+});
+
+test('beranda memuat semua foto sesuai urutan galeri, tanpa yang diarsipkan', async () => {
+  const foto = (title: string, sort: number, archivedAt?: Date) =>
+    ({ title, alt: title, imageKey: title, imageWidth: 4, imageHeight: 3, sort, archivedAt });
+  await lokal.db.insert(gallery).values([foto('d', 4), foto('c', 3), foto('arsip', 0, new Date()), foto('b', 2), foto('a', 1)]);
+  expect((await ambilBeranda(lokal.db)).foto.map((f) => f.title)).toEqual(['a', 'b', 'c', 'd']);
 });
 
 test('dasar hukum layanan baru keluar setelah ditinjau Ahli K3', async () => {

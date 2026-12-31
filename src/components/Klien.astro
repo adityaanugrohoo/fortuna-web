@@ -1,65 +1,103 @@
 ---
+import Geser from './Geser.astro';
+
 interface Props {
   klien: { name: string; logoKey: string | null; logoWidth: number | null; logoHeight: number | null }[];
+  /** Jumlah klien dari menu Pengaturan. */
+  jumlah?: number | null;
 }
+const { klien, jumlah } = Astro.props;
 ---
 
 <section id="klien" aria-label="Klien">
   <div class="w isi">
-    <p>Sebagian perusahaan yang telah menjadi klien kami</p>
-    <ul>
-      {
-        Astro.props.klien.map((k) => (
-          <li>
-            {k.logoKey ? (
-              <img
-                src={`/media/${k.logoKey}`}
-                alt={k.name}
-                width={k.logoWidth}
-                height={k.logoHeight}
-                loading="lazy"
-                decoding="async"
-              />
-            ) : (
-              k.name
-            )}
-          </li>
-        ))
-      }
-    </ul>
+    {
+      jumlah && (
+        <div class="jumlah">
+          <p class="angka">{jumlah}+</p>
+          <p class="ket">klien telah mempercayakan sertifikasi alatnya kepada kami.</p>
+        </div>
+      )
+    }
+    {
+      klien.length > 0 && (
+        <Geser jeda={3000} class="logo">
+          <ul tabindex="0" aria-label="Logo klien, geser ke samping">
+            {klien.map((k) => (
+              <li>
+                {k.logoKey ? (
+                  <img
+                    src={`/media/${k.logoKey}`}
+                    alt={k.name}
+                    width={k.logoWidth}
+                    height={k.logoHeight}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <span>{k.name}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Geser>
+      )
+    }
   </div>
 </section>
 
 <style>
-  section {
-    border-bottom: 1px solid var(--color-garis);
-  }
   .isi {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 24px 48px;
-    padding-block: 36px;
+    display: grid;
+    justify-items: center;
+    gap: 32px;
+    padding-block: clamp(44px, 5vw, 72px);
   }
-  p {
-    flex: 1 1 220px;
-    font-size: 20px;
+  .jumlah {
+    display: flex;
+    align-items: center;
+    gap: 14px 24px;
+  }
+  .angka {
+    font-size: clamp(60px, 7vw, 100px);
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+  .ket {
+    max-width: 25ch;
+    font-size: clamp(17px, 1.6vw, 21px);
     line-height: 1.35;
   }
-  ul {
-    flex: 3 1 480px;
-    min-width: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    gap: 14px;
+  .isi > :global(.logo) {
+    --lebar: calc((100cqw - 24px) / 2);
+    justify-self: stretch;
   }
-  li {
+  @media (min-width: 700px) {
+    .isi > :global(.logo) {
+      --lebar: calc((100cqw - 48px) / 3);
+    }
+  }
+  @media (min-width: 1000px) {
+    .isi > :global(.logo) {
+      --lebar: calc((100cqw - 96px) / 5);
+    }
+  }
+  ul {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--lebar);
+    gap: 24px;
+    justify-content: safe center;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  ul li {
     display: grid;
     place-items: center;
-    min-height: 68px;
-    padding: 8px 10px;
-    background: var(--color-latar);
-    font-size: 15px;
+    height: 96px;
+    scroll-snap-align: start;
     font-weight: 600;
     line-height: 1.25;
     text-align: center;
@@ -67,9 +105,9 @@ interface Props {
   }
   img {
     width: auto;
-    max-height: 52px;
+    max-height: 84px;
     object-fit: contain;
-    /* latar putih pada berkas logo menyatu dengan kotaknya */
+    /* logo yang diunggah dengan latar putih tetap menyatu dengan halaman */
     mix-blend-mode: multiply;
   }
 </style>

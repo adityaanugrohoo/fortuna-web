@@ -1,0 +1,139 @@
+---
+/** Slideshow untuk satu <ul> di dalam slot. Lebar tiap <li> memakai --lebar. */
+interface Props {
+  /** Nama isinya, dibaca pembaca layar pada tombol panah. Tanpa nama, panah tidak ada. */
+  nama?: string;
+  /** Jeda geseran otomatis dalam milidetik. */
+  jeda?: number;
+  class?: string;
+}
+const { nama, jeda = 5000, class: kelas } = Astro.props;
+---
+
+<div class:list={['geser', kelas]} data-geser={jeda}>
+  <slot />
+  {
+    nama && (
+      <>
+        <button type="button" data-arah="-1" aria-label={`${nama} sebelumnya`} hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"></path></svg>
+        </button>
+        <button type="button" data-arah="1" aria-label={`${nama} berikutnya`} hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"></path></svg>
+        </button>
+      </>
+    )
+  }
+</div>
+
+<style>
+  .geser {
+    /* lebar satu foto, sama dengan kolom di halaman Galeri */
+    --lebar: 100cqw;
+    container-type: inline-size;
+    position: relative;
+  }
+  @media (min-width: 560px) {
+    .geser {
+      --lebar: calc((100cqw - 24px) / 2);
+    }
+  }
+  @media (min-width: 1000px) {
+    .geser {
+      --lebar: calc((100cqw - 48px) / 3);
+    }
+  }
+  button {
+    position: absolute;
+    /* tengah foto 4:3, tanpa menghitung judul di bawahnya */
+    top: calc(var(--lebar) * 0.375);
+    left: 0;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    background: var(--color-biru);
+    color: #fff;
+    cursor: pointer;
+  }
+  button[hidden] {
+    display: none;
+  }
+  button:last-child {
+    left: auto;
+    right: 0;
+  }
+  button:hover {
+    background: var(--color-tua);
+  }
+  button:focus-visible {
+    outline-color: #fff;
+    outline-offset: -6px;
+  }
+  svg {
+    width: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+  }
+</style>
+
+<script>
+  for (const kotak of document.querySelectorAll<HTMLElement>('[data-geser]')) {
+    const daftar = kotak.querySelector('ul')!;
+    const foto = daftar.getElementsByTagName('li');
+    const tombol = kotak.querySelectorAll<HTMLButtonElement>('button');
+    const jarak = () => (foto.length > 1 ? foto[1].offsetLeft - foto[0].offsetLeft : Infinity);
+    /** Jumlah foto di luar layar. Bukan dari scrollWidth, yang ikut melebar selama animasi. */
+    const sisa = () => foto.length - Math.max(1, Math.round(daftar.clientWidth / jarak()));
+
+    /** Selalu bergeser tepat satu foto. Di ujung, foto dari sisi lain dipindah ke sini supaya tidak pernah melompat. */
+    const geser = (arah: number) => {
+      const langkah = jarak();
+      const ujung = sisa();
+      let i = Math.round(daftar.scrollLeft / langkah) + arah;
+      if (i > ujung) {
+        daftar.insertBefore(foto[0], null);
+        i = ujung;
+      } else if (i < 0) {
+        daftar.insertBefore(foto[foto.length - 1], foto[0]);
+        i = 0;
+      }
+      daftar.scrollTo({ left: i * langkah, behavior: 'instant' });
+      // Bukan scroll 'smooth': browser mematikannya bila efek animasi Windows dimatikan.
+      // Yang bergerak isinya, bukan <li>, karena scroll-snap mengikuti posisi <li>.
+      for (const li of foto)
+        li.firstElementChild!.animate([{ translate: `${arah * langkah}px` }, { translate: '0px' }], { duration: 450, easing: 'ease-in-out' });
+      // Muat foto berikutnya sebelum gilirannya tampil.
+      const berikut = foto[i + foto.length - ujung]?.querySelector('img');
+      if (berikut) berikut.loading = 'eager';
+    };
+
+    // Panah hanya perlu bila ada foto yang belum terlihat.
+    new ResizeObserver(() => tombol.forEach((t) => (t.hidden = sisa() < 1))).observe(daftar);
+
+    let otomatis = 0;
+    const berhenti = () => clearInterval(otomatis);
+    const mulai = () => {
+      berhenti();
+      otomatis = window.setInterval(() => {
+        const { top, bottom } = kotak.getBoundingClientRect();
+        const terlihat = !document.hidden && top < innerHeight && bottom > 0;
+        // Pengguna keyboard yang sedang berada di panah tidak diganggu.
+        if (terlihat && sisa() > 0 && !kotak.querySelector(':focus-visible')) geser(1);
+      }, Number(kotak.dataset.geser));
+    };
+    mulai();
+
+    // Hitungan jeda diulang setelah dipakai, supaya satu klik tidak langsung disusul geseran otomatis.
+    tombol.forEach((t) =>
+      t.addEventListener('click', () => {
+        geser(Number(t.dataset.arah));
+        mulai();
+      }),
+    );
+    daftar.addEventListener('touchstart', berhenti, { passive: true });
+    for (const e of ['touchend', 'touchcancel', 'wheel']) daftar.addEventListener(e, mulai, { passive: true });
+  }
+</script>

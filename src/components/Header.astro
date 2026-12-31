@@ -1,5 +1,6 @@
 ---
 import logo from '../assets/logo-fpi-biru.png';
+import { dataIzin } from '../lib/kontak';
 import type { Situs } from '../lib/situs';
 
 interface Props {
@@ -11,7 +12,8 @@ const menu = [
   { href: '/layanan', label: 'Layanan', tampil: true },
   { href: '/#usaha', label: 'Bidang usaha', tampil: situs.adaUsaha },
   { href: '/#alur', label: 'Alur kerja', tampil: true },
-  { href: '/#legalitas', label: 'Legalitas', tampil: Boolean(situs.profil) },
+  // Data izin ada di footer setiap halaman. Selama SK dan NIB kosong, menunya disembunyikan.
+  { href: '#legalitas', label: 'Legalitas', tampil: dataIzin(situs.profil).length > 0 },
   { href: '/#tanya', label: 'Tanya jawab', tampil: situs.adaTanya },
 ].filter((m) => m.tampil);
 const aktif = (href: string) => (path === href || path.startsWith(href + '/') ? 'page' : undefined);
@@ -36,8 +38,13 @@ const penawaran = path === '/' ? '#penawaran' : '/kontak#penawaran';
 </header>
 
 <style>
+  /* Bagian yang dituju tautan # tidak tertutup header yang menempel. */
+  :global(html) {
+    scroll-padding-top: 80px;
+  }
   header {
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 9;
     background: #fff;
     border-bottom: 1px solid var(--color-garis);
@@ -96,6 +103,8 @@ const penawaran = path === '/' ? '#penawaran' : '/kontak#penawaran';
     position: absolute;
     inset: 100% 0 auto;
     display: grid;
+    max-height: calc(100dvh - 100%);
+    overflow-y: auto;
     padding-bottom: 12px;
     background: #fff;
     border-bottom: 1px solid var(--color-garis);
@@ -103,7 +112,13 @@ const penawaran = path === '/' ? '#penawaran' : '/kontak#penawaran';
   .sempit nav a {
     border-top: 1px solid var(--color-garis);
   }
-  @media (max-width: 820px) {
+  @media (max-width: 990px) {
+    :global(html) {
+      scroll-padding-top: 68px;
+    }
+    .isi {
+      padding-block: 10px;
+    }
     .lebar,
     .ajakan {
       display: none;

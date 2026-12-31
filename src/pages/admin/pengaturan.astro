@@ -15,7 +15,7 @@ import {
   validasi,
   type Galat,
 } from '../../lib/admin/form';
-import { formatWhatsapp } from '../../lib/kontak';
+import { formatTanggal, formatWhatsapp } from '../../lib/kontak';
 import { nomorWhatsapp } from '../../lib/penawaran';
 import { db } from '../../lib/situs';
 
@@ -33,7 +33,7 @@ const skema = z.object({
   region: teksAtauNull(80),
   postalCode: teksAtauNull(5).refine((s) => !s || /^\d{5}$/.test(s), 'Kode pos terdiri dari 5 angka.'),
   skNumber: teksAtauNull(120),
-  skValidUntil: teksAtauNull(10).refine((s) => !s || z.iso.date().safeParse(s).success, 'Pilih tanggal yang benar.'),
+  skValidUntil: teksAtauNull(10).refine((s) => !s || z.iso.date().safeParse(s).success, 'Pilih tanggal dari kalender, contoh: 12 Januari 2027.'),
   nib: teksAtauNull(20).refine((s) => !s || /^\d{13}$/.test(s), 'NIB terdiri dari 13 angka.'),
   foundedYear: angkaAtauNull(1900, new Date().getFullYear(), 'Tulis tahun yang benar.'),
   clientCount: angkaAtauNull(1, 100_000, 'Tulis angka bulat, atau kosongkan untuk menyembunyikannya.'),
@@ -85,7 +85,7 @@ const nilai = (k: keyof typeof skema.shape) => {
       <p class="mt-1 text-isi">Isi dari dokumen resmi. Kolom yang kosong tidak tampil di situs.</p>
       <div class="kolom2">
         <Isian label="Nomor SK PJK3" nama="skNumber" nilai={nilai('skNumber')} galat={galat} tandaiKosong atribut={{ maxlength: 120 }} />
-        <Isian label="SK berlaku sampai" nama="skValidUntil" nilai={nilai('skValidUntil')} galat={galat} tandaiKosong atribut={{ type: 'date' }} />
+        <Isian label="SK berlaku sampai" nama="skValidUntil" nilai={nilai('skValidUntil')} galat={galat} tandaiKosong petunjuk={p?.skValidUntil ? `Tersimpan: ${formatTanggal(p.skValidUntil)}.` : 'Klik ikon kalender, lalu pilih tanggalnya.'} atribut={{ type: 'date', min: '2000-01-01', max: '2100-12-31' }} />
         <Isian label="NIB" nama="nib" nilai={nilai('nib')} galat={galat} tandaiKosong atribut={{ inputmode: 'numeric', maxlength: 13 }} />
         <Isian label="Tahun berdiri" nama="foundedYear" nilai={nilai('foundedYear')} galat={galat} tandaiKosong atribut={{ inputmode: 'numeric', maxlength: 4 }} />
         <Isian label="Jumlah klien" nama="clientCount" nilai={nilai('clientCount')} galat={galat} tandaiKosong petunjuk="Tampil sebagai “40+” di beranda." atribut={{ inputmode: 'numeric', maxlength: 6 }} />

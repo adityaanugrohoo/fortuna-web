@@ -1,13 +1,15 @@
 ---
 import logo from '../assets/logo-fpi-putih.png';
-import { formatAlamat, formatWhatsapp, telHref, waHref } from '../lib/kontak';
+import { dataIzin, formatAlamat, formatWhatsapp, telHref, waHref } from '../lib/kontak';
 import type { Situs } from '../lib/situs';
 
 interface Props {
   situs: Situs;
 }
-const { kontak, layanan, adaGaleri, adaArtikel } = Astro.props.situs;
+const { kontak, profil, layanan, adaGaleri, adaArtikel } = Astro.props.situs;
 const alamat = formatAlamat(kontak);
+// Hanya data yang sudah diisi yang tampil.
+const data = [...dataIzin(profil), ...(profil?.foundedYear ? [['Tahun berdiri', profil.foundedYear]] : [])];
 const tautan = [
   ...layanan.map((l) => ({ href: `/layanan/${l.slug}`, label: l.name })),
   { href: '/tentang', label: 'Tentang' },
@@ -20,8 +22,9 @@ const tautan = [
 
 <footer>
   <div class="w isi">
-    <div class="identitas">
+    <div class="identitas" id="legalitas">
       <img src={logo.src} alt="Fortuna Prima Insani" width="182" height="48" loading="lazy" />
+      <p class="nama">{kontak.companyName}</p>
       {alamat && <p>{alamat}</p>}
     </div>
     <ul class="kontak">
@@ -29,6 +32,18 @@ const tautan = [
       {kontak.phone && <li><a href={telHref(kontak.phone)}>Telepon {kontak.phone}</a></li>}
       {kontak.email && <li><a href={`mailto:${kontak.email}`}>{kontak.email}</a></li>}
     </ul>
+    {
+      data.length > 0 && (
+        <dl>
+          {data.map(([nama, isi]) => (
+            <div>
+              <dt>{nama}</dt>
+              <dd>{isi}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
     <nav aria-label="Halaman">
       {tautan.map((t) => <a href={t.href}>{t.label}</a>)}
     </nav>
@@ -59,8 +74,34 @@ const tautan = [
     height: 48px;
   }
   .identitas p {
-    margin-top: 18px;
     max-width: 52ch;
+  }
+  .identitas .nama {
+    margin: 18px 0 4px;
+    font-weight: 600;
+  }
+  /* Rata kanan kiri: data pertama di tepi kiri, data terakhir di tepi kanan. */
+  dl {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 14px 40px;
+  }
+  @media (max-width: 760px) {
+    dl {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 24px;
+    }
+  }
+  dt {
+    font-size: 15px;
+    color: var(--color-pudar);
+  }
+  dd {
+    font-weight: 600;
+    overflow-wrap: anywhere;
   }
   .kontak {
     flex: 1 1 260px;

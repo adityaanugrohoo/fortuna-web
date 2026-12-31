@@ -30,7 +30,8 @@ async function isi(page: Page, nama: string) {
 const tungguTurnstile = (page: Page) =>
   expect(page.locator('[name=cf-turnstile-response]')).toHaveValue(/.+/, { timeout: 20_000 });
 
-test('dari pilih alat sampai tersimpan dan tombol WhatsApp terisi', async ({ page }) => {
+test('dari pilih alat sampai tersimpan, lalu WhatsApp terbuka di tab baru', async ({ page, context }) => {
+  await context.route('https://wa.me/**', (r) => r.fulfill({ body: 'WhatsApp tiruan' }));
   const nama = 'Uji <img src=x onerror=alert(1)> & Co';
   await pakaiIp(page, '192.0.2.1');
   await page.goto('/');
@@ -38,12 +39,18 @@ test('dari pilih alat sampai tersimpan dan tombol WhatsApp terisi', async ({ pag
   await page.getByRole('button', { name: 'Tambah Tower crane' }).click();
   await isi(page, nama);
   await tungguTurnstile(page);
-  await page.getByRole('button', { name: 'Kirim permintaan' }).click();
+  const [tab] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: 'Kirim permintaan' }).click(),
+  ]);
 
   await expect(page.getByRole('heading', { name: 'Permintaan Anda sudah kami terima' })).toBeVisible();
   await expect(page.locator('#hasil')).toBeFocused();
   await expect(page.locator('#hasil img')).toHaveCount(0);
-  const wa = new URL((await page.getByRole('link', { name: 'Buka WhatsApp' }).getAttribute('href'))!);
+  const tautan = (await page.getByRole('link', { name: 'Buka WhatsApp' }).getAttribute('href'))!;
+  await expect(tab).toHaveURL(tautan);
+  expect(await tab.evaluate(() => window.opener)).toBeNull();
+  const wa = new URL(tautan);
   expect(wa.origin + wa.pathname).toBe('https://wa.me/6289620182808');
   expect(wa.searchParams.get('text')).toContain(`Nama: ${nama}\nAlat:\n- Forklift: 3 unit\n- Tower crane: 1 unit\nLokasi: Karawang`);
   const [baris] = cariDiD1(nama) as Record<string, string>[];
@@ -51,7 +58,7 @@ test('dari pilih alat sampai tersimpan dan tombol WhatsApp terisi', async ({ pag
   expect(JSON.parse(baris.items)).toEqual([{ alat: 'Forklift', unit: 3 }, { alat: 'Tower crane', unit: 1 }]);
 });
 
-test('server menolak isian salah, menampilkan pesan, dan menjaga isian lain', async ({ page }) => {
+test('server menolak isian salah, menampilkan pesan, dan menjaga isian lain', async ({ page, context }) => {
   await pakaiIp(page, '192.0.2.2');
   await page.goto('/kontak');
   await isi(page, 'Uji Salah');
@@ -60,8 +67,10 @@ test('server menolak isian salah, menampilkan pesan, dan menjaga isian lain', as
   await page.getByRole('button', { name: 'Tambah Gondola' }).click();
   await page.getByRole('button', { name: 'Tambah Motor diesel dan genset' }).click();
   await page.getByLabel('Nomor WhatsApp').fill('123');
+  await tungguTurnstile(page);
   await page.getByRole('button', { name: 'Kirim permintaan' }).click();
   await expect(page.getByRole('alert')).toContainText('Periksa lagi isian Anda');
+  await expect.poll(() => context.pages().length, 'tab WhatsApp ditutup lagi').toBe(1);
   await expect(page.getByLabel('Nomor WhatsApp')).toHaveAttribute('aria-invalid', 'true');
   await expect(page.locator('.dipilih li')).toHaveText([/Gondola\s*1 unit/, /Motor diesel dan genset\s*1 unit/]);
   await expect(page.getByRole('spinbutton', { name: 'Gondola' })).toHaveValue('1');
@@ -100,6 +109,9 @@ test('kiriman dari situs lain dan kiriman raksasa ditolak', async ({ request }) 
 });
 
 test('kiriman keenam dalam satu menit dibatasi', async ({ request }) => {
+  // Hitungan direset tiap pergantian menit. Jangan mulai bila keenam kiriman bisa melewatinya.
+  const sisa = 60_000 - (Date.now() % 60_000);
+  if (sisa < 10_000) await new Promise((r) => setTimeout(r, sisa + 200));
   const status = [];
   for (let i = 0; i < 6; i++)
     status.push(

@@ -3,16 +3,17 @@ import Alur from '../components/Alur.astro';
 import BidangUsaha from '../components/BidangUsaha.astro';
 import DaftarLayanan from '../components/DaftarLayanan.astro';
 import Faq from '../components/Faq.astro';
+import DaftarFoto from '../components/DaftarFoto.astro';
+import Geser from '../components/Geser.astro';
 import Hero from '../components/Hero.astro';
 import Klien from '../components/Klien.astro';
-import Legalitas from '../components/Legalitas.astro';
 import PemilihAlat from '../components/PemilihAlat.astro';
 import SkemaBisnis from '../components/SkemaBisnis.astro';
 import Publik from '../layouts/Publik.astro';
 import { ambilBeranda } from '../lib/konten';
 import { db, situs } from '../lib/situs';
 
-const [data, { layanan, klien, tanya, usaha, panduan }] = await Promise.all([
+const [data, { layanan, klien, tanya, usaha, panduan, foto }] = await Promise.all([
   situs(Astro.locals),
   ambilBeranda(db()),
 ]);
@@ -26,7 +27,6 @@ const { profil } = data;
   <SkemaBisnis slot="kepala" situs={data} />
   <Hero />
   <PemilihAlat situs={data} />
-  {klien.length > 0 && <Klien klien={klien} />}
   {
     layanan.length > 0 && (
       <section class="bg-latar" id="layanan">
@@ -39,6 +39,21 @@ const { profil } = data;
   }
   {usaha.length > 0 && <BidangUsaha usaha={usaha} />}
   <Alur />
-  {profil && <Legalitas profil={profil} />}
+  {(klien.length > 0 || profil?.clientCount) && <Klien klien={klien} jumlah={profil?.clientCount} />}
+  {
+    foto.length > 0 && (
+      <section class="bg-latar" id="galeri">
+        <div class="w band">
+          <h2 class="mb-9">Galeri pekerjaan</h2>
+          <Geser nama="Foto">
+            <DaftarFoto foto={foto} geser />
+          </Geser>
+          <a class="btn g mt-10" href="/galeri">
+            Lihat semua foto
+          </a>
+        </div>
+      </section>
+    )
+  }
   {(tanya.length > 0 || panduan.length > 0) && <Faq tanya={tanya} panduan={panduan} />}
 </Publik>

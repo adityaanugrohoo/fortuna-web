@@ -1,6 +1,5 @@
 ---
 import JudulHalaman from '../components/JudulHalaman.astro';
-import Legalitas from '../components/Legalitas.astro';
 import PemilihAlat from '../components/PemilihAlat.astro';
 import SkemaBisnis from '../components/SkemaBisnis.astro';
 import Publik from '../layouts/Publik.astro';
@@ -19,7 +18,6 @@ const { profil } = data;
     judul="Tentang PT. Fortuna Prima Insani"
     ringkas="Kami melayani riksa uji K3 dan pengurusan SILO. Kantor kami di Bekasi Selatan dan layanan kami menjangkau seluruh Indonesia."
   />
-  {profil && <Legalitas profil={profil} />}
   {
     profil?.vision && (
       <section class="band">

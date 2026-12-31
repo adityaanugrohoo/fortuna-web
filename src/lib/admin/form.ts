@@ -87,6 +87,13 @@ export interface Baris {
   arsip?: boolean;
 }
 
+/** Lencana posisi tampil dan angka urutan. `i` adalah posisi di daftar yang sudah diurutkan. */
+export const lencanaUrutan = (daftar: { archivedAt: Date | null; sort: number }[], i: number): Baris['lencana'] => {
+  const angka = { teks: `Urutan ${daftar[i].sort}` };
+  if (daftar[i].archivedAt) return [angka];
+  return [{ teks: `Tampil ke-${daftar.slice(0, i + 1).filter((b) => !b.archivedAt).length}`, warna: 'garis' }, angka];
+};
+
 // --- arsip ---
 type TabelKelola =
   | typeof services

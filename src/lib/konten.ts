@@ -79,14 +79,15 @@ export async function ambilSitus(db: Db) {
 export type Situs = Awaited<ReturnType<typeof ambilSitus>>;
 
 export async function ambilBeranda(db: Db) {
-  const [layanan, klien, tanya, usaha, panduan] = await db.batch([
+  const [layanan, klien, tanya, usaha, panduan, foto] = await db.batch([
     db.select(pilihLayanan).from(services).where(layananTampil).orderBy(asc(services.sort)),
     db.select().from(clients).where(isNull(clients.archivedAt)).orderBy(asc(clients.sort), asc(clients.name)),
     db.select().from(faqs).where(isNull(faqs.archivedAt)).orderBy(asc(faqs.sort)),
     db.select().from(industries).where(isNull(industries.archivedAt)).orderBy(asc(industries.sort), asc(industries.id)),
     db.select(pilihKartuArtikel).from(articles).where(artikelTampil).orderBy(desc(articles.publishedAt)).limit(3),
+    ambilGaleri(db),
   ]);
-  return { layanan, klien, tanya, usaha, panduan };
+  return { layanan, klien, tanya, usaha, panduan, foto };
 }
 
 export const ambilLayanan = (db: Db) =>

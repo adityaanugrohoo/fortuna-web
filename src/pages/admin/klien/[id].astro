@@ -69,7 +69,7 @@ if (Astro.request.method === 'POST') {
   <form method="post" id="utama" class="kartu" enctype="multipart/form-data">
     <div class="kolom2 !mt-0">
       <Isian label="Nama klien" nama="nama" nilai={n?.nama ?? k?.name} galat={galat} atribut={{ required: true, maxlength: 120 }} />
-      <Isian label="Urutan" nama="urutan" nilai={n?.urutan ?? k?.sort ?? 0} galat={galat} atribut={{ type: 'number', min: 0, max: 9999 }} />
+      <Isian label="Urutan" nama="urutan" nilai={n?.urutan ?? k?.sort ?? 0} galat={galat} petunjuk="Angka terkecil tampil lebih dulu. Bila sama, menurut nama (A–Z)." atribut={{ type: 'number', min: 0, max: 9999 }} />
       <PilihGambar label="Logo (opsional)" lama={k?.logoKey} galat={galat?.gambar} />
       {k?.logoKey && <Centang label="Hapus logo dan tampilkan nama sebagai teks" nama="hapusLogo" />}
     </div>

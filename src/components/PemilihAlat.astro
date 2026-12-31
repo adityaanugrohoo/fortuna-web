@@ -55,9 +55,12 @@ const nomor = formatWhatsapp(kontak.whatsapp);
       hasil?.jenis === 'tersimpan' ? (
         <div class="berhasil" id="hasil" tabindex="-1" role="status">
           <h3>Permintaan Anda sudah kami terima</h3>
-          <p>Kirim juga lewat WhatsApp supaya percakapan bisa langsung dimulai. Pesannya sudah terisi:</p>
+          <p>
+            WhatsApp terbuka di tab baru dengan pesan di bawah ini. Tekan kirim di sana supaya percakapan langsung dimulai.
+            Kalau tidak terbuka, tekan tombol Buka WhatsApp.
+          </p>
           <p class="pesan">{hasil.pesan}</p>
-          <a class="btn" href={waHref(kontak.whatsapp, hasil.pesan)}>
+          <a class="btn" href={waHref(kontak.whatsapp, hasil.pesan)} target="_blank" rel="noopener">
             Buka WhatsApp
           </a>
         </div>
@@ -494,7 +497,8 @@ const nomor = formatWhatsapp(kontak.whatsapp);
       position: sticky;
       bottom: 12px;
       display: flex;
-      margin-top: 18px;
+      /* memberi tempat untuk ikon chat di pojok */
+      margin: 18px 72px 0 0;
     }
   }
   @media (max-width: 400px) {
@@ -506,6 +510,28 @@ const nomor = formatWhatsapp(kontak.whatsapp);
 </style>
 
 <script>
+  // Browser hanya mengizinkan tab baru saat tombol ditekan. Jadi tabnya dibuka saat kirim,
+  // lalu halaman hasil mengarahkannya ke WhatsApp, atau menutupnya bila kiriman ditolak.
+  const KUNCI_TAB = 'tab-whatsapp';
+  const siapkanTab = () => {
+    const nama = `wa-${Date.now()}`;
+    const tab = window.open('', nama);
+    if (!tab) return; // diblokir: pengunjung memakai tombol Buka WhatsApp
+    tab.document.title = 'Membuka WhatsApp';
+    tab.document.body.textContent = 'Menyimpan permintaan Anda, lalu membuka WhatsApp…';
+    sessionStorage.setItem(KUNCI_TAB, nama);
+  };
+  const namaTab = sessionStorage.getItem(KUNCI_TAB);
+  if (namaTab) {
+    sessionStorage.removeItem(KUNCI_TAB);
+    const tab = window.open('', namaTab);
+    const wa = document.querySelector<HTMLAnchorElement>('#penawaran .berhasil a');
+    if (tab && wa) {
+      tab.opener = null;
+      tab.location.replace(wa.href);
+    } else tab?.close();
+  }
+
   const form = document.querySelector<HTMLFormElement>('#penawaran form');
   if (form) {
     const satu = <T extends Element>(s: string) => form.querySelector<T>(s)!;
@@ -600,6 +626,8 @@ const nomor = formatWhatsapp(kontak.whatsapp);
       }
       // Mencegah kiriman ganda saat tombol ditekan berkali-kali.
       kirim.disabled = true;
+      // Tanpa token verifikasi kiriman pasti ditolak, jadi tidak perlu tab.
+      if (form.querySelector<HTMLInputElement>('[name=cf-turnstile-response]')?.value) siapkanTab();
     });
     // Saat kembali lewat tombol Back, browser bisa mengisi ulang angkanya sendiri.
     addEventListener('pageshow', () => {
